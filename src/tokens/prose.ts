@@ -229,10 +229,10 @@ export const proseRhythm = memoize((size: ProseSize, selector = "&") => {
 
 /**
  * Element styles + vertical rhythm for HTML rendered outside React typography
- * components (TipTap's ProseMirror tree, Streamdown markdown output).
+ * components (TipTap's ProseMirror tree, `@pierre/words` markdown output).
  *
  * Uses a flex column + `gap` stack so spacing doesn't depend on fragile
- * adjacent-sibling matching across Streamdown's memoized blocks.
+ * adjacent-sibling matching across incremental markdown blocks.
  */
 export const proseHtml = memoize((size: ProseSize) => {
 	const m = metrics[size]
@@ -373,9 +373,9 @@ export const proseHtml = memoize((size: ProseSize) => {
 	})
 })
 
-/** Fade list markers in with Streamdown word animation while streaming. */
+/** Fade list markers in with `@pierre/words` token animation while streaming. */
 export const proseStreamingMarkers = style({
 	"& li::before": {
-		animation: `sd-fadeIn ${motionStreamDurationMs}ms ${motionEasing} both`,
+		animation: `markdown-fade-in ${motionStreamDurationMs}ms ${motionEasing} both`,
 	},
 })

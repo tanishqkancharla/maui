@@ -3,7 +3,7 @@ import { memoize } from "../utils/memoize"
 
 /** Maui standard interactive transition timing. */
 export const motionDurationMs = 80
-/** Entrance duration for streaming token reveals (Streamdown word fade). */
+/** Entrance duration for streaming token reveals (`@pierre/words` fade). */
 export const motionStreamDurationMs = 80
 export const motionEasing = "ease-in-out"
 

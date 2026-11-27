@@ -1,159 +1,228 @@
-import type React from "react"
-import { useMemo } from "react"
-import type { Components } from "streamdown"
-import {
-	Streamdown,
-	defaultRehypePlugins,
-	useIsCodeFenceIncomplete,
-} from "streamdown"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import { Markdown, type AnimateOptions } from "@pierre/words/react"
+import { createHighlightsPlugin } from "@pierre/words/highlights"
+import type { Theme as HighlightsTheme } from "@pierre/highlights"
+import "@pierre/words/styles.css"
 import { style, useStyles } from "purse-styles"
 import { CodeBlock } from "../components/CodeBlock"
 import { proseContainerStyle } from "../components/Prose"
 import { backgroundColor } from "../tokens/background"
-import { motionEasing, motionStreamDurationMs } from "../tokens/motion"
+import { borderColor } from "../tokens/borders"
+import { colors } from "../tokens/colors"
+import { motionStreamDurationMs } from "../tokens/motion"
 import { proseHtml, proseStreamingMarkers, type ProseSize } from "../tokens/prose"
-import { radius } from "../tokens/radius"
-import { shadow } from "../tokens/shadow"
-import {
-	inlineCodeAnimateTag,
-	rehypeInlineCodeAnimate,
-} from "../utils/rehypeInlineCodeAnimate"
-import { isSupportedCodeLang } from "../utils/shiki"
-import "streamdown/styles.css"
+import { shadowVars } from "../tokens/shadow"
+import { monoFontStyle } from "../tokens/text"
+import { mauiSyntaxColors } from "../utils/mauiShikiTheme"
+import { preloadCodeHighlighter } from "../utils/shiki"
 
-type AssistantMessageProps = {
+export type AssistantMessageProps = {
 	children: string
-	/** When true, Streamdown treats the markdown as actively streaming. */
+	/** When true, `@pierre/words` treats the markdown as actively streaming. */
 	isAnimating?: boolean
+	/** Token reveal animation (`false` disables fade). */
+	animated?: boolean | AnimateOptions
+	/** Optional streaming caret shape shown while `isAnimating` is true. */
+	caret?: "block" | "circle"
+	/** Complete unfinished inline markdown syntax while streaming. */
+	parseIncompleteMarkdown?: boolean
 	size?: ProseSize
 	className?: string
 }
 
-function extractText(node: React.ReactNode): string {
-	if (node == null || typeof node === "boolean") return ""
-	if (typeof node === "string" || typeof node === "number") return String(node)
-	if (Array.isArray(node)) return node.map(extractText).join("")
-	if (typeof node === "object" && "props" in node) {
-		return extractText(
-			(node as React.ReactElement<{ children?: React.ReactNode }>).props
-				.children,
-		)
+function createMauiHighlightsTheme(mode: "dark" | "light"): HighlightsTheme {
+	const c = mauiSyntaxColors[mode]
+	return {
+		id: `maui-${mode}`,
+		name: `Maui ${mode}`,
+		appearance: mode,
+		style: {
+			background: "transparent",
+			text: c.foreground,
+			syntax: {
+				comment: { color: c.comment },
+				"comment.doc": { color: c.comment },
+				string: { color: c.string },
+				"string.escape": { color: c.stringBright },
+				"string.regex": { color: c.stringBright },
+				"string.special": { color: c.stringBright },
+				"string.template": { color: c.string },
+				number: { color: c.string },
+				constant: { color: c.keyword },
+				boolean: { color: c.keyword },
+				keyword: { color: c.keyword },
+				"keyword.operator": { color: c.operator },
+				operator: { color: c.operator },
+				function: { color: c.function },
+				"function.method": { color: c.function },
+				"function.builtin": { color: c.function },
+				"function.call": { color: c.function },
+				type: { color: c.type },
+				"type.builtin": { color: c.typeRef },
+				constructor: { color: c.typeRef },
+				variable: { color: c.foreground },
+				"variable.builtin": { color: c.keyword },
+				"variable.member": { color: c.foreground },
+				"variable.parameter": { color: c.foreground },
+				property: { color: c.foreground },
+				tag: { color: c.tag },
+				"tag.jsx": { color: c.tag },
+				"tag.component": { color: c.tag },
+				attribute: { color: c.attribute },
+				punctuation: { color: c.foregroundMuted },
+				"punctuation.bracket": { color: c.accent },
+				"punctuation.delimiter": { color: c.foregroundMuted },
+				"punctuation.special": { color: c.keyword },
+			},
+		},
 	}
-	return ""
 }
 
-function MauiFencedCode({
-	className,
-	children,
-	node: _node,
-	...props
-}: React.ComponentPropsWithoutRef<"code"> & { node?: unknown }) {
-	const isIncomplete = useIsCodeFenceIncomplete()
-	const pendingClassName = useStyles(pendingCodeShellClass)
-	const language = /language-([\w-]+)/.exec(className ?? "")?.[1] ?? "text"
-	const text = extractText(children).replace(/\n$/, "")
+function escapeHtmlAttr(value: string) {
+	return value
+		.replace(/&/g, "&amp;")
+		.replace(/"/g, "&quot;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/\r/g, "&#13;")
+		.replace(/\n/g, "&#10;")
+}
 
-	// While the fence is still open, keep plain text so Streamdown can keep
-	// updating without remounting a highlighter on every chunk.
-	if (isIncomplete || !isSupportedCodeLang(language)) {
-		return (
-			<pre className={pendingClassName}>
-				<code className={className} {...props}>
-					{text}
-				</code>
-			</pre>
-		)
-	}
+const wordsPlugins = {
+	code: createHighlightsPlugin({
+		themes: {
+			dark: createMauiHighlightsTheme("dark"),
+			light: createMauiHighlightsTheme("light"),
+		},
+		defaultColor: "light-dark()",
+	}),
+	renderers: [
+		{
+			language: [
+				"ts",
+				"typescript",
+				"tsx",
+				"js",
+				"javascript",
+				"css",
+				"json",
+				"bash",
+				"sh",
+				"shell",
+				"text",
+			],
+			frame: false,
+			render({
+				code,
+				language,
+				isIncomplete,
+			}: {
+				code: string
+				language: string
+				isIncomplete: boolean
+			}) {
+				// While the fence is open, let `@pierre/words` stream tokens with fade
+				// and live Maui syntax colors. Once closed, hand off to Maui `CodeBlock`.
+				if (isIncomplete) return null
+				const trimmed = code.replace(/\n$/, "")
+				return `<div data-maui-code-slot data-lang="${escapeHtmlAttr(language)}" data-code="${escapeHtmlAttr(trimmed)}"></div>`
+			},
+		},
+	],
+}
 
-	return <CodeBlock lang={language}>{text}</CodeBlock>
+type CodeBlockSlot = {
+	el: HTMLElement
+	lang: string
+	code: string
+	gen: number
 }
 
 /**
- * Plain element overrides so Streamdown's Tailwind utility classes are not
- * required — Maui `proseHtml` styles the tree instead. Drop incoming
- * `className` (Streamdown's `list-inside` / spacing utilities) so markers and
- * gaps stay under Maui control. Keep `children` intact for animate spans.
- */
-const streamdownComponents: Components = {
-	h1: ({ node: _node, className: _className, ...props }) => <h1 {...props} />,
-	h2: ({ node: _node, className: _className, ...props }) => <h2 {...props} />,
-	h3: ({ node: _node, className: _className, ...props }) => <h3 {...props} />,
-	h4: ({ node: _node, className: _className, ...props }) => <h4 {...props} />,
-	p: ({ node: _node, className: _className, ...props }) => <p {...props} />,
-	ul: ({ node: _node, className: _className, ...props }) => <ul {...props} />,
-	ol: ({ node: _node, className: _className, ...props }) => <ol {...props} />,
-	li: ({ node: _node, className: _className, ...props }) => <li {...props} />,
-	a: ({ node: _node, className: _className, ...props }) => <a {...props} />,
-	blockquote: ({ node: _node, className: _className, ...props }) => (
-		<blockquote {...props} />
-	),
-	strong: ({ node: _node, className: _className, ...props }) => (
-		<strong {...props} />
-	),
-	em: ({ node: _node, className: _className, ...props }) => <em {...props} />,
-	hr: ({ node: _node, className: _className, ...props }) => <hr {...props} />,
-	inlineCode: ({ node: _node, className: _className, children, ...props }) => (
-		<code {...props}>{children}</code>
-	),
-	// Retagged inline code while streaming (see rehypeInlineCodeAnimate).
-	[inlineCodeAnimateTag]: ({
-		node: _node,
-		className: _className,
-		...props
-	}: React.ComponentPropsWithoutRef<"code"> & { node?: unknown }) => (
-		<code {...props} />
-	),
-	code: MauiFencedCode,
-}
-
-/** Defaults + inline-code retag so animate can stagger inline code with prose. */
-const streamingRehypePlugins = [
-	...Object.values(defaultRehypePlugins),
-	rehypeInlineCodeAnimate,
-]
-
-/**
- * Streaming-friendly assistant message. Renders markdown with Streamdown and
- * Maui prose type styles (same reading scale as `Prose`).
+ * Streaming-friendly assistant message. Renders markdown with `@pierre/words`,
+ * Maui prose type styles (same reading scale as `Prose`), and Maui `CodeBlock`
+ * for fenced code.
  */
 export function AssistantMessage({
 	children,
 	isAnimating = false,
+	animated = defaultWordsAnimate,
+	caret,
+	parseIncompleteMarkdown = true,
 	size = "md",
 	className,
 }: AssistantMessageProps) {
 	const rootClassName = useStyles(assistantMessageClass)
-	const streamdownClassName = useStyles(
+	const wordsClassName = useStyles(
 		proseHtml(size),
-		streamdownRootClass,
+		wordsRootClass,
 		isAnimating ? proseStreamingMarkers : undefined,
 	)
-	const rehypePlugins = useMemo(
-		() => (isAnimating ? streamingRehypePlugins : undefined),
-		[isAnimating],
-	)
+	const wrapRef = useRef<HTMLDivElement | null>(null)
+	const genRef = useRef(0)
+	const [codeSlots, setCodeSlots] = useState<CodeBlockSlot[]>([])
+
+	useEffect(() => {
+		preloadCodeHighlighter()
+	}, [])
+
+	useLayoutEffect(() => {
+		const root = wrapRef.current
+		if (!root) return
+		const els = Array.from(
+			root.querySelectorAll<HTMLElement>("[data-maui-code-slot]"),
+		)
+		setCodeSlots((prev) => {
+			if (
+				prev.length === els.length &&
+				prev.every(
+					(slot, i) =>
+						slot.el === els[i] &&
+						slot.el.childElementCount > 0 &&
+						slot.lang === (els[i]!.dataset.lang ?? "text") &&
+						slot.code === (els[i]!.dataset.code ?? ""),
+				)
+			) {
+				return prev
+			}
+			const nextGen = ++genRef.current
+			return els.map((el) => ({
+				el,
+				lang: el.dataset.lang ?? "text",
+				code: el.dataset.code ?? "",
+				gen: nextGen,
+			}))
+		})
+	}, [children, isAnimating, parseIncompleteMarkdown])
 
 	return (
 		<div
+			ref={wrapRef}
 			className={joinClassNames(rootClassName, className)}
 			aria-live={isAnimating ? "polite" : undefined}
 			aria-busy={isAnimating || undefined}
 		>
-			<Streamdown
-				className={streamdownClassName}
-				components={streamdownComponents}
-				rehypePlugins={rehypePlugins}
-				// `animated` must stay stably enabled; only `isAnimating` toggles.
-				// Flipping `animated`/`mode` with the stream resets stagger state and
-				// makes new blocks (blockquotes, lists) pop in out of order.
-				animated={streamdownAnimate}
-				isAnimating={isAnimating}
+			<Markdown
+				className={wordsClassName}
 				mode="streaming"
+				isAnimating={isAnimating}
+				animated={animated}
+				caret={caret}
+				parseIncompleteMarkdown={parseIncompleteMarkdown}
+				plugins={wordsPlugins}
 				controls={false}
 				lineNumbers={false}
 			>
 				{children}
-			</Streamdown>
+			</Markdown>
+			{codeSlots.map((slot, i) =>
+				createPortal(
+					<CodeBlock lang={slot.lang}>{slot.code}</CodeBlock>,
+					slot.el,
+					`${i}-${slot.lang}-${slot.gen}`,
+				),
+			)}
 		</div>
 	)
 }
@@ -163,7 +232,7 @@ const sampleMarkdown = `# Shipping notes
 Here's a concise plan for the **AI streaming** pattern:
 
 1. TipTap editor with markdown shortcuts
-2. Streamdown for incomplete assistant markdown
+2. \`@pierre/words\` for incremental assistant markdown
 3. Shared prose type styles on both surfaces
 
 > Incomplete fences and emphasis stay readable while tokens arrive.
@@ -171,7 +240,7 @@ Here's a concise plan for the **AI streaming** pattern:
 | Surface | Owner | Notes |
 | --- | --- | --- |
 | Editor | TipTap | markdown shortcuts |
-| Assistant | Streamdown | incomplete tokens |
+| Assistant | \`@pierre/words\` | incremental tokens |
 | Type | Maui prose | shared reading scale |
 
 \`\`\`ts
@@ -186,36 +255,94 @@ export function AssistantMessageDemo() {
 	return <AssistantMessage>{sampleMarkdown}</AssistantMessage>
 }
 
-/** Snappy word fade-in for streaming tokens. */
-const streamdownAnimate = {
-	animation: "fadeIn" as const,
+/** Snappy token fade-in matching Maui's streaming duration. */
+const defaultWordsAnimate: AnimateOptions = {
+	animation: "fadeIn",
 	duration: motionStreamDurationMs,
-	easing: motionEasing,
-	sep: "word" as const,
-	stagger: 16,
 }
 
 const assistantMessageClass = style(proseContainerStyle, {
 	minWidth: 0,
 })
 
-// Drop Streamdown's Tailwind `space-y-*` dependency; Maui `proseHtml` owns gaps.
-const streamdownRootClass = style({
+// Reset `@pierre/words/styles.css` layout/typography defaults so Maui `proseHtml`
+// and `CodeBlock` stay the single source of truth.
+const wordsRootClass = style({
 	display: "flex",
 	flexDirection: "column",
 	whiteSpace: "normal",
-	// Whitespace-only Streamdown blocks can show up as empty nodes; don't let
-	// them create extra flex gaps.
 	"& > :empty": {
 		display: "none",
 	},
-})
-
-const pendingCodeShellClass = style(radius.md, shadow.subtle, {
-	backgroundColor: backgroundColor.app,
-	margin: 0,
-	overflowX: "auto",
-	padding: "12px",
+	"& [data-markdown='p'], & [data-markdown='ul'], & [data-markdown='ol'], & [data-markdown='blockquote'], & [data-markdown='table'], & [data-markdown='h1'], & [data-markdown='h2'], & [data-markdown='h3'], & [data-markdown='h4'], & [data-markdown='h5'], & [data-markdown='h6']":
+		{
+			marginBlock: 0,
+		},
+	"& [data-markdown='ul'], & [data-markdown='ol']": {
+		listStyle: "none",
+	},
+	"& [data-markdown='li'] > :is(ul, ol, p)": {
+		marginBlock: 0,
+	},
+	"& [data-markdown='blockquote']": {
+		borderLeft: `2px solid ${colors.accent[10]}`,
+		paddingLeft: "12px",
+		opacity: 1,
+	},
+	"& [data-markdown='table']": {
+		display: "table",
+		fontSize: "inherit",
+	},
+	"& [data-markdown='th'], & [data-markdown='td']": {
+		borderTop: "none",
+		borderLeft: "none",
+		borderRight: "none",
+		borderBottom: `1px solid ${borderColor.border}`,
+		padding: "6px 9px",
+	},
+	"& tr:last-child [data-markdown='td']": {
+		borderBottom: "none",
+	},
+	"& :not(pre) > [data-markdown='code']": {
+		background: colors.gray[3],
+		padding: "0.1em 0.35em",
+		borderRadius: "4px",
+		whiteSpace: "nowrap",
+	},
+	// Open streaming code fences mirror Maui's `CodeBlock` shell before handoff.
+	"& [data-markdown='code-header']": {
+		display: "none",
+	},
+	"& [data-markdown='code-block']": {
+		...monoFontStyle,
+		fontSize: "12px",
+		fontWeight: 400,
+		boxShadow: shadowVars.subtle,
+		border: "none",
+		borderRadius: "6px",
+		backgroundColor: backgroundColor.app,
+		color: colors.gray[12],
+		lineHeight: 1.6,
+		marginBlock: 0,
+		overflowX: "auto",
+		padding: "12px",
+	},
+	"& [data-markdown='code-block'] pre": {
+		display: "block",
+		padding: 0,
+		margin: 0,
+		font: "inherit",
+		lineHeight: "inherit",
+		maxHeight: "none",
+		overflow: "visible",
+	},
+	"& [data-markdown='code-block'] pre code": {
+		whiteSpace: "pre",
+	},
+	"& [data-maui-code-slot]": {
+		margin: 0,
+		minWidth: 0,
+	},
 })
 
 function joinClassNames(...classNames: Array<string | undefined>) {

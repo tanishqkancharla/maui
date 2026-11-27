@@ -54,9 +54,9 @@ export function AssistantMessagePage() {
 			<H2>Assistant message</H2>
 			<P>
 				Renders assistant markdown with{" "}
-				<Code>streamdown</Code> — built for incomplete tokens — and Maui prose
-				styles so replies match the editor&apos;s reading type. Code fences use
-				Maui&apos;s <Code>CodeBlock</Code>.
+				<Code>@pierre/words</Code> — built for incremental streaming tokens —
+				and Maui prose styles so replies match the editor&apos;s reading type.
+				Code fences use Maui&apos;s <Code>CodeBlock</Code>.
 			</P>
 
 			<H3>Static reply</H3>
@@ -66,7 +66,7 @@ export function AssistantMessagePage() {
 
 			<H3>Mock stream</H3>
 			<P>
-				Replay a canned reply through Streamdown with{" "}
+				Replay a canned reply through <Code>@pierre/words</Code> with{" "}
 				<Code>isAnimating</Code> so unterminated markdown stays shaped while it
 				arrives.
 			</P>

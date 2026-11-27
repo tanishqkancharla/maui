@@ -48,7 +48,7 @@ Use Maui components. When one can't do what you need, build from the matching `r
 
 - [Inbox](references/patterns/inbox.md) — mail thread list with unread dot, hover actions, selection.
 - [Message list](references/patterns/message-list.md) — thread of raised message cards (avatar + Prose body).
-- [Assistant message](references/patterns/assistant-message.md) — streaming markdown reply (Streamdown + Maui prose + CodeBlock).
+- [Assistant message](references/patterns/assistant-message.md) — streaming markdown reply (`@pierre/words` + Maui prose + CodeBlock).
 - [Sidebar](references/patterns/sidebar.md) — 240px nav: sections, active item, optional icon and trailing badge.
 
 ## Apps

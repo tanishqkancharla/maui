@@ -1,229 +1,29 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { createPortal, flushSync } from "react-dom"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import type { Editor } from "@tiptap/react"
 import { style, useStyles } from "purse-styles"
-import { DialRoot, useDialKit } from "dialkit"
-import "dialkit/styles.css"
-import { Markdown, type AnimateOptions } from "@pierre/words/react"
-import { createHighlightsPlugin } from "@pierre/words/highlights"
-import type { Theme as HighlightsTheme } from "@pierre/highlights"
-import "@pierre/words/styles.css"
 import { Button } from "../../components/Button"
-import { CodeBlock } from "../../components/CodeBlock"
 import { MarkdownEditor } from "../../components/MarkdownEditor"
 import { Thinking } from "../../components/Thinking"
 import { ArrowUp } from "../../icons"
+import { AssistantMessage } from "../../patterns/AssistantMessage"
 import { useTheme } from "../../theme/ThemeContext"
 import { backgroundColor } from "../../tokens/background"
 import { colors } from "../../tokens/colors"
 import { focusRing } from "../../tokens/focusRing"
-import { prose, proseHtml } from "../../tokens/prose"
+import { prose } from "../../tokens/prose"
 import { radius } from "../../tokens/radius"
-import { shadow, shadowVars } from "../../tokens/shadow"
+import { shadow } from "../../tokens/shadow"
 import { controlSize } from "../../tokens/sizing"
-import { monoFontStyle } from "../../tokens/text"
 import { visuallyHidden } from "../../tokens/visuallyHidden"
-import { mauiSyntaxColors } from "../../utils/mauiShikiTheme"
-import { preloadCodeHighlighter } from "../../utils/shiki"
 import { RocketBlueprint } from "./RocketBlueprint"
 
 type ChatMessage =
 	| { id: string; role: "user"; content: string }
 	| { id: string; role: "assistant"; content: string; streaming?: boolean }
 
-type WordsDialSettings = {
-	fadeMs: number
-	tickMs: number
-	chunkMode: "words" | "chars"
-	chunkSize: number
-	caret: "none" | "block" | "circle"
-	parseIncomplete: boolean
-}
-
-function createMauiHighlightsTheme(mode: "dark" | "light"): HighlightsTheme {
-	const c = mauiSyntaxColors[mode]
-	return {
-		id: `maui-${mode}`,
-		name: `Maui ${mode}`,
-		appearance: mode,
-		style: {
-			background: "transparent",
-			text: c.foreground,
-			syntax: {
-				comment: { color: c.comment },
-				"comment.doc": { color: c.comment },
-				string: { color: c.string },
-				"string.escape": { color: c.stringBright },
-				"string.regex": { color: c.stringBright },
-				"string.special": { color: c.stringBright },
-				"string.template": { color: c.string },
-				number: { color: c.string },
-				constant: { color: c.keyword },
-				boolean: { color: c.keyword },
-				keyword: { color: c.keyword },
-				"keyword.operator": { color: c.operator },
-				operator: { color: c.operator },
-				function: { color: c.function },
-				"function.method": { color: c.function },
-				"function.builtin": { color: c.function },
-				"function.call": { color: c.function },
-				type: { color: c.type },
-				"type.builtin": { color: c.typeRef },
-				constructor: { color: c.typeRef },
-				variable: { color: c.foreground },
-				"variable.builtin": { color: c.keyword },
-				"variable.member": { color: c.foreground },
-				"variable.parameter": { color: c.foreground },
-				property: { color: c.foreground },
-				tag: { color: c.tag },
-				"tag.jsx": { color: c.tag },
-				"tag.component": { color: c.tag },
-				attribute: { color: c.attribute },
-				punctuation: { color: c.foregroundMuted },
-				"punctuation.bracket": { color: c.accent },
-				"punctuation.delimiter": { color: c.foregroundMuted },
-				"punctuation.special": { color: c.keyword },
-			},
-		},
-	}
-}
-
-const wordsPlugins = {
-	code: createHighlightsPlugin({
-		themes: {
-			dark: createMauiHighlightsTheme("dark"),
-			light: createMauiHighlightsTheme("light"),
-		},
-		defaultColor: "light-dark()",
-	}),
-	renderers: [
-		{
-			language: [
-				"ts",
-				"typescript",
-				"tsx",
-				"js",
-				"javascript",
-				"css",
-				"json",
-				"bash",
-				"sh",
-				"shell",
-				"text",
-			],
-			frame: false,
-			render({
-				code,
-				language,
-				isIncomplete,
-			}: {
-				code: string
-				language: string
-				isIncomplete: boolean
-			}) {
-				if (isIncomplete) return null
-				const trimmed = code.replace(/\n$/, "")
-				return `<div data-maui-code-slot data-lang="${escapeHtmlAttr(language)}" data-code="${escapeHtmlAttr(trimmed)}"></div>`
-			},
-		},
-	],
-}
-
-function escapeHtmlAttr(value: string) {
-	return value
-		.replace(/&/g, "&amp;")
-		.replace(/"/g, "&quot;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;")
-		.replace(/\r/g, "&#13;")
-		.replace(/\n/g, "&#10;")
-}
-
-type CodeBlockSlot = {
-	el: HTMLElement
-	lang: string
-	code: string
-	gen: number
-}
-
-/**
- * Streams markdown via `@pierre/words` (preserving token fade and Maui syntax
- * colors while a fence is open) and portals Maui's `CodeBlock` element into
- * closed fenced code blocks.
- */
-function WordsAssistantMessage({
-	content,
-	streaming,
-	className,
-	animated,
-	caret,
-	parseIncompleteMarkdown,
-}: {
-	content: string
-	streaming: boolean
-	className: string
-	animated: false | AnimateOptions
-	caret: "block" | "circle" | undefined
-	parseIncompleteMarkdown: boolean
-}) {
-	const wrapRef = useRef<HTMLDivElement | null>(null)
-	const genRef = useRef(0)
-	const [codeSlots, setCodeSlots] = useState<CodeBlockSlot[]>([])
-
-	useLayoutEffect(() => {
-		const root = wrapRef.current
-		if (!root) return
-		const els = Array.from(
-			root.querySelectorAll<HTMLElement>("[data-maui-code-slot]"),
-		)
-		setCodeSlots((prev) => {
-			if (
-				prev.length === els.length &&
-				prev.every(
-					(slot, i) =>
-						slot.el === els[i] &&
-						slot.el.childElementCount > 0 &&
-						slot.lang === (els[i]!.dataset.lang ?? "text") &&
-						slot.code === (els[i]!.dataset.code ?? ""),
-				)
-			) {
-				return prev
-			}
-			const nextGen = ++genRef.current
-			return els.map((el) => ({
-				el,
-				lang: el.dataset.lang ?? "text",
-				code: el.dataset.code ?? "",
-				gen: nextGen,
-			}))
-		})
-	}, [content, streaming, parseIncompleteMarkdown])
-
-	return (
-		<div ref={wrapRef}>
-			<Markdown
-				className={className}
-				mode="streaming"
-				isAnimating={streaming}
-				animated={animated}
-				caret={caret}
-				parseIncompleteMarkdown={parseIncompleteMarkdown}
-				plugins={wordsPlugins}
-				controls={false}
-				lineNumbers={false}
-			>
-				{content}
-			</Markdown>
-			{codeSlots.map((slot, i) =>
-				createPortal(
-					<CodeBlock lang={slot.lang}>{slot.code}</CodeBlock>,
-					slot.el,
-					`${i}-${slot.lang}-${slot.gen}`,
-				),
-			)}
-		</div>
-	)
-}
+const chatWordsAnimate = { animation: "fadeIn" as const, duration: 180 }
+const STREAM_TICK_MS = 38
 
 const AGENT_REPLIES = [
 	`> "Less, but better." — **Dieter Rams**
@@ -395,7 +195,7 @@ function SmoothThinking({
 
 /**
  * AI chat interface built from Maui's MarkdownEditor, Button, Thinking, and
- * `@pierre/words` streaming markdown renderer with live DialKit rendering dials.
+ * AssistantMessage (`@pierre/words`).
  */
 export function AiChat() {
 	const { resolvedTheme } = useTheme()
@@ -418,7 +218,6 @@ export function AiChat() {
 	const heightAnim = useRef<Animation | null>(null)
 	const pickReply = useRef(createReplyPicker(AGENT_REPLIES))
 	const msgSeq = useRef(0)
-	const lastReplyText = useRef<string | null>(null)
 	const activeReply = useRef<{
 		id: string
 		fullText: string
@@ -427,77 +226,6 @@ export function AiChat() {
 	} | null>(null)
 	const sendRef = useRef<() => void>(() => {})
 	const cancelRef = useRef<() => void>(() => {})
-	const replayRef = useRef<() => void>(() => {})
-	const clearRef = useRef<() => void>(() => {})
-
-	const dials = useDialKit(
-		"Words rendering",
-		{
-			fadeMs: [180, 0, 500, 10],
-			tickMs: [38, 10, 120, 2],
-			chunkMode: {
-				type: "select",
-				options: [
-					{ value: "words", label: "Words" },
-					{ value: "chars", label: "Characters" },
-				],
-				default: "words",
-			},
-			chunkSize: [1, 1, 8, 1],
-			caret: {
-				type: "select",
-				options: [
-					{ value: "none", label: "None" },
-					{ value: "block", label: "Block" },
-					{ value: "circle", label: "Circle" },
-				],
-				default: "none",
-			},
-			parseIncomplete: true,
-			replayLast: { type: "action", label: "Replay last reply" },
-			clearChat: { type: "action", label: "Clear chat" },
-		},
-		{
-			id: "ai-chat-words",
-			onAction: (action) => {
-				if (action === "replayLast") replayRef.current()
-				if (action === "clearChat") clearRef.current()
-			},
-		},
-	)
-
-	const dialSettingsRef = useRef<WordsDialSettings>({
-		fadeMs: 180,
-		tickMs: 38,
-		chunkMode: "words",
-		chunkSize: 1,
-		caret: "none",
-		parseIncomplete: true,
-	})
-	dialSettingsRef.current = {
-		fadeMs: Number(dials.fadeMs) || 0,
-		tickMs: Math.max(10, Number(dials.tickMs) || 38),
-		chunkMode: dials.chunkMode === "chars" ? "chars" : "words",
-		chunkSize: Math.max(1, Math.round(Number(dials.chunkSize) || 1)),
-		caret:
-			dials.caret === "block" || dials.caret === "circle"
-				? dials.caret
-				: "none",
-		parseIncomplete: Boolean(dials.parseIncomplete),
-	}
-
-	const wordsAnimated = useMemo(
-		() =>
-			dialSettingsRef.current.fadeMs > 0
-				? { animation: "fadeIn" as const, duration: dialSettingsRef.current.fadeMs }
-				: false,
-		[dials.fadeMs],
-	)
-
-	const wordsCaret =
-		dialSettingsRef.current.caret === "none"
-			? undefined
-			: dialSettingsRef.current.caret
 
 	const c = {
 		shell: useStyles(shellStyle),
@@ -536,10 +264,9 @@ export function AiChat() {
 		})
 	}
 
-	function startAgentReply(reduced: boolean, forcedText?: string) {
+	function startAgentReply(reduced: boolean) {
 		const replyId = `assistant-${++msgSeq.current}`
-		const fullText = forcedText ?? pickReply.current()
-		lastReplyText.current = fullText
+		const fullText = pickReply.current()
 
 		if (reduced) {
 			setMessages((prev) => [
@@ -568,20 +295,10 @@ export function AiChat() {
 		const tick = () => {
 			if (cancelled) return
 			entry.hasStarted = true
-			const cfg = dialSettingsRef.current
-			let chunk: string
-			let done: boolean
-
-			if (cfg.chunkMode === "chars") {
-				cursor = Math.min(fullText.length, cursor + cfg.chunkSize)
-				chunk = fullText.slice(0, cursor)
-				done = cursor >= fullText.length
-			} else {
-				const step = cfg.chunkSize + (cfg.chunkSize === 1 && Math.random() < 0.3 ? 1 : 0)
-				cursor = Math.min(wordTokens.length, cursor + step)
-				chunk = wordTokens.slice(0, cursor).join("")
-				done = cursor >= wordTokens.length
-			}
+			const step = 1 + (Math.random() < 0.3 ? 1 : 0)
+			cursor = Math.min(wordTokens.length, cursor + step)
+			const chunk = wordTokens.slice(0, cursor).join("")
+			const done = cursor >= wordTokens.length
 
 			setMessages((prev) =>
 				prev.map((m) =>
@@ -594,8 +311,8 @@ export function AiChat() {
 				if (activeReply.current === entry) activeReply.current = null
 				return
 			}
-			const jitter = Math.round(cfg.tickMs * 0.35 * (Math.random() - 0.5))
-			timer = window.setTimeout(tick, Math.max(8, cfg.tickMs + jitter))
+			const jitter = Math.round(STREAM_TICK_MS * 0.35 * (Math.random() - 0.5))
+			timer = window.setTimeout(tick, Math.max(8, STREAM_TICK_MS + jitter))
 		}
 
 		timer = window.setTimeout(() => {
@@ -609,34 +326,7 @@ export function AiChat() {
 		}, 300)
 	}
 
-	replayRef.current = () => {
-		const pending = activeReply.current
-		if (pending) {
-			pending.cancel()
-			activeReply.current = null
-		}
-		const targetText = lastReplyText.current ?? pickReply.current()
-		setMessages((prev) => {
-			const next = [...prev]
-			if (next.length > 0 && next[next.length - 1]?.role === "assistant") {
-				next.pop()
-			}
-			return next
-		})
-		startAgentReply(isReducedMotion(), targetText)
-	}
-
-	clearRef.current = () => {
-		activeReply.current?.cancel()
-		activeReply.current = null
-		lastReplyText.current = null
-		setMessages([])
-	}
-
-	useEffect(() => {
-		preloadCodeHighlighter()
-		return () => activeReply.current?.cancel()
-	}, [])
+	useEffect(() => () => activeReply.current?.cancel(), [])
 
 	function armComposer(sourceKind: "enter" | "button") {
 		if (!draft.trim() || sending.current || armedBy.current) return
@@ -941,12 +631,6 @@ export function AiChat() {
 
 	return (
 		<div className={c.shell}>
-			<DialRoot
-				position="top-right"
-				defaultOpen={false}
-				theme={resolvedTheme}
-				productionEnabled
-			/>
 			<div className={c.frame} ref={frameRef}>
 				<div className={c.feed} ref={feed} role="log" aria-label="Conversation">
 					{messages.length === 0 && !busy ? (
@@ -970,16 +654,14 @@ export function AiChat() {
 						) : (
 							<div className={c.assistantRow} key={m.id} data-assistant-message>
 								{m.content ? (
-									<WordsAssistantMessage
-										content={m.content}
-										streaming={Boolean(m.streaming)}
+									<AssistantMessage
+										size="sm"
 										className={c.assistantMessage}
-										animated={wordsAnimated}
-										caret={wordsCaret}
-										parseIncompleteMarkdown={
-											dialSettingsRef.current.parseIncomplete
-										}
-									/>
+										isAnimating={Boolean(m.streaming)}
+										animated={chatWordsAnimate}
+									>
+										{m.content}
+									</AssistantMessage>
 								) : null}
 								{m.streaming ? (
 									<SmoothThinking
@@ -1148,47 +830,10 @@ const assistantRowStyle = style({
 	padding: "4px 0 8px",
 })
 
-const assistantMessageStyle = style(proseHtml("sm"), {
+const assistantMessageStyle = style({
 	maxWidth: "none",
 	width: "100%",
 	lineHeight: 1.55,
-	"& :not(pre) > [data-markdown='code']": {
-		whiteSpace: "nowrap",
-	},
-	// Open streaming code fences mirror Maui's `CodeBlock` shell before handoff.
-	"& [data-markdown='code-header']": {
-		display: "none",
-	},
-	"& [data-markdown='code-block']": {
-		...monoFontStyle,
-		fontSize: "12px",
-		fontWeight: 400,
-		boxShadow: shadowVars.subtle,
-		border: "none",
-		borderRadius: "6px",
-		backgroundColor: backgroundColor.app,
-		color: colors.gray[12],
-		lineHeight: 1.6,
-		marginBlock: 0,
-		overflowX: "auto",
-		padding: "12px",
-	},
-	"& [data-markdown='code-block'] pre": {
-		display: "block",
-		padding: 0,
-		margin: 0,
-		font: "inherit",
-		lineHeight: "inherit",
-		maxHeight: "none",
-		overflow: "visible",
-	},
-	"& [data-markdown='code-block'] pre code": {
-		whiteSpace: "pre",
-	},
-	"& [data-maui-code-slot]": {
-		margin: 0,
-		minWidth: 0,
-	},
 })
 
 const thinkingStyle = style({

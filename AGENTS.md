@@ -28,7 +28,7 @@ Standard commands (see `package.json` `scripts`):
 Non-obvious notes:
 
 - `vite.config.ts` enables `server.watch.usePolling` because native file-watching misses changes in this environment; HMR relies on polling.
-- Syntax highlighting uses Shiki's JavaScript regex engine with six lazy-loaded languages and the Maui theme. Assistant messages reuse `CodeBlock`, without a separate Streamdown code plugin. The production build's >500 kB chunk-size warning is expected.
+- Syntax highlighting uses Shiki's JavaScript regex engine with six lazy-loaded languages and the Maui theme. Assistant messages stream markdown with `@pierre/words` (live open-fence highlighting via `@pierre/highlights`) and reuse `CodeBlock` for settled fenced code blocks. The production build's >500 kB chunk-size warning is expected.
 
 ### Libretto Browser Tools MCP
 
