@@ -1,6 +1,13 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
+    "generate-product-doc": {
+      "source": "tanishqkancharla/diffmap",
+      "commit": "6e405f8ba88d57562d90904c200e2d37361c0711",
+      "sourceType": "github",
+      "skillPath": "skills/generate-product-doc/SKILL.md",
+      "computedHash": "4e621df2f4724a79ad629320ac670d20bb77dad35ddc5ad5f063e0c3b7a56498"
+    },
     "react-aria": {
       "source": "react-aria.adobe.com",
       "sourceType": "well-known",
