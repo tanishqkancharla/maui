@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react"
 import { style, useStyles } from "purse-styles"
-import { highlightCode, isSupportedCodeLang } from "../utils/shiki"
+import {
+	highlightCode,
+	highlightCodeSync,
+	isSupportedCodeLang,
+} from "../utils/shiki"
 import { backgroundColor } from "../tokens/background"
 import { colors } from "../tokens/colors"
 import { shadow } from "../tokens/shadow"
@@ -48,12 +52,20 @@ export const codeBlockStyles = {
 export function CodeBlock(props: { children: string; lang: string }) {
 	const className = useStyles(codeBlockStyles.root)
 	const codeClassName = useStyles(codeBlockStyles.code)
-	const [html, setHtml] = useState<string | null>(null)
 	const { resolvedTheme } = useTheme()
+	const [html, setHtml] = useState<string | null>(() =>
+		highlightCodeSync(props.children, props.lang, resolvedTheme),
+	)
 
 	useEffect(() => {
 		if (!isSupportedCodeLang(props.lang)) {
 			setHtml(null)
+			return
+		}
+
+		const sync = highlightCodeSync(props.children, props.lang, resolvedTheme)
+		if (sync !== null) {
+			setHtml(sync)
 			return
 		}
 

@@ -31,6 +31,8 @@ const codeLangAliases: Record<string, SupportedCodeLang> = {
 }
 
 let highlighterPromise: Promise<HighlighterCore> | null = null
+let highlighterInstance: HighlighterCore | null = null
+const highlightHtmlCache = new Map<string, string>()
 
 function getHighlighter() {
 	if (!highlighterPromise) {
@@ -45,10 +47,17 @@ function getHighlighter() {
 				import("@shikijs/langs/bash"),
 			],
 			engine: createJavaScriptRegexEngine(),
+		}).then((instance) => {
+			highlighterInstance = instance
+			return instance
 		})
 	}
 
 	return highlighterPromise
+}
+
+export function preloadCodeHighlighter() {
+	void getHighlighter()
 }
 
 export function resolveCodeLang(lang: string): SupportedCodeLang | null {
@@ -57,6 +66,48 @@ export function resolveCodeLang(lang: string): SupportedCodeLang | null {
 
 export function isSupportedCodeLang(lang: string): boolean {
 	return resolveCodeLang(lang) !== null
+}
+
+function renderWithHighlighter(
+	highlighter: HighlighterCore,
+	code: string,
+	resolved: SupportedCodeLang,
+	theme: ResolvedTheme,
+) {
+	const trimmed = code.trimEnd()
+	const cacheKey = `${theme}\0${resolved}\0${trimmed}`
+	const cached = highlightHtmlCache.get(cacheKey)
+	if (cached !== undefined) return cached
+
+	const html = highlighter.codeToHtml(trimmed, {
+		lang: resolved,
+		theme: `maui-${theme}`,
+		transformers: [
+			{
+				pre(node) {
+					node.properties.class = "shiki maui-shiki"
+					node.properties.style =
+						"background-color: transparent; margin: 0; padding: 0; font-family: inherit;"
+				},
+			},
+		],
+	})
+	highlightHtmlCache.set(cacheKey, html)
+	return html
+}
+
+/**
+ * Synchronously highlights `code` if Shiki has already initialized; returns
+ * `null` before initialization so callers can fall back to `highlightCode`.
+ */
+export function highlightCodeSync(
+	code: string,
+	lang: string,
+	theme: ResolvedTheme,
+): string | null {
+	const resolved = resolveCodeLang(lang)
+	if (!resolved || !highlighterInstance) return null
+	return renderWithHighlighter(highlighterInstance, code, resolved, theme)
 }
 
 export async function highlightCode(
@@ -70,18 +121,5 @@ export async function highlightCode(
 	}
 
 	const highlighter = await getHighlighter()
-
-	return highlighter.codeToHtml(code.trimEnd(), {
-		lang: resolved,
-		theme: `maui-${theme}`,
-		transformers: [
-			{
-				pre(node) {
-					node.properties.class = "shiki maui-shiki"
-					node.properties.style =
-						"background-color: transparent; margin: 0; padding: 0; font-family: inherit;"
-				},
-			},
-		],
-	})
+	return renderWithHighlighter(highlighter, code, resolved, theme)
 }
