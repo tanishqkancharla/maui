@@ -1,6 +1,6 @@
 {
 	"name": "@tanishqkancharla/maui",
-	"version": "0.0.77",
+	"version": "0.0.78",
 	"description": "Maui design system",
 	"type": "module",
 	"main": "./dist/maui.js",
