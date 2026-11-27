@@ -95,6 +95,10 @@ jobs:
         if: steps.skip.outputs.skip != 'true' && steps.version.outputs.bump == 'true'
         run: npm version "${{ steps.version.outputs.version }}" --no-git-tag-version
 
+      - name: Check semvariant guidance
+        if: steps.skip.outputs.skip != 'true'
+        run: npm run semvariant:check
+
       - name: Type-check
         if: steps.skip.outputs.skip != 'true'
         run: npm run typecheck

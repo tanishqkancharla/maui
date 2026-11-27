@@ -58,8 +58,12 @@ Vite serves the gallery at [http://localhost:5173/](http://localhost:5173/).
 | `npm run build` | Static gallery → `website/` |
 | `npm run build:lib` | Compile package ESM + types → `dist/` (generated, not committed) |
 | `npm run typecheck` | One-shot TypeScript check |
+| `npm run semvariant:check` | Validate guidance, generated indexes, and semvariant tooling |
+| `npm run check` | Semvariant check, repository typecheck, and one-shot tests |
 | `npm run verify-package` | Pack-and-inspect publish smoke test of the real tarball (not a public-API check) |
 | `npm run serve` | Preview the gallery build |
+
+Repository guidance lives in [semvariant rules](./tools/semvariant/README.md). Use `npm run semvariant -- context <paths> --full` before editing or reviewing; regenerate indexes with `npm run semvariant -- generate` after rule changes.
 
 ## Package
 

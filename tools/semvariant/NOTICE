@@ -1,0 +1,10 @@
+Halo
+Copyright 2026 Saffron Health, Inc.
+
+Semvariant is adapted from cashew-labs/halo:
+https://github.com/cashew-labs/halo/tree/536cffe316681229cbb4b76984dfe98299572672/tools/semvariant
+
+Halo's implementation is licensed under Apache-2.0; see LICENSE in this directory.
+Modifications for Maui: npm/tsx commands, Maui guidance title and retrieval wording,
+repository formatting, local configuration and Maui-specific rules.
+Maui's existing development guidance is preserved in rules/R0002.md.
