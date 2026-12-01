@@ -198,7 +198,7 @@ For elevation choice, compound control boundaries, and avoiding doubled rings, f
 ## Motion
 
 ```ts
-motionEasing              // { out: "cubic-bezier(0.2, 0.8, 0, 1)", inOut: "cubic-bezier(0.2, 0.2, 0, 1)" }
+motionEasing              // { out: "cubic-bezier(0.2, 0.8, 0, 1)", inOut: "cubic-bezier(0.15, 0.55, 0, 1)" }
 motionDuration            // { fast: 160, base: 400, slow: 800 } (soft-close ms)
 motion.fast("opacity")    // 160ms out (appear / disappear)
 motion.base("transform")  // 400ms out (appear / disappear)

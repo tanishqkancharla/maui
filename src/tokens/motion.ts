@@ -8,7 +8,7 @@ import { memoize } from "../utils/memoize"
  */
 const easingTuple = {
 	out: [0.2, 0.8, 0, 1] as const,
-	inOut: [0.2, 0.2, 0, 1] as const,
+	inOut: [0.15, 0.55, 0, 1] as const,
 } as const
 
 export const motionDuration = {
