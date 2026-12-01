@@ -18,5 +18,5 @@ Omit `direction` (the default) for an in-place opacity fade — same position, n
 
 - `direction` is optional. Default is in-place opacity. Gallery playground starts on none.
 - `contentKey` is required. **Do not** put `key` on `Crossfade` itself or the exit is skipped.
-- Timing is internal: enter is a spring (`visualDuration` 0.3, `bounce` 0.2); exit uses `motionDurationMs` (80ms) and ease-in-out. There are no public motion props.
+- Timing is internal: enter uses `motionTransition("base", "out")` (`400ms` soft-close `out`); exit uses `motionTransition("fast", "out")` (`160ms` soft-close `out`). There are no public motion props.
 - Reduced motion: opacity only (same as the default, even when `direction` is set).

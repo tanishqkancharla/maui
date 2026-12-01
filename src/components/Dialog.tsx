@@ -19,7 +19,7 @@ import {
 import { style, useStyles } from "purse-styles"
 import { colors } from "../tokens/colors"
 import { border } from "../tokens/borders"
-import { overlayMotion } from "../tokens/motion"
+import { motionTransition } from "../tokens/motion"
 import { radius } from "../tokens/radius"
 import { spacing } from "../tokens/spacing"
 import { text } from "../tokens/text"
@@ -46,26 +46,10 @@ export type DialogProps = {
 const MotionModalOverlay = motion.create(ModalOverlay)
 const MotionModal = motion.create(Modal)
 
-const dialogEnterTransition: Transition = {
-	type: "spring",
-	visualDuration: overlayMotion.dialogEnter.durationMs / 1000,
-	bounce: overlayMotion.dialogEnter.bounce,
-}
-
-const dialogExitTransition: Transition = {
-	duration: overlayMotion.dialogExit.durationMs / 1000,
-	ease: "easeIn",
-}
-
-const backdropTransition: Transition = {
-	duration: overlayMotion.backdrop.durationMs / 1000,
-	ease: "easeInOut",
-}
-
-const reducedMotionTransition: Transition = {
-	duration: overlayMotion.reduced.durationMs / 1000,
-	ease: "easeInOut",
-}
+const dialogEnterTransition: Transition = motionTransition("base", "out")
+const dialogExitTransition: Transition = motionTransition("fast", "out")
+const backdropTransition: Transition = motionTransition("fast", "out")
+const reducedMotionTransition: Transition = motionTransition("fast", "out")
 
 const overlay = style({
 	position: "fixed",

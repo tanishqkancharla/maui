@@ -198,14 +198,16 @@ For elevation choice, compound control boundaries, and avoiding doubled rings, f
 ## Motion
 
 ```ts
-motion.standard("opacity", "transform")  // shared transition style
-motionDurationMs          // standard duration
-motionStreamDurationMs    // streaming text duration
-motionEasing              // standard easing
-overlayMotion             // overlay and reduced-motion presets
+motionEasing              // { out: "cubic-bezier(0.2, 0.8, 0, 1)", inOut: "cubic-bezier(0.2, 0.2, 0, 1)" }
+motionDuration            // { fast: 160, base: 400, slow: 800 } (soft-close ms)
+motion.fast("opacity")    // 160ms out (appear / disappear)
+motion.base("transform")  // 400ms out (appear / disappear)
+motion.move("fast", "transform") // 160ms inOut (A -> B on-screen move)
+motionTransition("base", "out")  // motion/react transition object
+dragSpring(velocity)      // Drawer drag release only (stiffness 500, damping 45)
 ```
 
-Use `motion.standard` for opacity, transform, box-shadow, and color, not hover fills; see [design conventions](design_conventions.md#composition). Reuse `overlayMotion` for custom overlay enter/exit and reduced-motion handling; inspect the matching component for how it applies those presets.
+Use `out` when elements appear or disappear (`Tooltip`, `Dialog`, `Crossfade`, `Checkbox`, `Radio`, fades) and `inOut` when visible elements move from A to B (`Switch`, `Select`, `Button` pending, `AiChat`). Do not animate hover fills; see [design conventions](design_conventions.md#composition).
 
 ## Sizing and icons
 

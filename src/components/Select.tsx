@@ -74,7 +74,7 @@ const value = style({
 	},
 })
 
-const chevron = style(motion.standard("transform"), {
+const chevron = style(motion.move("fast", "transform"), {
 	flex: "0 0 auto",
 	width: iconSizeValues.xs,
 	height: iconSizeValues.xs,

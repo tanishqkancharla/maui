@@ -1,20 +1,40 @@
 import { useState } from "react"
-import { Table, TableBody, TableCell, TableHead,
-	TableHeader, TableRow } from "../components/Table"
 import { style, useStyles } from "purse-styles"
 import { Button } from "../components/Button"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "../components/Table"
 import { H2, H3, P } from "../components/Typography"
-import { motion, motionDurationMs, motionEasing, overlayMotion } from "../tokens/motion"
-import { shadowVars } from "../tokens/shadow"
-
-import { colors } from "../tokens/colors"
 import { borderColor } from "../tokens/borders"
-const animatedCardClass = style(
-	motion.standard("transform", "box-shadow", "background", "border-color"),
+import { colors } from "../tokens/colors"
+import {
+	motion,
+	motionDuration,
+	motionEasing,
+} from "../tokens/motion"
+import { shadowVars } from "../tokens/shadow"
+import { Panel } from "./Panel"
+
+const moveCardClass = style(
+	motion.move("base", "transform", "box-shadow", "background", "border-color"),
+	{
+		border: "1px solid",
+		borderRadius: "4px",
+		padding: "8px 12px",
+		width: "fit-content",
+	},
+)
+
+const appearCardClass = style(
+	motion.base("opacity", "transform"),
 	{
 		border: "1px solid",
 		borderRadius: "4px",
@@ -24,16 +44,19 @@ const animatedCardClass = style(
 )
 
 export function MotionTokenPage() {
-	const [isActive, setIsActive] = useState(false)
-	const animatedCardClassName = useStyles(animatedCardClass)
+	const [isMoved, setIsMoved] = useState(false)
+	const [isShown, setIsShown] = useState(true)
+	const moveCardClassName = useStyles(moveCardClass)
+	const appearCardClassName = useStyles(appearCardClass)
 
 	return (
 		<Prose style={{ marginBottom: "32px" }}>
 			<H2>Motion</H2>
 			<P>
-				Motion tokens keep control feedback and transient overlays consistent.
-				Controls stay fast; overlays enter gently, dismiss faster, and reduce to
-				opacity-only motion when requested.
+				Maui uses two non-overshooting soft-close curves and three speeds,
+				plus a velocity-driven drag spring for drawers. Use <Code>out</Code>{" "}
+				when something appears or disappears, and <Code>inOut</Code> when
+				something already on screen moves from one place to another.
 			</P>
 
 			<H3>Values</H3>
@@ -44,25 +67,13 @@ export function MotionTokenPage() {
 					<TableHead>Use</TableHead>
 				</TableHeader>
 				<TableBody>
-					<TableRow>
-						<TableCell>
-							<Code>motion.standard(...properties)</Code>
-						</TableCell>
-						<TableCell>
-							<Code>{`style({ transition: "<property> ${motionDurationMs}ms ${motionEasing}" })`}</Code>
-						</TableCell>
-						<TableCell>
-							Builds a transition style object from the properties that should
-							animate.
-						</TableCell>
-					</TableRow>
-					{overlayRecipes.map((recipe) => (
+					{motionRecipes.map((recipe) => (
 						<TableRow key={recipe.name}>
 							<TableCell>
 								<Code>{recipe.name}</Code>
 							</TableCell>
 							<TableCell>
-								<Code>{`${recipe.durationMs}ms ${recipe.easing}`}</Code>
+								<Code>{recipe.value}</Code>
 							</TableCell>
 							<TableCell>{recipe.use}</TableCell>
 						</TableRow>
@@ -71,80 +82,101 @@ export function MotionTokenPage() {
 			</Table>
 
 			<H3>Example</H3>
-			<CodeBlock lang="tsx">{`const [isActive, setIsActive] = useState(false)
+			<CodeBlock lang="tsx">{`import { motion, motionTransition } from "@tanishqkancharla/maui"
 
-const animatedCard = style(
-	motion.standard("transform", "box-shadow", "background", "border-color"),
-	{
-		border: "1px solid",
-		borderRadius: "4px",
-		padding: "8px 12px",
-		width: "fit-content",
-	},
-)
+// Appear / disappear (CSS)
+const checkmark = style(motion.fast("opacity", "transform"))
 
-<Button onClick={() => setIsActive((value) => !value)}>Trigger motion</Button>
-<div
-	className={useStyles(animatedCard)}
-	style={{
-		transform: isActive ? "translateX(96px)" : "translateX(0)",
-		background: isActive ? colors.accentAlpha[4] : colors.gray[3],
-		borderColor: isActive ? colors.accent[8] : borderColor.outline,
-		boxShadow: isActive ? shadowVars.medium : shadowVars.subtle,
-	}}
-/>`}</CodeBlock>
+// Move on screen (CSS)
+const thumb = style(motion.move("fast", "transform"))
+
+// Overlays and layout shifts (motion/react)
+const dialogEnter = motionTransition("base", "out")
+const buttonPending = motionTransition("base", "inOut")`}</CodeBlock>
 
 			<Panel
-				style={{ marginTop: "16px", display: "flex", flexDirection: "column", gap: "16px" }}
+				style={{
+					marginTop: "16px",
+					display: "flex",
+					flexDirection: "column",
+					gap: "16px",
+				}}
 			>
-				<Button onClick={() => setIsActive((value) => !value)}>
-					Trigger motion
-				</Button>
+				<div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+					<Button onClick={() => setIsMoved((value) => !value)}>
+						Move (base · inOut)
+					</Button>
+					<Button onClick={() => setIsShown((value) => !value)}>
+						{isShown ? "Hide" : "Show"} (base · out)
+					</Button>
+				</div>
 				<div
-					className={animatedCardClassName}
+					className={moveCardClassName}
 					style={{
-						background: isActive ? colors.accentAlpha[4] : colors.gray[3],
-						borderColor: isActive ? colors.accent[8] : borderColor.outline,
-						boxShadow: isActive ? shadowVars.medium : shadowVars.subtle,
-						transform: isActive ? "translateX(96px)" : "translateX(0)",
+						background: isMoved ? colors.accentAlpha[4] : colors.gray[3],
+						borderColor: isMoved ? colors.accent[8] : borderColor.outline,
+						boxShadow: isMoved ? shadowVars.medium : shadowVars.subtle,
+						transform: isMoved ? "translateX(96px)" : "translateX(0)",
 					}}
 				>
-					Fast interactive transition
+					On-screen move ({motionDuration.base}ms inOut)
+				</div>
+				<div
+					className={appearCardClassName}
+					style={{
+						background: colors.gray[3],
+						borderColor: borderColor.outline,
+						boxShadow: shadowVars.subtle,
+						opacity: isShown ? 1 : 0,
+						transform: isShown ? "scale(1)" : "scale(0.96)",
+					}}
+				>
+					Appear / disappear ({motionDuration.base}ms out)
 				</div>
 			</Panel>
 		</Prose>
 	)
 }
 
-const overlayRecipes = [
+const motionRecipes = [
 	{
-		name: "overlayMotion.tooltipEnter",
-		...overlayMotion.tooltipEnter,
-		use: "Tooltip opacity and 2px directional travel.",
+		name: "motionEasing.out",
+		value: motionEasing.out,
+		use: "Appear and disappear: Tooltip, Dialog, Crossfade, Checkbox, Radio, fades.",
 	},
 	{
-		name: "overlayMotion.tooltipExit",
-		...overlayMotion.tooltipExit,
-		use: "Tooltip opacity-only dismissal.",
+		name: "motionEasing.inOut",
+		value: motionEasing.inOut,
+		use: "Move on screen: Switch thumb, Select chevron, Button pending, AI chat send.",
 	},
 	{
-		name: "overlayMotion.dialogEnter",
-		...overlayMotion.dialogEnter,
-		use: "Dialog opacity and 0.98 → 1 scale.",
+		name: "motionDuration.fast",
+		value: `${motionDuration.fast}ms (~80ms feel)`,
+		use: "Controls, overlay exits, streaming token fades, reduced motion.",
 	},
 	{
-		name: "overlayMotion.dialogExit",
-		...overlayMotion.dialogExit,
-		use: "Dialog reverse scale and fade.",
+		name: "motionDuration.base",
+		value: `${motionDuration.base}ms (~200ms feel)`,
+		use: "Tooltip and Dialog enter, Crossfade enter, Button pending, AI chat send.",
 	},
 	{
-		name: "overlayMotion.backdrop",
-		...overlayMotion.backdrop,
-		use: "Backdrop opacity.",
+		name: "motionDuration.slow",
+		value: `${motionDuration.slow}ms (~400ms feel)`,
+		use: "Deliberate long-travel inOut choreography.",
 	},
 	{
-		name: "overlayMotion.reduced",
-		...overlayMotion.reduced,
-		use: "Opacity-only reduced motion.",
+		name: "motion.fast / motion.base / motion.move",
+		value: 'motion.move("fast", "transform")',
+		use: "Purse-styles CSS transition helpers.",
+	},
+	{
+		name: "motionTransition(speed, ease)",
+		value: 'motionTransition("base", "out")',
+		use: "Shared motion/react transition object.",
+	},
+	{
+		name: "dragSpring(velocity)",
+		value: "stiffness 500, damping 45",
+		use: "Critically damped spring reserved for velocity-driven Drawer drag release.",
 	},
 ] as const

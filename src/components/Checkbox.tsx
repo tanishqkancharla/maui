@@ -39,7 +39,7 @@ const box = style(
 	},
 )
 
-const check = style(motion.standard("opacity", "transform"), {
+const check = style(motion.fast("opacity", "transform"), {
 	width: checkboxSize.checkmark,
 	height: checkboxSize.checkmark,
 	paddingTop: "0.5px",

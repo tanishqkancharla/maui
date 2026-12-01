@@ -7,7 +7,7 @@ import {
 	type Variants,
 } from "motion/react"
 import { style, useStyles } from "purse-styles"
-import { motionDurationMs } from "../tokens/motion"
+import { motionTransition } from "../tokens/motion"
 import { cls } from "../utils/cls"
 
 export type CrossfadeDirection = "up" | "down" | "left" | "right"
@@ -33,16 +33,9 @@ export type CrossfadeProps = {
 // Animation travel stays fixed across platform scales.
 const OFFSET_PX = 12
 
-const enterTransition: Transition = {
-	type: "spring",
-	visualDuration: 0.3,
-	bounce: 0.2,
-}
+const enterTransition: Transition = motionTransition("base", "out")
 
-const exitTransition: Transition = {
-	duration: motionDurationMs / 1000,
-	ease: [0.42, 0, 0.58, 1],
-}
+const exitTransition: Transition = motionTransition("fast", "out")
 
 function shift(
 	direction: CrossfadeDirection,

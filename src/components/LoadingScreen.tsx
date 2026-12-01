@@ -5,7 +5,7 @@ import {
 	useReducedMotion,
 } from "motion/react"
 import { style, useStyles } from "purse-styles"
-import { motionDurationMs } from "../tokens/motion"
+import { motionTransition } from "../tokens/motion"
 import { radius } from "../tokens/radius"
 import { spacing } from "../tokens/spacing"
 import { text } from "../tokens/text"
@@ -45,11 +45,7 @@ export function LoadingScreen({
 	const stackClassName = useStyles(stackClass)
 	const labelSlotClassName = useStyles(labelSlotClass)
 	const labelClassName = useStyles(labelClass)
-	const duration = motionDurationMs / 1000
-	const transition = {
-		duration,
-		ease: "easeInOut" as const,
-	}
+	const transition = motionTransition("fast", "out")
 
 	useEffect(() => {
 		if (hadLabelAtStart) {

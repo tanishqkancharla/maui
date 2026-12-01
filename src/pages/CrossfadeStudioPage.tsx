@@ -26,11 +26,11 @@ import { spacing } from "../tokens/spacing"
   import "dialkit/styles.css"
   import type { Transition } from "motion/react"
   import { useTheme } from "../theme/ThemeContext"
-  import { motionDurationMs } from "../tokens/motion"
+  import { motionTransition } from "../tokens/motion"
   import { type CrossfadeDirection } from "../components/Crossfade"
 
   Motion is internal to Crossfade now:
-  enter spring visualDuration 0.3 / bounce 0.2, exit 80ms ease-in-out,
+  enter base out (400ms), exit fast out (160ms),
   mode sync, offset spacing 6, clip.
 */
 

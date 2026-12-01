@@ -45,7 +45,7 @@ const track = style(radius.pill, shadow.control, {
 	backgroundColor: switchOff.track,
 })
 
-const thumb = style(radius.circle, motion.standard("transform"), {
+const thumb = style(radius.circle, motion.move("fast", "transform"), {
 	position: "absolute",
 	top: "2px",
 	left: "2px",

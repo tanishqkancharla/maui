@@ -3,7 +3,7 @@ import { LARGE_SCALE } from "../theme/dataScale"
 import { memoize } from "../utils/memoize"
 import { borderColor } from "./borders"
 import { colors } from "./colors"
-import { motionEasing, motionStreamDurationMs } from "./motion"
+import { motionEasing, motionDuration } from "./motion"
 import { fontFamily, monoFontStyle } from "./text"
 
 /**
@@ -376,6 +376,6 @@ export const proseHtml = memoize((size: ProseSize) => {
 /** Fade list markers in with `@pierre/words` token animation while streaming. */
 export const proseStreamingMarkers = style({
 	"& li::before": {
-		animation: `markdown-fade-in ${motionStreamDurationMs}ms ${motionEasing} both`,
+		animation: `markdown-fade-in ${motionDuration.fast}ms ${motionEasing.out} both`,
 	},
 })

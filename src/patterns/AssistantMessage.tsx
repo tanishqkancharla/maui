@@ -10,7 +10,7 @@ import { proseContainerStyle } from "../components/Prose"
 import { backgroundColor } from "../tokens/background"
 import { borderColor } from "../tokens/borders"
 import { colors } from "../tokens/colors"
-import { motionStreamDurationMs } from "../tokens/motion"
+import { motionDuration } from "../tokens/motion"
 import { proseHtml, proseStreamingMarkers, type ProseSize } from "../tokens/prose"
 import { shadowVars } from "../tokens/shadow"
 import { monoFontStyle } from "../tokens/text"
@@ -258,7 +258,7 @@ export function AssistantMessageDemo() {
 /** Snappy token fade-in matching Maui's streaming duration. */
 const defaultWordsAnimate: AnimateOptions = {
 	animation: "fadeIn",
-	duration: motionStreamDurationMs,
+	duration: motionDuration.fast,
 }
 
 const assistantMessageClass = style(proseContainerStyle, {

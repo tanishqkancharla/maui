@@ -107,7 +107,7 @@ export function Thinking({
 	const gridClassName = useStyles(gridClass, variantStyles[variant])
 	const dotClassName = useStyles(
 		dotClass,
-		motion.standard("opacity", "background-color"),
+		motion.fast("opacity", "background-color"),
 	)
 
 	return (

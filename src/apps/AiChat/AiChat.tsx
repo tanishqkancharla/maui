@@ -11,6 +11,7 @@ import { useTheme } from "../../theme/ThemeContext"
 import { backgroundColor } from "../../tokens/background"
 import { colors } from "../../tokens/colors"
 import { focusRing } from "../../tokens/focusRing"
+import { motionEasing, motionDuration } from "../../tokens/motion"
 import { prose } from "../../tokens/prose"
 import { radius } from "../../tokens/radius"
 import { shadow } from "../../tokens/shadow"
@@ -22,7 +23,10 @@ type ChatMessage =
 	| { id: string; role: "user"; content: string }
 	| { id: string; role: "assistant"; content: string; streaming?: boolean }
 
-const chatWordsAnimate = { animation: "fadeIn" as const, duration: 180 }
+const chatWordsAnimate = {
+	animation: "fadeIn" as const,
+	duration: motionDuration.fast,
+}
 const STREAM_TICK_MS = 38
 
 const AGENT_REPLIES = [
@@ -122,7 +126,7 @@ function BubbleTail({
 				opacity: active ? 1 : 0,
 				transition:
 					durationMs > 0
-						? `transform ${durationMs}ms cubic-bezier(.4,0,.2,1), opacity ${Math.round(durationMs * 0.85)}ms ease-in`
+						? `transform ${durationMs}ms ${motionEasing.out}, opacity ${durationMs}ms ${motionEasing.out}`
 						: "none",
 			}}
 		>
@@ -163,8 +167,8 @@ function SmoothThinking({
 		if (prevTop === null) {
 			if (!reduced) {
 				el.animate([{ opacity: 0 }, { opacity: 1 }], {
-					duration: 160,
-					easing: "ease-out",
+					duration: motionDuration.fast,
+					easing: motionEasing.out,
 				})
 			}
 			return
@@ -175,7 +179,7 @@ function SmoothThinking({
 		if (!reduced && Math.abs(dy) >= 1) {
 			pushAnimRef.current = el.animate(
 				[{ transform: `translateY(${dy}px)` }, { transform: "translateY(0px)" }],
-				{ duration: 200, easing: "cubic-bezier(.2,.8,.2,1)" },
+				{ duration: motionDuration.fast, easing: motionEasing.inOut },
 			)
 		}
 	}, [contentLength])
@@ -337,7 +341,7 @@ export function AiChat() {
 		composer.current.getAnimations().forEach((a) => a.cancel())
 		compressAnim.current = composer.current.animate(
 			[{ transform: `scale(${currentScale})` }, { transform: "scale(.98)" }],
-			{ duration: 90, fill: "forwards", easing: "ease-out" },
+			{ duration: 90, fill: "forwards", easing: motionEasing.out },
 		)
 	}
 
@@ -352,7 +356,7 @@ export function AiChat() {
 		if (isReducedMotion() || Math.abs(currentScale - 1) < 0.001) return
 		const anim = composer.current.animate(
 			[{ transform: `scale(${currentScale})` }, { transform: "scale(1)" }],
-			{ duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" },
+			{ duration: motionDuration.fast, easing: motionEasing.out },
 		)
 		anim.finished.then(
 			() => anim.cancel(),
@@ -394,7 +398,7 @@ export function AiChat() {
 			} else {
 				await composer.current!.animate(
 					[{ transform: "scale(1)" }, { transform: "scale(.98)" }],
-					{ duration: 90, fill: "forwards", easing: "ease-out" },
+					{ duration: 90, fill: "forwards", easing: motionEasing.out },
 				).finished
 			}
 			await source.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -470,7 +474,11 @@ export function AiChat() {
 					{ opacity: 1, transform: "translate(0px, 0px) scale(1)", offset: 0.7 },
 					{ opacity: 1, transform: "translate(0px, 0px) scale(1)" },
 				],
-				{ duration: 440, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" },
+				{
+					duration: motionDuration.base,
+					easing: motionEasing.out,
+					fill: "forwards",
+				},
 			)
 
 			setRetractingTail(true)
@@ -486,16 +494,20 @@ export function AiChat() {
 			})
 			composer.current!.animate(
 				[{ transform: "scale(.98)" }, { transform: "scale(1)" }],
-				{ duration: 220, fill: "forwards", easing: "cubic-bezier(.2,.8,.2,1)" },
+				{
+					duration: motionDuration.base,
+					fill: "forwards",
+					easing: motionEasing.out,
+				},
 			)
 			source.animate([{ opacity: 0 }, { opacity: 1 }], {
-				duration: 180,
+				duration: motionDuration.fast,
 				fill: "forwards",
-				easing: "ease-out",
+				easing: motionEasing.out,
 			})
 			await ghost.animate(frames, {
-				duration: 440,
-				easing: "cubic-bezier(.2,.7,.2,1)",
+				duration: motionDuration.base,
+				easing: motionEasing.inOut,
 				fill: "forwards",
 			}).finished
 
@@ -571,7 +583,7 @@ export function AiChat() {
 		if (prevH === null || Math.abs(nextH - prevH) < 1 || isReducedMotion()) return
 		heightAnim.current = el.animate(
 			[{ height: `${prevH}px` }, { height: `${nextH}px` }],
-			{ duration: 200, easing: "cubic-bezier(.2,.8,.2,1)" },
+			{ duration: motionDuration.base, easing: motionEasing.inOut },
 		)
 	}, [draft, multiline, busy])
 
@@ -648,7 +660,7 @@ export function AiChat() {
 										messages[i + 1]?.role !== "user" &&
 										!(retractingTail && i === messages.length - 1)
 									}
-									durationMs={isReducedMotion() ? 0 : 240}
+									durationMs={isReducedMotion() ? 0 : motionDuration.fast}
 								/>
 							</div>
 						) : (

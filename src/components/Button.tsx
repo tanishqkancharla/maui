@@ -23,6 +23,7 @@ import {
 } from "../tokens/background"
 import { colors, type ColorName, type ColorScale } from "../tokens/colors"
 import { focusRing } from "../tokens/focusRing"
+import { motionEasing, motionDuration, motionTransition } from "../tokens/motion"
 import { radius } from "../tokens/radius"
 import { shadowVars, tintedControl } from "../tokens/shadow"
 import { controlSize, iconSizeValues } from "../tokens/sizing"
@@ -35,7 +36,7 @@ export type ButtonSize = "default" | "sm"
 
 const buttonShadow = shadowVars.control
 
-const pendingTransition = { duration: 0.15, ease: "easeInOut" } as const
+const pendingTransition = motionTransition("base", "inOut")
 
 const disabledRaised = {
 	cursor: "default",
@@ -72,7 +73,7 @@ const buttonBaseClass = style(
 		textOverflow: "ellipsis",
 		overflow: "hidden",
 		whiteSpace: "nowrap",
-		transition: `padding-inline-start ${pendingTransition.duration}s ease-in-out`,
+		transition: `padding-inline-start ${motionDuration.base}ms ${motionEasing.inOut}`,
 		"@media (prefers-reduced-motion: reduce)": {
 			transition: "none",
 		},

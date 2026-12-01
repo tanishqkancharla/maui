@@ -25,7 +25,7 @@ import {
 import { background } from "../tokens/background"
 import { borderColor } from "../tokens/borders"
 import { visuallyHidden } from "../tokens/visuallyHidden"
-import { motionDurationMs } from "../tokens/motion"
+import { dragSpring, motionTransition } from "../tokens/motion"
 import { cls } from "../utils/cls"
 
 export type DrawerSide = "start" | "end"
@@ -53,22 +53,9 @@ const AXIS_INTENT_PX = 10
 
 const MotionModalOverlay = motion.create(ModalOverlay)
 
-function panelSpring(velocity = 0) {
-	return {
-		type: "spring" as const,
-		stiffness: 500,
-		damping: 45,
-		mass: 1,
-		velocity,
-		restDelta: 0.5,
-		restSpeed: 15,
-	}
-}
+const panelSpring = dragSpring
 
-const reducedMotionTransition = {
-	duration: motionDurationMs / 1000,
-	ease: [0.42, 0, 0.58, 1] as const,
-}
+const reducedMotionTransition = motionTransition("fast", "out")
 
 const snapBackTransition = {
 	type: "inertia" as const,

@@ -34,11 +34,13 @@ export {
 } from "./tokens/text"
 export { avatar } from "./tokens/avatar"
 export {
+	dragSpring,
 	motion,
-	motionDurationMs,
+	motionDuration,
 	motionEasing,
-	motionStreamDurationMs,
-	overlayMotion,
+	motionTransition,
+	type MotionEase,
+	type MotionSpeed,
 } from "./tokens/motion"
 export {
 	controlSize,

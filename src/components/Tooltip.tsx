@@ -13,7 +13,7 @@ import { style, useStyles } from "purse-styles"
 import { background } from "../tokens/background"
 import { border } from "../tokens/borders"
 import { colors } from "../tokens/colors"
-import { overlayMotion } from "../tokens/motion"
+import { motionEasing, motionDuration } from "../tokens/motion"
 import { radius } from "../tokens/radius"
 import { spacing } from "../tokens/spacing"
 import { text } from "../tokens/text"
@@ -165,13 +165,7 @@ function useTooltipTransition(isOpen: boolean) {
 	// Closing before the first frame can skip transitionend entirely.
 	useEffect(() => {
 		if (phase !== "out" || isOpen) return
-		const timeout = setTimeout(
-			() => setRender(false),
-			Math.max(
-				overlayMotion.tooltipExit.durationMs,
-				overlayMotion.reduced.durationMs,
-			),
-		)
+		const timeout = setTimeout(() => setRender(false), motionDuration.fast)
 		return () => clearTimeout(timeout)
 	}, [isOpen, phase])
 
@@ -261,14 +255,12 @@ function TooltipPopup(props: TooltipPopupProps) {
 	}, [animateIn, phase])
 
 	const transition =
-		reduceMotion
-			? `opacity ${overlayMotion.reduced.durationMs}ms ${overlayMotion.reduced.easing}`
-			: phase === "out"
-			? `opacity ${overlayMotion.tooltipExit.durationMs}ms ${overlayMotion.tooltipExit.easing}`
+		reduceMotion || phase === "out"
+			? `opacity ${motionDuration.fast}ms ${motionEasing.out}`
 			: ["opacity", "transform"]
 					.map(
 						(property) =>
-							`${property} ${overlayMotion.tooltipEnter.durationMs}ms ${overlayMotion.tooltipEnter.easing}`,
+							`${property} ${motionDuration.base}ms ${motionEasing.out}`,
 					)
 					.join(", ")
 

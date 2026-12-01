@@ -34,7 +34,7 @@ const circle = style(radius.circle, shadow.control, {
 	backgroundColor: backgroundColor.element,
 })
 
-const dot = style(radius.circle, motion.standard("transform"), {
+const dot = style(radius.circle, motion.fast("transform"), {
 	position: "absolute",
 	top: "4px",
 	left: "4px",
