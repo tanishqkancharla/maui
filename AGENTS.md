@@ -12,3 +12,4 @@ Edit the owning rule files, then run `npm run semvariant -- generate` and `npm r
 
 - R0001: Read full applicable semvariant rules before editing or reviewing.
 - R0002: Use Maui's existing development and staged-release workflows.
+- R0008: Research and follow each dependency's idioms when installing or updating it.
