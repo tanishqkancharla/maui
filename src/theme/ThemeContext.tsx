@@ -7,6 +7,7 @@ import {
 	useState,
 	type ReactNode,
 } from "react"
+import { getThemeClassNames } from "./themes"
 
 export type ThemePreference = "system" | "light" | "dark"
 export type ResolvedTheme = Exclude<ThemePreference, "system">
@@ -57,8 +58,15 @@ export function ThemeProvider(props: { children: ReactNode }) {
 
 	useLayoutEffect(() => {
 		const root = document.documentElement
+		const { light, dark } = getThemeClassNames()
 		root.dataset.theme = resolvedTheme
 		root.style.colorScheme = resolvedTheme
+		root.classList.remove(...light, ...dark)
+		if (preference === "light") {
+			root.classList.add(...light)
+		} else if (preference === "dark") {
+			root.classList.add(...dark)
+		}
 		try {
 			window.localStorage.setItem(themeStorageKey, preference)
 		} catch {

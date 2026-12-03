@@ -19,6 +19,11 @@ const requiredTarballPaths = [
 	"package/dist/maui.d.ts",
 	"package/dist/MauiProvider.js",
 	"package/dist/MauiProvider.d.ts",
+	"package/dist/styles/theme.css",
+	"package/dist/tokens/tokens.stylex.js",
+	"package/dist/tokens/tokens.stylex.d.ts",
+	"package/dist/theme/themes.js",
+	"package/dist/theme/themes.d.ts",
 	"package/dist/tokens/colors.js",
 	"package/dist/tokens/colors.d.ts",
 	"package/dist/tokens/borders.js",
@@ -133,8 +138,13 @@ function verifyPackageJson(extractedRoot) {
 	if (pkg.scripts?.prepare) {
 		throw new Error("Packed package must not run a prepare build on install")
 	}
-	if (!pkg.peerDependencies?.motion || !pkg.peerDependencies?.react || !pkg.peerDependencies?.["react-dom"]) {
-		throw new Error("Motion, React, and react-dom must be peer dependencies")
+	if (
+		!pkg.peerDependencies?.["@stylexjs/stylex"] ||
+		!pkg.peerDependencies?.motion ||
+		!pkg.peerDependencies?.react ||
+		!pkg.peerDependencies?.["react-dom"]
+	) {
+		throw new Error("@stylexjs/stylex, Motion, React, and react-dom must be peer dependencies")
 	}
 	const sideEffects = pkg.sideEffects
 	if (sideEffects === false) {
@@ -152,6 +162,7 @@ function consumeTarball(tarballPath) {
 				"install",
 				"--ignore-scripts",
 				tarballPath,
+				"@stylexjs/stylex@0.19.2",
 				"motion@13.2.0",
 				"react@19.2.7",
 				"react-dom@19.2.7",
@@ -187,12 +198,21 @@ function consumeTarball(tarballPath) {
 				`
 				const root = await import.meta.resolve("@tanishqkancharla/maui")
 				const icons = await import.meta.resolve("@tanishqkancharla/maui/icons")
+				const tokens = await import.meta.resolve("@tanishqkancharla/maui/tokens.stylex")
+				const themes = await import.meta.resolve("@tanishqkancharla/maui/themes")
+				const themeCss = await import.meta.resolve("@tanishqkancharla/maui/theme.css")
 				const pkg = await import.meta.resolve("@tanishqkancharla/maui/package.json")
 				console.log("resolve_package", pkg)
 				console.log("resolve_root", root)
 				console.log("resolve_icons", icons)
+				console.log("resolve_tokens", tokens)
+				console.log("resolve_themes", themes)
+				console.log("resolve_theme_css", themeCss)
 				if (!root.endsWith("/dist/maui.js")) throw new Error("Root did not resolve to dist/maui.js")
 				if (!icons.endsWith("/dist/icons/index.js")) throw new Error("Icons did not resolve to dist/icons/index.js")
+				if (!tokens.endsWith("/dist/tokens/tokens.stylex.js")) throw new Error("Tokens did not resolve to dist/tokens/tokens.stylex.js")
+				if (!themes.endsWith("/dist/theme/themes.js")) throw new Error("Themes did not resolve to dist/theme/themes.js")
+				if (!themeCss.endsWith("/dist/styles/theme.css")) throw new Error("Theme CSS did not resolve to dist/styles/theme.css")
 				`,
 			],
 			consumerRoot,

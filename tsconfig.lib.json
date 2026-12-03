@@ -10,6 +10,8 @@
 	},
 	"include": [
 		"src/maui.ts",
+		"src/tokens/tokens.stylex.ts",
+		"src/theme/themes.ts",
 		"src/components/Editor.tsx",
 		"src/components/MarkdownEditor.tsx",
 		"src/types/**/*.d.ts",

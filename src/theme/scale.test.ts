@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { runInNewContext } from "node:vm"
 import { describe, expect, it } from "vitest"
 import { themeFoucScript } from "./themeFoucScript"
+import { getThemeClassNames } from "./themes"
 
 const galleryScript = readFileSync(
 	new URL("../index.html", import.meta.url),
@@ -56,5 +57,50 @@ describe.each([
 		})
 		expect(root.dataset.scale).toBe("large")
 		expect(root.dataset.theme).toBe("light")
+	})
+})
+
+describe("package themeFoucScript StyleX override classes", () => {
+	function runWithClassList(storedTheme: string | null, storedScale: string | null) {
+		const added: string[] = []
+		const root = {
+			dataset: {} as Record<string, string>,
+			style: {} as Record<string, string>,
+			classList: {
+				add: (...names: string[]) => {
+					added.push(...names)
+				},
+			},
+		}
+		runInNewContext(themeFoucScript, {
+			document: { documentElement: root },
+			window: {
+				localStorage: {
+					getItem: (key: string) =>
+						key === "maui-theme" ? storedTheme : key === "maui-scale" ? storedScale : null,
+				},
+				matchMedia: () => ({ matches: false }),
+			},
+		})
+		return { root, added }
+	}
+
+	it("adds no StyleX override classes in system mode so media-query defaults drive first paint", () => {
+		const { added } = runWithClassList("system", "system")
+		expect(added).toEqual([])
+	})
+
+	it("adds only the explicit theme and scale override classes when stored", () => {
+		const classes = getThemeClassNames()
+		expect(classes.light.length).toBeGreaterThan(0)
+		expect(classes.dark.length).toBeGreaterThan(0)
+		expect(classes.medium.length).toBeGreaterThan(0)
+		expect(classes.large.length).toBeGreaterThan(0)
+
+		const lightLarge = runWithClassList("light", "large")
+		expect(lightLarge.added).toEqual([...classes.light, ...classes.large])
+
+		const darkMedium = runWithClassList("dark", "medium")
+		expect(darkMedium.added).toEqual([...classes.dark, ...classes.medium])
 	})
 })

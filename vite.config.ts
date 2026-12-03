@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url"
 import { previewFrameAncestors } from "product-doc/preview"
 import { defineConfig, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
+import stylex from "@stylexjs/unplugin"
 
 /**
  * Allows Productdoc's `PreviewRoute` to handshake with `productdoc.dev` and
@@ -43,7 +44,16 @@ export default defineConfig(({ command, mode }) => {
 
 	return {
 		root: "src",
-		plugins: [react({}), productDocPortalOriginPlugin()],
+		plugins: [
+			stylex.vite({
+				useCSSLayers: {
+					before: ["maui.reset", "maui.prose"],
+					prefix: "stylex",
+				},
+			}),
+			react({}),
+			productDocPortalOriginPlugin(),
+		],
 		resolve: {
 			alias:
 				deferHeavyPages
@@ -66,6 +76,12 @@ export default defineConfig(({ command, mode }) => {
 		},
 		optimizeDeps: {
 			exclude: ["product-doc"],
+			include: [
+				"@storybook/react",
+				"storybook/test",
+				"react-aria-components",
+				"motion/react",
+			],
 		},
 		server: {
 			host: "127.0.0.1",

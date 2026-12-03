@@ -7,6 +7,7 @@ import {
 	useState,
 	type ReactNode,
 } from "react"
+import { getThemeClassNames } from "./themes"
 
 export type ScalePreference = "system" | "medium" | "large"
 export type ResolvedScale = Exclude<ScalePreference, "system">
@@ -51,7 +52,15 @@ export function ScaleProvider({ children }: { children: ReactNode }) {
 		preference === "system" ? (coarsePointer ? "large" : "medium") : preference
 
 	useLayoutEffect(() => {
-		document.documentElement.dataset.scale = resolvedScale
+		const root = document.documentElement
+		const { medium, large } = getThemeClassNames()
+		root.dataset.scale = resolvedScale
+		root.classList.remove(...medium, ...large)
+		if (preference === "medium") {
+			root.classList.add(...medium)
+		} else if (preference === "large") {
+			root.classList.add(...large)
+		}
 		try {
 			window.localStorage.setItem(scaleStorageKey, preference)
 		} catch {
