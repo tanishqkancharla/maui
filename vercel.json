@@ -4,5 +4,16 @@
 	"buildCommand": "npm run build",
 	"outputDirectory": "website",
 	"cleanUrls": true,
-	"rewrites": [{ "source": "/(.*)", "destination": "/index" }]
+	"headers": [
+		{
+			"source": "/previews.html",
+			"headers": [
+				{
+					"key": "Content-Security-Policy",
+					"value": "frame-ancestors 'self' http://127.0.0.1:* http://localhost:* https://www.diffmap.dev https://www.productdoc.dev"
+				}
+			]
+		}
+	],
+	"rewrites": [{ "source": "/((?!previews\\.html).*)", "destination": "/index" }]
 }

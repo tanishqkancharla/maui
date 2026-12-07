@@ -1,16 +1,49 @@
 import { fileURLToPath } from "node:url"
-import { defineConfig } from "vite"
+import { previewFrameAncestors } from "product-doc/preview"
+import { defineConfig, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
+
+/**
+ * Allows Productdoc's `PreviewRoute` to handshake with `productdoc.dev` and
+ * Amp orb portal origins during local/orb development.
+ */
+function productDocPortalOriginPlugin(): Plugin {
+	return {
+		name: "product-doc-portal-origin",
+		apply: "serve",
+		transformIndexHtml() {
+			// Vite 8 bundledDev splits shared React chunks across multi-entry
+			// HTML builds (index.html + previews.html), causing shared chunks to
+			// evaluate before the entry's inline React Refresh preamble.
+			return [
+				{
+					tag: "script",
+					injectTo: "head-prepend",
+					children:
+						"window.$RefreshReg$ = window.$RefreshReg$ || function() {}; window.$RefreshSig$ = window.$RefreshSig$ || function() { return function(t) { return t; }; };",
+				},
+			]
+		},
+		transform(code, id) {
+			if (!id.endsWith("/product-doc/lib/preview/protocol.js")) return null
+			return code.replace(
+				'if (origin === "https://www.diffmap.dev")',
+				'if (origin === "https://www.diffmap.dev" || origin === "https://www.productdoc.dev" || /^https:\\/\\/[^/]+\\.onamp\\.dev$/.test(origin))',
+			)
+		},
+	}
+}
 
 export default defineConfig(({ command, mode }) => {
 	const deferredDevPages = fileURLToPath(
 		new URL("./src/pages/GalleryDeferredPages.dev.tsx", import.meta.url),
 	)
 	const deferHeavyPages = command === "serve" || mode === "review"
+	const includePreviews = process.env.VERCEL_ENV !== "production"
 
 	return {
 		root: "src",
-		plugins: [react({})],
+		plugins: [react({}), productDocPortalOriginPlugin()],
 		resolve: {
 			alias:
 				deferHeavyPages
@@ -31,10 +64,16 @@ export default defineConfig(({ command, mode }) => {
 		experimental: {
 			bundledDev: !process.env.VITEST,
 		},
+		optimizeDeps: {
+			exclude: ["product-doc"],
+		},
 		server: {
 			host: "127.0.0.1",
 			port: 5173,
 			strictPort: true,
+			headers: {
+				"Content-Security-Policy": `${previewFrameAncestors} https://www.productdoc.dev https://*.onamp.dev`,
+			},
 			watch: {
 				// The native fsevents watcher silently misses file changes in this
 				// environment, breaking HMR. Polling is reliable.
@@ -46,6 +85,18 @@ export default defineConfig(({ command, mode }) => {
 			// Website/gallery output — separate entry from the library package `dist/`.
 			outDir: "../website",
 			emptyOutDir: true,
+			rollupOptions: {
+				input: {
+					index: fileURLToPath(new URL("./src/index.html", import.meta.url)),
+					...(includePreviews
+						? {
+								previews: fileURLToPath(
+									new URL("./src/previews.html", import.meta.url),
+								),
+							}
+						: {}),
+				},
+			},
 		},
 	}
 })
