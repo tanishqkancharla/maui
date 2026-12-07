@@ -11,7 +11,12 @@ import { colors } from "../tokens/colors"
 import { controlSize } from "../tokens/sizing"
 import { spacing } from "../tokens/spacing"
 import { memoize } from "../utils/memoize"
-import { Button, buttonBaseStyle, buttonStyles } from "./Button"
+import { Button } from "./Button"
+import {
+	purseButtonBaseStyle,
+	purseButtonLabelStyle,
+	purseQuietButtonStyle,
+} from "./buttonPurseShim"
 import { Icons } from "./Icons"
 
 export type TabBarItem = {
@@ -164,10 +169,10 @@ export const tabBarStyles = {
 	tab: tabClass,
 	button: memoize(({ isSelected = false }: { isSelected?: boolean } = {}) =>
 		isSelected
-			? style(buttonBaseStyle, selectedTabButtonClass, tabButtonClass)
-			: style(buttonStyles.root({ variant: "quiet" }), tabButtonClass),
+			? style(purseButtonBaseStyle, selectedTabButtonClass, tabButtonClass)
+			: style(purseQuietButtonStyle, tabButtonClass),
 	),
-	label: buttonStyles.label,
+	label: purseButtonLabelStyle,
 	close: closeButtonClass,
 	separator: separatorClass,
 	add: addButtonClass,

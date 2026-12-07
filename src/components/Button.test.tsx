@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { renderToStaticMarkup } from "react-dom/server"
 import { ButtonContext } from "react-aria-components"
 import { PurseProvider } from "purse-styles"
@@ -9,6 +10,10 @@ vi.mock("../hooks/useFocus", () => ({
 	useFocus: () => [false, {}],
 }))
 
+const testStyles = stylex.create({
+	spaced: { marginTop: 12 },
+})
+
 beforeAll(() => {
 	vi.stubGlobal("document", { createElement: () => ({}) })
 })
@@ -18,6 +23,7 @@ afterAll(() => {
 })
 
 it("shows progress beside a visible label only while pending, including from context", () => {
+	// ActivityIndicator still uses Purse until Phase 4.
 	const render = (isPending: boolean, pendingLabel?: string) =>
 		renderToStaticMarkup(
 			<PurseProvider>
@@ -43,4 +49,31 @@ it("shows progress beside a visible label only while pending, including from con
 	expect(ready).toContain("Save changes")
 	expect(ready).not.toContain("Saving changes…")
 	expect(ready).not.toContain('role="progressbar"')
+})
+
+it("preserves compiled StyleX dynamic color variables when merging object or render-prop style and xstyle", () => {
+	const withObjectStyle = renderToStaticMarkup(
+		<Button
+			variant="primary"
+			variantColor="#6366f1"
+			xstyle={testStyles.spaced}
+			style={{ letterSpacing: "0.02em" }}
+		>
+			Indigo
+		</Button>,
+	)
+	expect(withObjectStyle).toContain("#6366f1")
+	expect(withObjectStyle).toContain("letter-spacing:0.02em")
+
+	const withFnStyle = renderToStaticMarkup(
+		<Button
+			variant="primary"
+			variantColor="#6366f1"
+			style={() => ({ opacity: 0.9 })}
+		>
+			Indigo
+		</Button>,
+	)
+	expect(withFnStyle).toContain("#6366f1")
+	expect(withFnStyle).toContain("opacity:0.9")
 })

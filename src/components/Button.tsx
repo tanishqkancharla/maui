@@ -1,3 +1,6 @@
+import * as radix from "@radix-ui/colors"
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import React, { useCallback, useLayoutEffect, useState } from "react"
 import {
 	AnimatePresence,
@@ -12,206 +15,272 @@ import {
 	ProgressBar,
 	type ButtonProps as RACButtonProps,
 } from "react-aria-components"
-import { style, useStyles } from "purse-styles"
 import { ActivityIndicator } from "./ActivityIndicator"
 import { useFocus } from "../hooks/useFocus"
 import { useRefCurrent } from "../hooks/useRefCurrent"
+import type { ColorName } from "../tokens/colors"
 import {
-	backgroundColor,
-	surfaceMixPercent,
-	surfaceWash,
-} from "../tokens/background"
-import { colors, type ColorName, type ColorScale } from "../tokens/colors"
-import { focusRing } from "../tokens/focusRing"
-import { motionEasing, motionDuration, motionTransition } from "../tokens/motion"
-import { radius } from "../tokens/radius"
-import { shadowVars, tintedControl } from "../tokens/shadow"
-import { controlSize, iconSizeValues } from "../tokens/sizing"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
-import { memoize } from "../utils/memoize"
+	colors,
+	controlSize,
+	fonts,
+	fontSize,
+	iconSize,
+	lineHeight,
+	motion as motionTokens,
+	radius,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
 
 export type ButtonVariant = "default" | "quiet" | "primary" | "text"
 export type ButtonSize = "default" | "sm"
 
-const buttonShadow = shadowVars.control
+/**
+ * Typed StyleX override contract for `Button`. Named `xstyle` (rather than
+ * StyleX's default `style`) because React Aria's `Button` already owns `style`
+ * and `className` (including render-prop functions).
+ */
+export type ButtonXStyle = StyleXStyles<{
+	marginTop?: string | number
+	marginRight?: string | number
+	marginBottom?: string | number
+	marginLeft?: string | number
+	marginInlineStart?: string | number
+	marginInlineEnd?: string | number
+	width?: string | number
+	minWidth?: string | number
+	maxWidth?: string | number
+	alignSelf?: string
+	justifySelf?: string
+	flexShrink?: number
+	flexGrow?: number
+}>
 
-const pendingTransition = motionTransition("base", "inOut")
-
-const disabledRaised = {
-	cursor: "default",
-	opacity: 1,
-	color: colors.gray[8],
-	backgroundColor: backgroundColor.element,
-	backgroundImage: "none",
-	boxShadow: buttonShadow,
+const pendingTransition = {
+	duration: 0.4,
+	ease: [0.15, 0.55, 0, 1] as const,
 } as const
+const primaryHoverSheen =
+	"linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0))"
 
-const disabledQuiet = {
-	cursor: "default",
-	opacity: 1,
-	color: colors.gray[8],
-	backgroundColor: "transparent",
-	boxShadow: "none",
-} as const
-
-const buttonBaseClass = style(
-	text({ size: "xs", fontWeight: 500, color: "highContrast" }),
-	focusRing("&:focus-visible", buttonShadow),
-	spacing.padding({ x: 6, y: 4 }),
-	radius.sm,
-	{
+const styles = stylex.create({
+	base: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.xs,
+		lineHeight: lineHeight.xs,
+		fontWeight: 500,
+		color: colors.gray12,
 		display: "inline-flex",
 		alignItems: "center",
 		justifyContent: "center",
-		gap: spacing.value(2),
+		gap: space.s2,
 		width: "fit-content",
 		height: controlSize.height,
 		minWidth: controlSize.minTarget,
-		border: "none",
-		boxShadow: buttonShadow,
+		paddingInlineStart: space.s6,
+		paddingInlineEnd: space.s6,
+		paddingBlockStart: space.s4,
+		paddingBlockEnd: space.s4,
+		borderWidth: 0,
+		borderRadius: radius.sm,
+		boxShadow: shadows.control,
 		textOverflow: "ellipsis",
 		overflow: "hidden",
 		whiteSpace: "nowrap",
-		transition: `padding-inline-start ${motionDuration.base}ms ${motionEasing.inOut}`,
-		"@media (prefers-reduced-motion: reduce)": {
-			transition: "none",
+		transitionProperty: {
+			default: "padding-inline-start",
+			"@media (prefers-reduced-motion: reduce)": "none",
 		},
-		"& > svg, & [data-button-content] > svg": {
-			flexShrink: 0,
-		},
-		"&:has(> svg), &:has([data-button-content] > svg)": {
-			paddingBlock: spacing.value(3),
-		},
-		"&:has(> svg:first-child:not(:only-child)), &:has([data-button-content] > svg:first-child:not(:only-child))":
-			{
-				paddingInlineStart: spacing.value(4),
-			},
-		"&:has(> svg:last-child:not(:only-child)), &:has([data-button-content] > svg:last-child:not(:only-child))":
-			{
-				paddingInlineEnd: spacing.value(4),
-			},
-		"&:has(> svg:only-child), &:has([data-button-content] > svg:only-child)": {
-			paddingInline: spacing.value(3),
-		},
-		"&[data-pending]": {
-			paddingInlineStart: `calc((${controlSize.height} - ${iconSizeValues.xs}) / 2)`,
-		},
-		"&:disabled": disabledRaised,
+		transitionDuration: motionTokens.base,
+		transitionTimingFunction: motionTokens.easeInOut,
 	},
-)
-
-const buttonTextClass = style({
-	display: "block",
-	minWidth: 0,
-	textBox: "trim-both cap alphabetic",
-})
-
-const pendingIndicatorClass = style({
-	display: "inline-flex",
-	flexShrink: 0,
-	"& > span": { display: "inline-flex" },
-})
-
-const contentRootClass = style({
-	position: "relative",
-	display: "inline-flex",
-	alignItems: "center",
-	justifyContent: "center",
-	gap: "inherit",
-	minWidth: 0,
-})
-
-const contentLayerClass = style({
-	display: "inline-flex",
-	alignItems: "center",
-	gap: "inherit",
-	flexShrink: 0,
-	"&[inert]": {
+	defaultVariant: {
+		backgroundColor: colors.bgElement,
+	},
+	defaultHover: {
+		backgroundColor: colors.bgElementHover,
+	},
+	quietVariant: {
+		color: colors.gray11,
+		backgroundColor: "transparent",
+		boxShadow: "none",
+	},
+	quietHover: {
+		color: colors.gray12,
+		backgroundColor: `color-mix(in oklch, ${colors.grayA9} 3.5%, transparent)`,
+	},
+	textVariant: {
+		color: colors.gray11,
+		backgroundColor: "transparent",
+		boxShadow: "none",
+	},
+	textHover: {
+		color: colors.gray12,
+		backgroundColor: "transparent",
+	},
+	textSpacing: {
+		paddingInlineStart: 0,
+		paddingInlineEnd: 0,
+		paddingBlockStart: 0,
+		paddingBlockEnd: 0,
+	},
+	primaryDefault: {
+		color: colors.textOnAccent,
+		backgroundColor: colors.accent9,
+		backgroundImage: `linear-gradient(to top left, oklch(from ${colors.accent9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8)), ${colors.accent9})`,
+		boxShadow: shadows.selectedControl,
+	},
+	primaryDefaultHover: {
+		backgroundImage: `${primaryHoverSheen}, linear-gradient(to top left, oklch(from ${colors.accent9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8)), ${colors.accent9})`,
+	},
+	primaryCustom: (
+		fill: string,
+		textColor: string,
+		gradient: string,
+		shadow: string,
+	) => ({
+		color: textColor,
+		backgroundColor: fill,
+		backgroundImage: gradient,
+		boxShadow: shadow,
+	}),
+	primaryCustomHover: (hoverGradient: string) => ({
+		backgroundImage: hoverGradient,
+	}),
+	quietCustom: (color: string) => ({
+		color,
+		backgroundColor: "transparent",
+		boxShadow: "none",
+	}),
+	quietCustomHover: (hoverColor: string, hoverBg: string) => ({
+		color: hoverColor,
+		backgroundColor: hoverBg,
+	}),
+	focusRingDefault: {
+		outlineStyle: "none",
+		position: "relative",
+		zIndex: 1,
+		boxShadow: `0 0 0 1px ${colors.blueA8}, 0 0 6px ${colors.blueA5}, ${shadows.control}`,
+	},
+	focusRingPlain: {
+		outlineStyle: "none",
+		position: "relative",
+		zIndex: 1,
+		boxShadow: `0 0 0 1px ${colors.blueA8}, 0 0 6px ${colors.blueA5}`,
+	},
+	focusRingPrimaryDefault: {
+		outlineStyle: "none",
+		position: "relative",
+		zIndex: 1,
+		boxShadow: `0 0 0 1px ${colors.blueA8}, 0 0 6px ${colors.blueA5}, ${shadows.selectedControl}`,
+	},
+	focusRingWithShadow: (existingShadow: string) => ({
+		outlineStyle: "none",
+		position: "relative",
+		zIndex: 1,
+		boxShadow: `0 0 0 1px ${colors.blueA8}, 0 0 6px ${colors.blueA5}, ${existingShadow}`,
+	}),
+	disabledRaised: {
+		cursor: "default",
+		opacity: 1,
+		color: colors.gray8,
+		backgroundColor: colors.bgElement,
+		backgroundImage: "none",
+		boxShadow: shadows.control,
+	},
+	disabledQuiet: {
+		cursor: "default",
+		opacity: 1,
+		color: colors.gray8,
+		backgroundColor: "transparent",
+		boxShadow: "none",
+	},
+	sm: {
+		fontSize: fontSize["2xs"],
+		lineHeight: lineHeight["2xs"],
+		height: controlSize.smHeight,
+		gap: space.s1,
+		paddingInlineStart: space.s4,
+		paddingInlineEnd: space.s4,
+		paddingBlockStart: space.s2,
+		paddingBlockEnd: space.s2,
+	},
+	withIcon: {
+		paddingBlockStart: space.s3,
+		paddingBlockEnd: space.s3,
+	},
+	withLeadingIcon: {
+		paddingInlineStart: space.s4,
+	},
+	withTrailingIcon: {
+		paddingInlineEnd: space.s4,
+	},
+	iconOnly: {
+		paddingInlineStart: space.s3,
+		paddingInlineEnd: space.s3,
+	},
+	smWithIcon: {
+		paddingBlockStart: space.s2,
+		paddingBlockEnd: space.s2,
+	},
+	smWithLeadingIcon: {
+		paddingInlineStart: space.s3,
+	},
+	smWithTrailingIcon: {
+		paddingInlineEnd: space.s3,
+	},
+	smIconOnly: {
+		width: controlSize.smHeight,
+		paddingInlineStart: 0,
+		paddingInlineEnd: 0,
+	},
+	pendingDefault: {
+		paddingInlineStart: `calc((${controlSize.height} - ${iconSize.xs}) / 2)`,
+	},
+	pendingSm: {
+		paddingInlineStart: `calc((${controlSize.smHeight} - ${iconSize["2xs"]}) / 2)`,
+	},
+	label: {
+		display: "block",
+		minWidth: 0,
+		textBox: "trim-both cap alphabetic",
+	},
+	icon: {
+		flexShrink: 0,
+	},
+	smIcon: {
+		width: iconSize.xs,
+		height: iconSize.xs,
+	},
+	pendingIndicator: {
+		display: "inline-flex",
+		flexShrink: 0,
+	},
+	pendingIndicatorInner: {
+		display: "inline-flex",
+	},
+	contentRoot: {
+		position: "relative",
+		display: "inline-flex",
+		alignItems: "center",
+		justifyContent: "center",
+		gap: "inherit",
+		minWidth: 0,
+	},
+	contentLayer: {
+		display: "inline-flex",
+		alignItems: "center",
+		gap: "inherit",
+		flexShrink: 0,
+	},
+	contentLayerExiting: {
 		position: "absolute",
-		insetBlock: 0,
+		insetBlockStart: 0,
+		insetBlockEnd: 0,
 		insetInlineStart: 0,
 		width: "max-content",
 	},
 })
-
-const smallButtonClass = style(
-	text({ size: "2xs", fontWeight: 500, color: "highContrast" }),
-	{
-		height: controlSize.smHeight,
-		gap: spacing.value(1),
-		paddingInline: spacing.value(4),
-		paddingBlock: spacing.value(2),
-		"& > svg, & [data-button-content] > svg": {
-			width: iconSizeValues.xs,
-			height: iconSizeValues.xs,
-		},
-		"&:has(> svg), &:has([data-button-content] > svg)": {
-			paddingBlock: spacing.value(2),
-		},
-		"&:has(> svg:first-child:not(:only-child)), &:has([data-button-content] > svg:first-child:not(:only-child))":
-			{
-				paddingInlineStart: spacing.value(3),
-			},
-		"&:has(> svg:last-child:not(:only-child)), &:has([data-button-content] > svg:last-child:not(:only-child))":
-			{
-				paddingInlineEnd: spacing.value(3),
-			},
-		"&:has(> svg:only-child), &:has([data-button-content] > svg:only-child)": {
-			width: controlSize.smHeight,
-			paddingInline: 0,
-		},
-		"&[data-pending]": {
-			paddingInlineStart: `calc((${controlSize.smHeight} - ${iconSizeValues["2xs"]}) / 2)`,
-		},
-	},
-)
-
-const buttonClass = style(buttonBaseClass, {
-	backgroundColor: backgroundColor.element,
-	"&:hover:not(:disabled):not([data-pending])": {
-		backgroundColor: backgroundColor.elementHover,
-	},
-})
-
-const textButtonSpacingClass = style({
-	"&, &:has(> svg), &:has([data-button-content] > svg), &:has(> svg:first-child:not(:only-child)), &:has([data-button-content] > svg:first-child:not(:only-child)), &:has(> svg:last-child:not(:only-child)), &:has([data-button-content] > svg:last-child:not(:only-child)), &:has(> svg:only-child), &:has([data-button-content] > svg:only-child), &[data-pending]":
-		{
-			padding: 0,
-		},
-})
-
-function paletteAlpha(name: ColorName): ColorScale {
-	return colors[`${name}Alpha`]
-}
-
-const quietClass = memoize((color: string, hoverColor: string, wash?: string) =>
-	style(buttonBaseClass, focusRing("&:focus-visible"), {
-		color,
-		backgroundColor: "transparent",
-		boxShadow: "none",
-		"&:hover:not(:disabled):not([data-pending])": {
-			color: hoverColor,
-			backgroundColor: wash
-				? surfaceWash(wash, surfaceMixPercent.hover)
-				: "transparent",
-		},
-		"&:disabled": disabledQuiet,
-	}),
-)
-
-const quietButtonClass = quietClass(
-	colors.gray[11],
-	colors.gray[12],
-	colors.grayAlpha[9],
-)
-
-/**
- * @internal Shared shell under every Button variant (no fill, no hover).
- * Only for Maui controls that layer their own fill on top (TabBar's selected
- * tab); use `buttonStyles.root` everywhere else.
- */
-export const buttonBaseStyle = buttonBaseClass
 
 const darkTextOnSolid: ReadonlySet<ColorName> = new Set([
 	"amber",
@@ -229,8 +298,43 @@ export function isCssColor(value: string): value is ButtonCssColor {
 	return value.startsWith("#") || value.startsWith("rgb")
 }
 
-function paletteFill(name: ColorName): ColorScale {
-	return colors[name]
+type RadixRecord = Record<string, string>
+
+function radixPair(name: ColorName, alpha = false) {
+	const lightKey = (
+		name === "accent"
+			? alpha
+				? "tealA"
+				: "teal"
+			: alpha
+				? `${name}A`
+				: name
+	) as keyof typeof radix
+	const darkKey = (
+		name === "accent"
+			? alpha
+				? "violetDarkA"
+				: "violetDark"
+			: alpha
+				? `${name}DarkA`
+				: `${name}Dark`
+	) as keyof typeof radix
+	const lightPrefix =
+		name === "accent" ? (alpha ? "tealA" : "teal") : alpha ? `${name}A` : name
+	const darkPrefix =
+		name === "accent"
+			? alpha
+				? "violetA"
+				: "violet"
+			: alpha
+				? `${name}A`
+				: name
+	return {
+		light: radix[lightKey] as RadixRecord,
+		dark: radix[darkKey] as RadixRecord,
+		lightPrefix,
+		darkPrefix,
+	}
 }
 
 /** Drop origin alpha so custom fills stay solid. */
@@ -256,66 +360,105 @@ function fillShade(color: string, lightnessOffset: number, alpha = 1) {
 	return `oklch(from ${color} calc(l - ${lightnessOffset}) c h / ${alpha})`
 }
 
-/**
- * Diagonal from a slightly darker, more saturated, warmer-rotated fill to the
- * fill. The offsets are the OKLCH delta between Campsite's #FB432C → #FF591E.
- */
-function primaryButtonGradient(color: string) {
+function primaryGradientForSingle(color: string) {
 	return `linear-gradient(to top left, oklch(from ${color} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8)), ${color})`
 }
 
-/** Hover lightens the top of the gradient instead of replacing the fill. */
-const primaryHoverSheen = `linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0))`
+function primaryShadowForSingle(color: string, lightEdge: string) {
+	return `inset 0 .5px light-dark(transparent, rgb(255 255 255 / 0.15)), 0 1px 2px light-dark(oklch(from ${color} l c h / 0.35), oklch(from ${color} l c h / 0.18)), 0 3px 8px -3px light-dark(oklch(from ${color} l c h / 0.6), oklch(from ${color} l c h / 0.3)), 0 0 0 .5px light-dark(${lightEdge}, oklch(from ${color} 0.18 calc(c * 0.5) h))`
+}
 
-const primaryClass = memoize(
-	(fill: string, textColor: string, lightEdge: string) => {
-		const primaryShadow = tintedControl(fill, lightEdge)
-		const gradient = primaryButtonGradient(fill)
-		return style(buttonBaseClass, focusRing("&:focus-visible", primaryShadow), {
-			color: textColor,
-			backgroundColor: fill,
-			backgroundImage: gradient,
-			boxShadow: primaryShadow,
-			"&:hover:not(:disabled):not([data-pending])": {
-				backgroundImage: `${primaryHoverSheen}, ${gradient}`,
-			},
-			"&:disabled": disabledRaised,
-		})
-	},
-)
+type CustomPrimaryColors = {
+	fill: string
+	textColor: string
+	gradient: string
+	hoverGradient: string
+	shadow: string
+}
 
-const coloredButtonClass = memoize(
-	(variant: "primary" | "quiet" | "text", color: ButtonVariantColor) => {
-		if (isCssColor(color)) {
-			const fill = opaqueColor(color)
-			if (variant === "primary") {
-				// No alpha scale for a custom fill; approximate step A6 with the fill at 35%.
-				return primaryClass(fill, onSolidText(fill), fillShade(fill, 0, 0.35))
-			}
+type CustomQuietColors = {
+	color: string
+	hoverColor: string
+	hoverBg: string
+}
 
-			return quietClass(
-				fill,
-				darkerFill(fill),
-				variant === "quiet" ? fill : undefined,
-			)
+function resolvePrimaryCustomColors(
+	color: ButtonVariantColor,
+): CustomPrimaryColors {
+	if (isCssColor(color)) {
+		const fill = opaqueColor(color)
+		const gradient = primaryGradientForSingle(fill)
+		return {
+			fill,
+			textColor: onSolidText(fill),
+			gradient,
+			hoverGradient: `${primaryHoverSheen}, ${gradient}`,
+			shadow: primaryShadowForSingle(fill, fillShade(fill, 0, 0.35)),
 		}
+	}
 
-		const scale = paletteFill(color)
-		if (variant === "primary") {
-			return primaryClass(
-				scale[9],
-				darkTextOnSolid.has(color) ? onSolidText(scale[9]) : "white",
-				paletteAlpha(color)[6],
-			)
+	const solid = radixPair(color, false)
+	const alpha = radixPair(color, true)
+	const light9 = solid.light[`${solid.lightPrefix}9`]!
+	const dark9 = solid.dark[`${solid.darkPrefix}9`]!
+	const lightA6 = alpha.light[`${alpha.lightPrefix}6`]!
+
+	const fill = light9 === dark9 ? light9 : `light-dark(${light9}, ${dark9})`
+	const gradientStop =
+		light9 === dark9
+			? `oklch(from ${light9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8))`
+			: `light-dark(oklch(from ${light9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8)), oklch(from ${dark9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8)))`
+	const gradient = `linear-gradient(to top left, ${gradientStop}, ${fill})`
+	const shadow = `inset 0 .5px light-dark(transparent, rgb(255 255 255 / 0.15)), 0 1px 2px light-dark(oklch(from ${light9} l c h / 0.35), oklch(from ${dark9} l c h / 0.18)), 0 3px 8px -3px light-dark(oklch(from ${light9} l c h / 0.6), oklch(from ${dark9} l c h / 0.3)), 0 0 0 .5px light-dark(${lightA6}, oklch(from ${dark9} 0.18 calc(c * 0.5) h))`
+	const textColor = darkTextOnSolid.has(color)
+		? light9 === dark9
+			? onSolidText(light9)
+			: `light-dark(${onSolidText(light9)}, ${onSolidText(dark9)})`
+		: "white"
+
+	return {
+		fill,
+		textColor,
+		gradient,
+		hoverGradient: `${primaryHoverSheen}, ${gradient}`,
+		shadow,
+	}
+}
+
+function resolveQuietCustomColors(
+	variant: "quiet" | "text",
+	color: ButtonVariantColor,
+): CustomQuietColors {
+	if (isCssColor(color)) {
+		const fill = opaqueColor(color)
+		return {
+			color: fill,
+			hoverColor: darkerFill(fill),
+			hoverBg:
+				variant === "quiet"
+					? `color-mix(in oklch, ${fill} 3.5%, transparent)`
+					: "transparent",
 		}
+	}
 
-		return quietClass(
-			scale[11],
-			scale[12],
-			variant === "quiet" ? paletteAlpha(color)[9] : undefined,
-		)
-	},
-)
+	const solid = radixPair(color, false)
+	const alpha = radixPair(color, true)
+	const light11 = solid.light[`${solid.lightPrefix}11`]!
+	const dark11 = solid.dark[`${solid.darkPrefix}11`]!
+	const light12 = solid.light[`${solid.lightPrefix}12`]!
+	const dark12 = solid.dark[`${solid.darkPrefix}12`]!
+	const lightA9 = alpha.light[`${alpha.lightPrefix}9`]!
+	const darkA9 = alpha.dark[`${alpha.darkPrefix}9`]!
+
+	return {
+		color: `light-dark(${light11}, ${dark11})`,
+		hoverColor: `light-dark(${light12}, ${dark12})`,
+		hoverBg:
+			variant === "quiet"
+				? `color-mix(in oklch, light-dark(${lightA9}, ${darkA9}) 3.5%, transparent)`
+				: "transparent",
+	}
+}
 
 type ButtonAttributes = React.DetailedHTMLProps<
 	React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -327,12 +470,13 @@ type ButtonData = {
 	focused: boolean
 }
 
-export type ButtonProps = Omit<RACButtonProps, "children" | "className"> & {
+export type ButtonProps = Omit<RACButtonProps, "children"> & {
 	children: React.ReactNode
-	className?: string
 	size?: ButtonSize
 	variant?: ButtonVariant
 	variantColor?: ButtonVariantColor
+	/** Typed StyleX overrides (named `xstyle` because React Aria owns `style`). */
+	xstyle?: ButtonXStyle
 	/** Visible text beside the indicator while pending. Defaults to children. */
 	pendingLabel?: string
 }
@@ -372,22 +516,127 @@ export function useButton(
 	]
 }
 
-/** `root` goes on the RAC `Button` (native `:hover` / `:focus-visible` / `:disabled`; icons are direct `> svg` children); `label` goes on a `<span>` wrapping each text run. */
+/**
+ * Idiomatic StyleX button styles for custom controls built on React Aria
+ * `Button` or native `<button>`. Pass to `stylex.props(...)`.
+ */
 export const buttonStyles = {
-	root: memoize(
-		({
-			variant = "default",
-			size = "default",
-			variantColor,
-		}: Pick<ButtonProps, "variant" | "size" | "variantColor"> = {}) =>
-			style(
-				buttonVariantClass(variant, variantColor),
-				size === "sm" && smallButtonClass,
-				variant === "text" && textButtonSpacingClass,
-			),
-	),
-	label: buttonTextClass,
+	base: styles.base,
+	root: ({
+		variant = "default",
+		size = "default",
+		variantColor,
+	}: Pick<ButtonProps, "variant" | "size" | "variantColor"> = {}) => {
+		const isCustomPrimary =
+			variant === "primary" && variantColor && variantColor !== "accent"
+		const isCustomQuiet =
+			(variant === "quiet" || variant === "text") &&
+			variantColor &&
+			variantColor !== "gray"
+		const primaryCustom = isCustomPrimary
+			? resolvePrimaryCustomColors(variantColor)
+			: undefined
+		const quietCustom = isCustomQuiet
+			? resolveQuietCustomColors(variant, variantColor)
+			: undefined
+
+		return [
+			styles.base,
+			variant === "default" && styles.defaultVariant,
+			variant === "quiet" && !quietCustom && styles.quietVariant,
+			variant === "text" && !quietCustom && styles.textVariant,
+			variant === "primary" && !primaryCustom && styles.primaryDefault,
+			primaryCustom &&
+				styles.primaryCustom(
+					primaryCustom.fill,
+					primaryCustom.textColor,
+					primaryCustom.gradient,
+					primaryCustom.shadow,
+				),
+			quietCustom && styles.quietCustom(quietCustom.color),
+			size === "sm" && styles.sm,
+			variant === "text" && styles.textSpacing,
+		] as const
+	},
+	label: styles.label,
 } as const
+
+type NormalizedContent = {
+	nodes: React.ReactNode[]
+	hasIcon: boolean
+	hasLeadingIcon: boolean
+	hasTrailingIcon: boolean
+	iconOnly: boolean
+}
+
+function normalizeButtonChildren(
+	children: React.ReactNode,
+	size: ButtonSize,
+): NormalizedContent {
+	const items: Array<{ kind: "text"; runs: (string | number)[] } | { kind: "element"; node: React.ReactNode }> = []
+
+	for (const child of React.Children.toArray(children)) {
+		if (typeof child === "string" || typeof child === "number") {
+			const prev = items[items.length - 1]
+			if (prev && prev.kind === "text") {
+				prev.runs.push(child)
+			} else {
+				items.push({ kind: "text", runs: [child] })
+			}
+			continue
+		}
+		items.push({ kind: "element", node: child })
+	}
+
+	const labelProps = stylex.props(styles.label)
+	const iconProps = stylex.props(styles.icon, size === "sm" && styles.smIcon)
+
+	const nodes = items.map((item, idx) => {
+		if (item.kind === "text") {
+			return (
+				<span
+					key={`text-${idx}`}
+					className={labelProps.className}
+					style={labelProps.style}
+				>
+					{item.runs}
+				</span>
+			)
+		}
+
+		if (React.isValidElement<{ className?: string; style?: React.CSSProperties }>(item.node)) {
+			const mergedClassName = [item.node.props.className, iconProps.className]
+				.filter(Boolean)
+				.join(" ")
+			const mergedStyle =
+				item.node.props.style && iconProps.style
+					? { ...iconProps.style, ...item.node.props.style }
+					: item.node.props.style ?? iconProps.style
+			return React.cloneElement(item.node, {
+				className: mergedClassName || undefined,
+				style: mergedStyle,
+			})
+		}
+
+		return item.node
+	})
+
+	const elementCount = items.filter((item) => item.kind === "element").length
+	const hasIcon = elementCount > 0
+	const iconOnly = items.length === 1 && items[0]?.kind === "element"
+	const hasLeadingIcon =
+		items.length > 1 && items[0]?.kind === "element"
+	const hasTrailingIcon =
+		items.length > 1 && items[items.length - 1]?.kind === "element"
+
+	return {
+		nodes,
+		hasIcon,
+		hasLeadingIcon,
+		hasTrailingIcon,
+		iconOnly,
+	}
+}
 
 export const Button = React.forwardRef(function Button(
 	props: ButtonProps,
@@ -396,6 +645,8 @@ export const Button = React.forwardRef(function Button(
 	const {
 		children,
 		className: classNameProp,
+		style: styleProp,
+		xstyle,
 		onClick,
 		onFocus,
 		type = "button",
@@ -406,13 +657,111 @@ export const Button = React.forwardRef(function Button(
 		pendingLabel,
 		...buttonProps
 	} = props
+
 	const [, attributes] = useButton({ onClick, onFocus }, forwardedRef)
-	const className = useStyles(
-		buttonStyles.root({ variant, size, variantColor }),
-	)
-	const textClassName = useStyles(buttonStyles.label)
-	const indicatorClassName = useStyles(pendingIndicatorClass)
-	const mergedClassName = [className, classNameProp].filter(Boolean).join(" ")
+
+	const isCustomPrimary =
+		variant === "primary" && variantColor && variantColor !== "accent"
+	const isCustomQuiet =
+		(variant === "quiet" || variant === "text") &&
+		variantColor &&
+		variantColor !== "gray"
+	const primaryCustom = isCustomPrimary
+		? resolvePrimaryCustomColors(variantColor)
+		: undefined
+	const quietCustom = isCustomQuiet
+		? resolveQuietCustomColors(variant, variantColor)
+		: undefined
+
+	const readyContent = normalizeButtonChildren(children, size)
+	const pendingContent =
+		pendingLabel !== undefined
+			? normalizeButtonChildren(pendingLabel, size)
+			: readyContent
+
+	const compileForState = (state: {
+		isHovered: boolean
+		isDisabled: boolean
+		isPending: boolean
+		isFocusVisible: boolean
+	}) => {
+		const activeContent = state.isPending ? pendingContent : readyContent
+		const canHover = state.isHovered && !state.isDisabled && !state.isPending
+		const isSmall = size === "sm"
+		const isQuietOrText = variant === "quiet" || variant === "text"
+
+		return stylex.props(
+			styles.base,
+			// Base variant
+			variant === "default" && styles.defaultVariant,
+			variant === "quiet" && !quietCustom && styles.quietVariant,
+			variant === "text" && !quietCustom && styles.textVariant,
+			variant === "primary" && !primaryCustom && styles.primaryDefault,
+			primaryCustom &&
+				styles.primaryCustom(
+					primaryCustom.fill,
+					primaryCustom.textColor,
+					primaryCustom.gradient,
+					primaryCustom.shadow,
+				),
+			quietCustom && styles.quietCustom(quietCustom.color),
+			// Size
+			isSmall && styles.sm,
+			// Icon-aware padding (replaced :has(> svg) selectors)
+			variant !== "text" &&
+				activeContent.hasIcon &&
+				(isSmall ? styles.smWithIcon : styles.withIcon),
+			variant !== "text" &&
+				!state.isPending &&
+				activeContent.hasLeadingIcon &&
+				(isSmall ? styles.smWithLeadingIcon : styles.withLeadingIcon),
+			variant !== "text" &&
+				activeContent.hasTrailingIcon &&
+				(isSmall ? styles.smWithTrailingIcon : styles.withTrailingIcon),
+			variant !== "text" &&
+				!state.isPending &&
+				activeContent.iconOnly &&
+				(isSmall ? styles.smIconOnly : styles.iconOnly),
+			// Pending start inset
+			variant !== "text" &&
+				state.isPending &&
+				(isSmall ? styles.pendingSm : styles.pendingDefault),
+			// Text variant removes all padding
+			variant === "text" && styles.textSpacing,
+			// Hover (suppressed when disabled or pending)
+			canHover && variant === "default" && styles.defaultHover,
+			canHover && variant === "quiet" && !quietCustom && styles.quietHover,
+			canHover && variant === "text" && !quietCustom && styles.textHover,
+			canHover &&
+				variant === "primary" &&
+				!primaryCustom &&
+				styles.primaryDefaultHover,
+			canHover &&
+				primaryCustom &&
+				styles.primaryCustomHover(primaryCustom.hoverGradient),
+			canHover &&
+				quietCustom &&
+				styles.quietCustomHover(quietCustom.hoverColor, quietCustom.hoverBg),
+			// Disabled
+			state.isDisabled &&
+				(isQuietOrText ? styles.disabledQuiet : styles.disabledRaised),
+			// Focus ring (preserves active elevation shadow)
+			state.isFocusVisible &&
+				(state.isDisabled
+					? isQuietOrText
+						? styles.focusRingPlain
+						: styles.focusRingDefault
+					: isQuietOrText
+						? styles.focusRingPlain
+						: variant === "primary"
+							? primaryCustom
+								? styles.focusRingWithShadow(primaryCustom.shadow)
+								: styles.focusRingPrimaryDefault
+							: styles.focusRingDefault),
+			// Consumer StyleX overrides
+			xstyle,
+		)
+	}
 
 	return (
 		<RACButton
@@ -420,7 +769,23 @@ export const Button = React.forwardRef(function Button(
 			ref={attributes.ref}
 			type={type}
 			isDisabled={isDisabled}
-			className={mergedClassName}
+			className={(renderProps) => {
+				const compiled = compileForState(renderProps)
+				const external =
+					typeof classNameProp === "function"
+						? classNameProp(renderProps)
+						: classNameProp
+				return [compiled.className, external].filter(Boolean).join(" ")
+			}}
+			style={(renderProps) => {
+				const compiled = compileForState(renderProps)
+				const external =
+					typeof styleProp === "function" ? styleProp(renderProps) : styleProp
+				if (external && compiled.style) {
+					return { ...compiled.style, ...external }
+				}
+				return external ?? compiled.style ?? {}
+			}}
 			onClick={attributes.onClick}
 			onFocus={attributes.onFocus}
 		>
@@ -430,9 +795,12 @@ export const Button = React.forwardRef(function Button(
 						<ProgressBar
 							isIndeterminate
 							aria-label="Pending"
-							className={indicatorClassName}
+							{...stylex.props(styles.pendingIndicator)}
 						>
-							<span aria-hidden="true">
+							<span
+								aria-hidden="true"
+								{...stylex.props(styles.pendingIndicatorInner)}
+							>
 								<ActivityIndicator
 									variant="primary"
 									size={size === "sm" ? "2xs" : "xs"}
@@ -440,10 +808,7 @@ export const Button = React.forwardRef(function Button(
 							</span>
 						</ProgressBar>
 					)}
-					{renderButtonChildren(
-						isPending ? (pendingLabel ?? children) : children,
-						textClassName,
-					)}
+					{isPending ? pendingContent.nodes : readyContent.nodes}
 				</ButtonContents>
 			)}
 		</RACButton>
@@ -459,12 +824,11 @@ function ButtonContents({
 }) {
 	const [width, setWidth] = useState<number>()
 	const reduceMotion = useReducedMotion()
-	const className = useStyles(contentRootClass)
 	const transition = reduceMotion ? { duration: 0 } : pendingTransition
 
 	return (
 		<motion.span
-			className={className}
+			{...stylex.props(styles.contentRoot)}
 			initial={false}
 			animate={{ width: width ?? "auto" }}
 			transition={transition}
@@ -493,7 +857,6 @@ function ButtonContentLayer({
 }) {
 	const ref = React.useRef<HTMLSpanElement>(null)
 	const isPresent = useIsPresent()
-	const className = useStyles(contentLayerClass)
 
 	useLayoutEffect(() => {
 		const node = ref.current
@@ -508,7 +871,10 @@ function ButtonContentLayer({
 	return (
 		<motion.span
 			ref={ref}
-			className={className}
+			{...stylex.props(
+				styles.contentLayer,
+				!isPresent && styles.contentLayerExiting,
+			)}
 			data-button-content={isPresent ? "" : undefined}
 			aria-hidden={!isPresent || undefined}
 			inert={!isPresent || undefined}
@@ -520,52 +886,4 @@ function ButtonContentLayer({
 			{children}
 		</motion.span>
 	)
-}
-
-function buttonVariantClass(
-	variant: ButtonVariant,
-	variantColor: ButtonVariantColor | undefined,
-) {
-	if (variant === "primary") {
-		return coloredButtonClass("primary", variantColor ?? "accent")
-	}
-	if (variant === "text") {
-		return coloredButtonClass("text", variantColor ?? "gray")
-	}
-	if (variant === "quiet" && variantColor) {
-		return coloredButtonClass("quiet", variantColor)
-	}
-	if (variant === "quiet") {
-		return quietButtonClass
-	}
-	return buttonClass
-}
-
-function renderButtonChildren(children: React.ReactNode, className: string) {
-	const rendered: React.ReactNode[] = []
-	let textRun: (string | number)[] = []
-
-	const flushTextRun = () => {
-		if (textRun.length === 0) return
-
-		rendered.push(
-			<span className={className} key={`text-${rendered.length}`}>
-				{textRun}
-			</span>,
-		)
-		textRun = []
-	}
-
-	for (const child of React.Children.toArray(children)) {
-		if (typeof child === "string" || typeof child === "number") {
-			textRun.push(child)
-			continue
-		}
-
-		flushTextRun()
-		rendered.push(child)
-	}
-
-	flushTextRun()
-	return rendered
 }

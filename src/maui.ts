@@ -77,6 +77,7 @@ export {
 	type ButtonSize,
 	type ButtonVariant,
 	type ButtonVariantColor,
+	type ButtonXStyle,
 } from "./components/Button"
 export {
 	TabBar,
@@ -198,6 +199,7 @@ export {
 	type FlexAlignItems,
 	type FlexJustifyContent,
 	type FlexBackground,
+	type FlexXStyle,
 } from "./components/Utils"
 export { Text, type TextProps } from "./components/Text"
 export {

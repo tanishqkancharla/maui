@@ -2,7 +2,17 @@ import babelParser from "@babel/eslint-parser"
 import stylexPlugin from "@stylexjs/eslint-plugin"
 
 const stylexRules = {
-	"@stylexjs/valid-styles": "error",
+	"@stylexjs/valid-styles": [
+		"error",
+		{
+			propLimits: {
+				textBox: {
+					limit: "string",
+					reason: "CSS Inline Layout 3 cap-height trim used by Maui labels.",
+				},
+			},
+		},
+	],
 	"@stylexjs/no-unused": "error",
 	"@stylexjs/valid-shorthands": "error",
 	"@stylexjs/no-legacy-contextual-styles": "error",
