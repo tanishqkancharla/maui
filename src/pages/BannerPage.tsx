@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 import {
 	Banner,
@@ -8,6 +9,11 @@ import { Button } from "../components/Button"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
+
+const bannerPageStyles = stylex.create({
+	narrow: { maxWidth: 320 },
+})
 import { Text } from "../components/Text"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
@@ -32,7 +38,7 @@ export function BannerPage() {
 	const [connected, setConnected] = useState(false)
 
 	return (
-		<Prose style={{ paddingBottom: "32px" }}>
+		<Prose style={pageStyles.prosePadded}>
 			<H2>Banner</H2>
 			<P>
 				Persistent messages that stay in the page flow. Use inline for a single
@@ -131,7 +137,7 @@ export function BannerPage() {
 				Messages wrap without truncation, with stacked actions on the right.
 			</P>
 			<Panel data-example="narrow">
-				<Flex column gap={6} style={{ maxWidth: "320px" }}>
+				<Flex column gap={6} style={bannerPageStyles.narrow}>
 					<Banner
 						layout="stacked"
 						tone="info"

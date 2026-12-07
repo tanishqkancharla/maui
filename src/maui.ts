@@ -11,7 +11,16 @@ export { DARK_THEME } from "./theme/dataTheme"
 export { useScale, scaleStorageKey, type ScalePreference, type ResolvedScale } from "./theme/ScaleContext"
 export { LARGE_SCALE } from "./theme/dataScale"
 
-// Tokens
+// StyleX static presets
+export {
+	focusRingStyles,
+	visuallyHiddenStyles,
+	textStyles,
+	elevationStyles,
+	layoutStyles,
+} from "./styles/presets"
+
+// Tokens (legacy Purse helpers remain during migration until Phase 6)
 export { colors, type ColorName, type ColorScale, colorNames, paletteNames } from "./tokens/colors"
 export { background, backgroundColor } from "./tokens/background"
 export { border, borderColor, type BorderSide, type BorderColor } from "./tokens/borders"
@@ -77,7 +86,6 @@ export {
 	type ButtonSize,
 	type ButtonVariant,
 	type ButtonVariantColor,
-	type ButtonXStyle,
 } from "./components/Button"
 export {
 	TabBar,
@@ -148,7 +156,14 @@ export {
 	type TableRowProps,
 	type TableCellProps,
 } from "./components/Table"
-export { Prose, useProseSize, proseContainerStyle, proseMaxWidth } from "./components/Prose"
+export {
+	Prose,
+	useProseSize,
+	proseStyles,
+	proseMaxWidth,
+	type ProseProps,
+} from "./components/Prose"
+export { proseContainerStyle } from "./tokens/sizing"
 export {
 	ActivityIndicator,
 	type ActivityIndicatorProps,
@@ -199,7 +214,6 @@ export {
 	type FlexAlignItems,
 	type FlexJustifyContent,
 	type FlexBackground,
-	type FlexXStyle,
 } from "./components/Utils"
 export { Text, type TextProps } from "./components/Text"
 export {
@@ -209,15 +223,24 @@ export {
 	H4,
 	P,
 	Label,
-	labelText,
+	labelStyles,
 	Blockquote,
 	Ul,
 	Ol,
 	Li,
 	Link,
 } from "./components/Typography"
+export { labelText } from "./components/labelPurseShim"
 export { CodeBlock, codeBlockStyles } from "./components/CodeBlock"
-export { Code, codeStyles, Kbd, kbdStyles, type KbdProps, type KbdVariant } from "./components/Code"
+export {
+	Code,
+	codeStyles,
+	Kbd,
+	kbdStyles,
+	type CodeProps,
+	type KbdProps,
+	type KbdVariant,
+} from "./components/Code"
 export {
 	MermaidDiagram,
 	type MermaidDiagramProps,

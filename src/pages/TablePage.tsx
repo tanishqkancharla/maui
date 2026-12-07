@@ -3,6 +3,7 @@ import type { Selection } from "react-aria-components"
 import { Code } from "../components/Code"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import {
 	Table,
 	TableBody,
@@ -62,7 +63,7 @@ const invoices = [
 
 export function TablePage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Table</H2>
 			<P>
 				A data table with horizontal dividers and cell padding. Columns live

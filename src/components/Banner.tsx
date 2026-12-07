@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import type { ComponentPropsWithoutRef, ReactNode } from "react"
 import { style, useStyles } from "purse-styles"
 import { Button } from "./Button"
@@ -95,6 +96,11 @@ const content = style({
 	overflowWrap: "anywhere",
 })
 
+const bannerSx = stylex.create({
+	title: { display: "block" },
+	dismiss: { flexShrink: 0 },
+})
+
 const title = style({ display: "block" })
 const description = style({ display: "block" })
 const actions = style({
@@ -137,13 +143,11 @@ export function Banner({
 	const iconClassName = useStyles(bannerStyles.icon)
 	const bodyClassName = useStyles(bannerStyles.body({ layout }))
 	const contentClassName = useStyles(bannerStyles.content)
-	const titleClassName = useStyles(bannerStyles.title)
 	const descriptionClassName = useStyles(
 		bannerStyles.description,
 		title != null && style({ color: colors.gray[11] }),
 	)
 	const actionsClassName = useStyles(bannerStyles.actions)
-	const dismissClassName = useStyles(bannerStyles.dismiss)
 	const Icon = icons[tone]
 
 	return (
@@ -156,7 +160,7 @@ export function Banner({
 			<div className={bodyClassName}>
 				<div className={contentClassName}>
 					{title != null && (
-						<Text size="sm" fontWeight={500} className={titleClassName}>
+						<Text size="sm" fontWeight={500} style={bannerSx.title}>
 							{title}
 						</Text>
 					)}
@@ -174,7 +178,7 @@ export function Banner({
 					variantColor={palettes[tone]}
 					aria-label={dismissLabel}
 					onPress={onDismiss}
-					className={dismissClassName}
+					style={bannerSx.dismiss}
 				>
 					<Close size="sm" />
 				</Button>

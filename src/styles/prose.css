@@ -1,0 +1,94 @@
+@layer maui.reset, maui.prose;
+
+@layer maui.prose {
+	/* size="sm" (8px block gap; 4px list item gap; heading breaks 32/24/20/16) */
+	.maui-prose[data-prose-size="sm"] > * + * {
+		margin-top: 8px;
+	}
+	.maui-prose[data-prose-size="sm"] > h1:first-child,
+	.maui-prose[data-prose-size="sm"] > :not(h1):not(h2):not(h3):not(h4) + h1 {
+		margin-top: 32px;
+	}
+	.maui-prose[data-prose-size="sm"] > h2:first-child,
+	.maui-prose[data-prose-size="sm"] > :not(h1):not(h2):not(h3):not(h4) + h2 {
+		margin-top: 24px;
+	}
+	.maui-prose[data-prose-size="sm"] > h3:first-child,
+	.maui-prose[data-prose-size="sm"] > :not(h1):not(h2):not(h3):not(h4) + h3 {
+		margin-top: 20px;
+	}
+	.maui-prose[data-prose-size="sm"] > h4:first-child,
+	.maui-prose[data-prose-size="sm"] > :not(h1):not(h2):not(h3):not(h4) + h4 {
+		margin-top: 16px;
+	}
+
+	/* size="md" (10px block gap; 6px list item gap; heading breaks 40/32/24/18) */
+	.maui-prose[data-prose-size="md"] > * + * {
+		margin-top: 10px;
+	}
+	.maui-prose[data-prose-size="md"] > h1:first-child,
+	.maui-prose[data-prose-size="md"] > :not(h1):not(h2):not(h3):not(h4) + h1 {
+		margin-top: 40px;
+	}
+	.maui-prose[data-prose-size="md"] > h2:first-child,
+	.maui-prose[data-prose-size="md"] > :not(h1):not(h2):not(h3):not(h4) + h2 {
+		margin-top: 32px;
+	}
+	.maui-prose[data-prose-size="md"] > h3:first-child,
+	.maui-prose[data-prose-size="md"] > :not(h1):not(h2):not(h3):not(h4) + h3 {
+		margin-top: 24px;
+	}
+	.maui-prose[data-prose-size="md"] > h4:first-child,
+	.maui-prose[data-prose-size="md"] > :not(h1):not(h2):not(h3):not(h4) + h4 {
+		margin-top: 18px;
+	}
+
+	/* size="lg" (16px block gap; 8px list item gap; heading breaks 48/40/32/24) */
+	.maui-prose[data-prose-size="lg"] > * + * {
+		margin-top: 16px;
+	}
+	.maui-prose[data-prose-size="lg"] > h1:first-child,
+	.maui-prose[data-prose-size="lg"] > :not(h1):not(h2):not(h3):not(h4) + h1 {
+		margin-top: 48px;
+	}
+	.maui-prose[data-prose-size="lg"] > h2:first-child,
+	.maui-prose[data-prose-size="lg"] > :not(h1):not(h2):not(h3):not(h4) + h2 {
+		margin-top: 40px;
+	}
+	.maui-prose[data-prose-size="lg"] > h3:first-child,
+	.maui-prose[data-prose-size="lg"] > :not(h1):not(h2):not(h3):not(h4) + h3 {
+		margin-top: 32px;
+	}
+	.maui-prose[data-prose-size="lg"] > h4:first-child,
+	.maui-prose[data-prose-size="lg"] > :not(h1):not(h2):not(h3):not(h4) + h4 {
+		margin-top: 24px;
+	}
+
+	/* List item and nested paragraph rhythm (matches Prose size; defaults to md) */
+	.maui-list[data-prose-size="sm"] li + li,
+	.maui-list[data-prose-size="sm"] li ul,
+	.maui-list[data-prose-size="sm"] li ol {
+		margin-top: 4px;
+	}
+	.maui-list[data-prose-size="sm"] li > p + p {
+		margin-top: 8px;
+	}
+
+	.maui-list[data-prose-size="md"] li + li,
+	.maui-list[data-prose-size="md"] li ul,
+	.maui-list[data-prose-size="md"] li ol {
+		margin-top: 6px;
+	}
+	.maui-list[data-prose-size="md"] li > p + p {
+		margin-top: 10px;
+	}
+
+	.maui-list[data-prose-size="lg"] li + li,
+	.maui-list[data-prose-size="lg"] li ul,
+	.maui-list[data-prose-size="lg"] li ol {
+		margin-top: 8px;
+	}
+	.maui-list[data-prose-size="lg"] li > p + p {
+		margin-top: 16px;
+	}
+}

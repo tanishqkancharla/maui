@@ -8,7 +8,13 @@ import {
 	DialogTitle,
 } from "../components/Dialog"
 import { Overlay } from "../components/Overlay"
+import * as stylex from "@stylexjs/stylex"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
+
+const buttonsPageStyles = stylex.create({
+	wrapTop: { flexWrap: "wrap", marginTop: 12 },
+})
 import { Text } from "../components/Text"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
@@ -33,7 +39,7 @@ export function ButtonsPage() {
 	}, [isSaving])
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Buttons</H2>
 			<H3>Default</H3>
 			<Flex row alignItems="center" gap={4}>
@@ -46,7 +52,7 @@ export function ButtonsPage() {
 			<P>
 				<Code>size="sm"</Code> creates a compact button for dense interfaces.
 			</P>
-			<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+			<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 				<Button size="sm">Button</Button>
 				<Button size="sm" variant="primary">
 					Save
@@ -69,7 +75,7 @@ export function ButtonsPage() {
 				native <Code>disabled</Code> attribute — there is no parallel{" "}
 				<Code>disabled</Code> React prop. The hover fill does not apply.
 			</P>
-			<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+			<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 				<Button isDisabled>Button</Button>
 				<Button variant="primary" isDisabled>
 					Save
@@ -99,7 +105,7 @@ export function ButtonsPage() {
 				<Code>pendingLabel</Code> for visible progress text; otherwise the
 				original children stay visible.
 			</P>
-			<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+			<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 				<Button isPending>Submitting</Button>
 				<Button variant="primary" isPending pendingLabel="Saving…">
 					Save
@@ -120,7 +126,7 @@ export function ButtonsPage() {
 					Create
 				</Button>
 			</Flex>
-			<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+			<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 				<Button
 					variant="primary"
 					isPending={isSaving}
@@ -150,7 +156,7 @@ export function ButtonsPage() {
 				fill in dark mode. Dark mode adds a 0.5px white top highlight (15% on
 				primary, 9% on default buttons). Hover adds a white sheen at the top.
 			</P>
-			<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+			<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 				<Button variant="primary">Save</Button>
 				<Button variant="primary">
 					<Plus />
@@ -170,7 +176,7 @@ export function ButtonsPage() {
 				row
 				alignItems="center"
 				gap={4}
-				style={{ flexWrap: "wrap", marginTop: "12px" }}
+				style={buttonsPageStyles.wrapTop}
 			>
 				<Button variant="primary" variantColor="#6366f1">
 					#6366f1
@@ -186,7 +192,7 @@ export function ButtonsPage() {
 				row
 				alignItems="center"
 				gap={3}
-				style={{ flexWrap: "wrap", marginTop: "12px" }}
+				style={buttonsPageStyles.wrapTop}
 			>
 				{colorNames.map((name) => (
 					<Button key={name} variant="primary" variantColor={name}>
@@ -201,7 +207,7 @@ export function ButtonsPage() {
 				tints the label and icon. Hover mixes <Code>grayAlpha[9]</Code> (or that
 				color’s alpha 9) into transparent using the shared 3.5% control wash.
 			</P>
-			<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+			<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 				<Button variant="quiet">Button</Button>
 				<Button variant="quiet">
 					<Plus />
@@ -227,7 +233,7 @@ export function ButtonsPage() {
 				padding, background, or shadow. Hover changes only their color. Use{" "}
 				<Code>variantColor</Code> to tint them.
 			</P>
-			<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+			<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 				<Button variant="text">Text button</Button>
 				<Button variant="text" variantColor="blue">
 					<Plus />

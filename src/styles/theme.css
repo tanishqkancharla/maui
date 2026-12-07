@@ -1,3 +1,5 @@
+@layer maui.reset, maui.prose;
+
 @layer maui.reset {
 	*,
 	*::after,

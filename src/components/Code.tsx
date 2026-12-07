@@ -1,39 +1,62 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import type React from "react"
-import { style, useStyles } from "purse-styles"
-import { colors } from "../tokens/colors"
-import { radius } from "../tokens/radius"
-import { spacing } from "../tokens/spacing"
-import { monospace, text } from "../tokens/text"
-import { memoize } from "../utils/memoize"
+import {
+	colors,
+	fonts,
+	fontSize,
+	lineHeight,
+	radius,
+	space,
+} from "../tokens/tokens.stylex"
 
-type CodeProps = React.HTMLAttributes<HTMLElement>
+export type CodeProps = Omit<
+	React.HTMLAttributes<HTMLElement>,
+	"className" | "style"
+> & {
+	style?: StyleXStyles
+}
 
 export type KbdVariant = "default" | "quiet"
 
-export type KbdProps = CodeProps & {
+export type KbdProps = Omit<
+	React.HTMLAttributes<HTMLElement>,
+	"className" | "style"
+> & {
 	variant?: KbdVariant
+	style?: StyleXStyles
 }
 
-const codeClass = style(
-	monospace,
-	radius.sm,
-	spacing.padding({ x: 2, y: 1 }),
-	{
-		backgroundColor: colors.gray[3],
-		color: colors.gray[12],
+/** Static StyleX preset for an inline `<code>` element. */
+export const codeStyles = stylex.create({
+	root: {
+		fontFamily: fonts.mono,
+		fontVariantNumeric: "tabular-nums",
+		fontFeatureSettings: '"ss05" 1',
+		tabSize: 2,
+		borderRadius: radius.sm,
+		paddingInline: space.s2,
+		paddingBlock: space.s1,
+		backgroundColor: colors.gray3,
+		color: colors.gray12,
 		display: "inline",
 		boxDecorationBreak: "slice",
 		fontSize: "0.875em",
 		whiteSpace: "normal",
 		overflowWrap: "anywhere",
 	},
-)
+})
 
-const kbdClass = style(
-	text({ size: "xs", fontWeight: 400, color: "lowContrast" }),
-	radius.sm,
-	{
-		backgroundColor: colors.gray[3],
+/** Static StyleX presets for an inline `<kbd>` keycap. */
+export const kbdStyles = stylex.create({
+	root: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.xs,
+		lineHeight: lineHeight.xs,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+		borderRadius: radius.sm,
+		backgroundColor: colors.gray3,
 		boxDecorationBreak: "clone",
 		display: "inline-flex",
 		alignItems: "center",
@@ -42,47 +65,35 @@ const kbdClass = style(
 		paddingBlock: 0,
 		whiteSpace: "nowrap",
 	},
-)
-
-const quietKbdClass = style(kbdClass, {
-	backgroundColor: "transparent",
+	quiet: {
+		backgroundColor: "transparent",
+	},
 })
 
-/** `root` on a `<code>` element (inline, no state). */
-export const codeStyles = { root: codeClass } as const
-
-export function Code({ className, children, ...props }: CodeProps) {
-	const codeClassName = useStyles(codeStyles.root)
-
+export function Code({ style, children, ...props }: CodeProps) {
 	return (
-		<code {...props} className={joinClassNames(codeClassName, className)}>
+		<code {...props} {...stylex.props(codeStyles.root, style)}>
 			{children}
 		</code>
 	)
 }
 
-/** `root({ variant })` on a `<kbd>` element (inline keycap, no state). */
-export const kbdStyles = {
-	root: memoize(({ variant = "default" }: { variant?: KbdVariant } = {}) =>
-		variant === "quiet" ? quietKbdClass : kbdClass,
-	),
-} as const
-
 export function Kbd({
-	className,
+	style,
 	children,
 	variant = "default",
 	...props
 }: KbdProps) {
-	const kbdClassName = useStyles(kbdStyles.root({ variant }))
-
 	return (
-		<kbd {...props} className={joinClassNames(kbdClassName, className)}>
+		<kbd
+			{...props}
+			{...stylex.props(
+				kbdStyles.root,
+				variant === "quiet" && kbdStyles.quiet,
+				style,
+			)}
+		>
 			{children}
 		</kbd>
 	)
-}
-
-function joinClassNames(...classNames: Array<string | undefined>) {
-	return classNames.filter(Boolean).join(" ")
 }

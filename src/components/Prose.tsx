@@ -1,9 +1,21 @@
-import { useStyles } from "purse-styles"
+/// <reference path="../css-modules.d.ts" />
+import "../styles/prose.css"
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import React from "react"
-import { type ProseSize, proseRhythm } from "../tokens/prose"
-import { proseContainerStyle, proseMaxWidth } from "../tokens/sizing"
+import type { ProseSize } from "../styles/typographyScale"
+import { layout } from "../tokens/tokens.stylex"
+import { cls } from "../utils/cls"
 
-export { proseContainerStyle, proseMaxWidth }
+export type { ProseSize }
+
+export const proseMaxWidth = layout.proseMaxWidth
+
+export const proseStyles = stylex.create({
+	root: {
+		maxWidth: layout.proseMaxWidth,
+	},
+})
 
 /**
  * Set inside a `Prose` container so descendant typography components inherit
@@ -20,32 +32,37 @@ export function useProseSize(): ProseSize | null {
 	return React.useContext(ProseContext)
 }
 
+export type ProseProps = Omit<
+	React.ComponentPropsWithoutRef<"section">,
+	"className" | "style"
+> & {
+	size?: ProseSize
+	style?: StyleXStyles
+}
+
 /**
  * Vertical rhythm and reading measure for long-form/docs content (headings,
  * paragraphs, lists, and the demo panels between them). Typography components
- * carry no margin of their own, so spacing between them is owned by this
- * container and scales with `size` (`sm`, `md`, `lg`).
+ * carry no margin of their own, so spacing lives in `@layer maui.prose` —
+ * after `@layer maui.reset` and before StyleX utility layers
+ * (`stylex.priority*`), so an explicit StyleX `style` margin on any child still wins.
  *
  * `size` selects the base step on the shared `text` scale (`sm`, `md`, `lg`)
  * that descendant typography components step from unless overridden via their
  * own `size` prop.
  */
-export function Prose(props: {
-	children: React.ReactNode
-	size?: ProseSize
-	className?: string
-	style?: React.CSSProperties
-}) {
-	const size = props.size ?? "md"
-	const proseClassName = useStyles(proseContainerStyle, proseRhythm(size))
-	const className = props.className
-		? `${proseClassName} ${props.className}`
-		: proseClassName
+export function Prose({ children, size = "md", style, ...props }: ProseProps) {
+	const sx = stylex.props(proseStyles.root, style)
 
 	return (
 		<ProseContext.Provider value={size}>
-			<section className={className} style={props.style}>
-				{props.children}
+			<section
+				{...props}
+				data-prose-size={size}
+				className={cls("maui-prose", sx.className)}
+				style={sx.style}
+			>
+				{children}
 			</section>
 		</ProseContext.Provider>
 	)

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import type React from "react"
 import { style, useStyles } from "purse-styles"
 import { Avatar } from "../components/Avatar"
@@ -53,7 +54,6 @@ export function Message({
 	const headerClassName = useStyles(messageHeaderClass)
 	const senderClassName = useStyles(senderNameClass)
 	const metaClassName = useStyles(messageMetaClass)
-	const bodyClassName = useStyles(messageBodyClass)
 	const editedClassName = useStyles(editedLabelClass)
 
 	return (
@@ -67,7 +67,7 @@ export function Message({
 				{edited ? <span className={editedClassName}>(edited)</span> : null}
 			</header>
 
-			<Prose className={bodyClassName}>{children}</Prose>
+			<Prose style={messageBodySx.body}>{children}</Prose>
 		</article>
 	)
 }
@@ -179,8 +179,10 @@ const editedLabelClass = style(text({ size: "xs", fontWeight: 400, color: "lowCo
 	fontStyle: "italic",
 })
 
-const messageBodyClass = style({
-	minWidth: 0,
+const messageBodySx = stylex.create({
+	body: {
+		minWidth: 0,
+	},
 })
 
 function joinClassNames(...classNames: Array<string | undefined>) {

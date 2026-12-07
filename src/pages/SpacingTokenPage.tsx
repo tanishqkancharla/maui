@@ -5,6 +5,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, H4, P } from "../components/Typography"
 import { spacing } from "../tokens/spacing"
 
@@ -12,7 +13,7 @@ import { colors } from "../tokens/colors"
 import { borderColor } from "../tokens/borders"
 export function SpacingTokenPage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Spacing</H2>
 			<P>
 				Spacing tokens are style objects for whitespace. Keep this layer small:

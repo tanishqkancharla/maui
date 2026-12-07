@@ -3,7 +3,9 @@ import { style, useStyles } from "purse-styles"
 import { Badge } from "../components/Badge"
 import { Code } from "../components/Code"
 import { Panel } from "./Panel"
-import { Prose, proseContainerStyle } from "../components/Prose"
+import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
+import { proseContainerStyle } from "../tokens/sizing"
 import { H2, H3, P } from "../components/Typography"
 import { Sidebar, SidebarItem, SidebarSection } from "../patterns/Sidebar"
 import {
@@ -25,7 +27,6 @@ import { colors } from "../tokens/colors"
 
 export function SidebarPage() {
 	const [selectedItem, setSelectedItem] = useState("overview")
-	const pageClassName = useStyles(pageClass)
 	const shellClassName = useStyles(shellClass)
 	const sidebarBrandClassName = useStyles(sidebarBrandClass)
 	const brandMarkClassName = useStyles(brandMarkClass)
@@ -36,7 +37,7 @@ export function SidebarPage() {
 	const noteClassName = useStyles(noteClass)
 
 	return (
-		<Prose className={pageClassName}>
+		<Prose style={pageStyles.proseWide}>
 			<H2>Sidebar</H2>
 			<P>
 				A static desktop sidebar pattern for app navigation. It keeps the public
@@ -136,11 +137,6 @@ export function SidebarPage() {
 		</Prose>
 	)
 }
-
-const pageClass = style({
-	maxWidth: "1200px",
-	paddingBottom: "32px",
-})
 
 const shellClass = style(radius.lg, {
 	display: "grid",

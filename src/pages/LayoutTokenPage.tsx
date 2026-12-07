@@ -5,6 +5,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, H4, P } from "../components/Typography"
 import { flex, flexItem, grid, gridItem } from "../tokens/layout"
 
@@ -26,7 +27,7 @@ export function LayoutTokenPage() {
 	const gridFullClassName = useStyles(gridFullClass)
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Layout</H2>
 			<P>
 				Layout tokens are semantic style-object builders for structure. Use flex

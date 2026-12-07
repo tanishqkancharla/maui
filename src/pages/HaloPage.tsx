@@ -1,4 +1,58 @@
+import * as stylex from "@stylexjs/stylex"
 import { useEffect, useRef, useState } from "react"
+import { colors as colorTokens, space as spaceTokens } from "../tokens/tokens.stylex"
+
+const haloSx = stylex.create({
+	tabPill: {
+		minWidth: 0,
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+		maxWidth: 320,
+		paddingLeft: spaceTokens.s3,
+	},
+	tabTitle: {
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+	},
+	drawerBody: {
+		height: "100%",
+		paddingTop: "max(16px, env(safe-area-inset-top))",
+	},
+	drawerScroll: {
+		overflowY: "auto",
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+	},
+	messageText: {
+		whiteSpace: "pre-wrap",
+		overflowWrap: "anywhere",
+		display: "block",
+	},
+	anywhere: {
+		overflowWrap: "anywhere",
+	},
+	fileLabel: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+		overflowWrap: "anywhere",
+	},
+	sendButton: {
+		borderRadius: "50%",
+		backgroundColor: colorTokens.gray3,
+	},
+	disclaimer: {
+		display: "block",
+		textAlign: "center",
+		marginTop: 8,
+	},
+})
 import type { Editor as TiptapEditor } from "@tiptap/react"
 import { style, useStyles } from "purse-styles"
 import { Button } from "../components/Button"
@@ -161,23 +215,9 @@ export function HaloPage() {
 					gap={2}
 					background="app"
 					radius="sm"
-					style={{
-						minWidth: 0,
-						flex: 1,
-						maxWidth: 320,
-						paddingLeft: spacing.value(3),
-					}}
+					style={haloSx.tabPill}
 				>
-					<Text
-						size="sm"
-						fontWeight={500}
-						style={{
-							overflow: "hidden",
-							textOverflow: "ellipsis",
-							whiteSpace: "nowrap",
-							flex: 1,
-						}}
-					>
+					<Text size="sm" fontWeight={500} style={haloSx.tabTitle}>
 						{title}
 					</Text>
 					<Button
@@ -198,15 +238,7 @@ export function HaloPage() {
 				onOpenChange={setNavOpen}
 				aria-label="Workspace navigation"
 			>
-				<Flex
-					column
-					gap={8}
-					p={6}
-					style={{
-						height: "100%",
-						paddingTop: "max(16px, env(safe-area-inset-top))",
-					}}
-				>
+				<Flex column gap={8} p={6} style={haloSx.drawerBody}>
 					<Flex row alignItems="center" justifyContent="between">
 						<Text fontWeight={600}>Halo</Text>
 						<Button
@@ -217,7 +249,7 @@ export function HaloPage() {
 							<Close />
 						</Button>
 					</Flex>
-					<Flex column gap={8} style={{ overflowY: "auto", flex: 1 }}>
+					<Flex column gap={8} style={haloSx.drawerScroll}>
 						<Flex column gap={3}>
 							<Text size="xs" color="lowContrast" fontWeight={500}>
 								Extensions
@@ -324,14 +356,7 @@ export function HaloPage() {
 									key={index}
 									className={message.role === "user" ? bubble : undefined}
 								>
-									<Text
-										size="md"
-										style={{
-											whiteSpace: "pre-wrap",
-											overflowWrap: "anywhere",
-											display: "block",
-										}}
-									>
+									<Text size="md" style={haloSx.messageText}>
 										{message.text}
 									</Text>
 									{message.files?.map((name, i) => (
@@ -340,7 +365,7 @@ export function HaloPage() {
 											<Text
 												size="xs"
 												color="lowContrast"
-												style={{ overflowWrap: "anywhere" }}
+												style={haloSx.anywhere}
 											>
 												{name}
 											</Text>
@@ -362,7 +387,7 @@ export function HaloPage() {
 							{files.map((name, index) => (
 								<Flex key={index} row gap={2} alignItems="center">
 									<FileText size="xs" />
-									<Text size="xs" style={{ flex: 1, overflowWrap: "anywhere" }}>
+									<Text size="xs" style={haloSx.fileLabel}>
 										{name}
 									</Text>
 									<Button
@@ -420,17 +445,13 @@ export function HaloPage() {
 									aria-label="Send message"
 									isDisabled={!draft.trim() && !files.length}
 									onPress={send}
-									style={{ borderRadius: "50%", background: colors.gray[3] }}
+									style={haloSx.sendButton}
 								>
 									<ArrowUp />
 								</Button>
 							</Flex>
 						</div>
-						<Text
-							size="2xs"
-							color="lowContrast"
-							style={{ display: "block", textAlign: "center", marginTop: 8 }}
-						>
+						<Text size="2xs" color="lowContrast" style={haloSx.disclaimer}>
 							Local prototype · Messages aren’t sent to a server
 						</Text>
 					</div>

@@ -57,6 +57,7 @@
 			"default": "./dist/theme/themes.js"
 		},
 		"./theme.css": "./dist/styles/theme.css",
+		"./prose.css": "./dist/styles/prose.css",
 		"./src": "./src/maui.ts",
 		"./src/*": "./src/*",
 		"./skills/maui": "./skills/maui/SKILL.md",
@@ -81,7 +82,7 @@
 		"dev": "vite",
 		"build": "npm run og && vite build",
 		"build:review": "vite build --mode review --outDir ../website-review",
-		"build:lib": "tsc -p tsconfig.lib.json && mkdir -p dist/styles && cp src/styles/theme.css dist/styles/theme.css",
+		"build:lib": "tsc -p tsconfig.lib.json && mkdir -p dist/styles && cp src/styles/theme.css src/styles/prose.css dist/styles/",
 		"lint:stylex": "eslint src",
 		"prepack": "npm run build:lib",
 		"verify-package": "node scripts/verify-package.mjs",

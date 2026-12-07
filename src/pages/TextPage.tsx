@@ -1,7 +1,18 @@
+import * as stylex from "@stylexjs/stylex"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
+import { colors as colorTokens } from "../tokens/tokens.stylex"
+
+const textPageStyles = stylex.create({
+	onAccentChip: {
+		backgroundColor: colorTokens.accent9,
+		paddingBlock: 2,
+		paddingInline: 6,
+	},
+})
 import {
 	Table,
 	TableBody,
@@ -18,7 +29,7 @@ import { type TextColor, type TextSize, type TextWeight } from "../tokens/text"
 
 export function TextPage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Text</H2>
 			<P>
 				<Code>Text</Code> is a <Code>span</Code> whose type styles are set as
@@ -40,7 +51,7 @@ export function TextPage() {
 							<Code>size</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`"2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"`}
 							</Code>
 						</TableCell>
@@ -53,7 +64,7 @@ export function TextPage() {
 							<Code>fontWeight</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>{`400 | 500 | 600 | 700`}</Code>
+							<Code style={pageStyles.unionCode}>{`400 | 500 | 600 | 700`}</Code>
 						</TableCell>
 						<TableCell>
 							<Code>400</Code>
@@ -64,7 +75,7 @@ export function TextPage() {
 							<Code>color</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`"lowContrast" | "highContrast" | "accent" | "onAccent"`}
 							</Code>
 						</TableCell>
@@ -138,11 +149,7 @@ export function TextPage() {
 						<Text
 							key={color}
 							color={color}
-							style={
-								color === "onAccent"
-									? { backgroundColor: colors.accent[9], padding: "2px 6px" }
-									: undefined
-							}
+							style={color === "onAccent" ? textPageStyles.onAccentChip : undefined}
 						>
 							{color}
 						</Text>
@@ -227,7 +234,3 @@ const colorsExamples: TextColor[] = [
 	"accent",
 	"onAccent",
 ]
-
-const unionCodeStyle = {
-	whiteSpace: "pre",
-} as const

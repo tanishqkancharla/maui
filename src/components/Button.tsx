@@ -35,27 +35,6 @@ import {
 export type ButtonVariant = "default" | "quiet" | "primary" | "text"
 export type ButtonSize = "default" | "sm"
 
-/**
- * Typed StyleX override contract for `Button`. Named `xstyle` (rather than
- * StyleX's default `style`) because React Aria's `Button` already owns `style`
- * and `className` (including render-prop functions).
- */
-export type ButtonXStyle = StyleXStyles<{
-	marginTop?: string | number
-	marginRight?: string | number
-	marginBottom?: string | number
-	marginLeft?: string | number
-	marginInlineStart?: string | number
-	marginInlineEnd?: string | number
-	width?: string | number
-	minWidth?: string | number
-	maxWidth?: string | number
-	alignSelf?: string
-	justifySelf?: string
-	flexShrink?: number
-	flexGrow?: number
-}>
-
 const pendingTransition = {
 	duration: 0.4,
 	ease: [0.15, 0.55, 0, 1] as const,
@@ -470,13 +449,16 @@ type ButtonData = {
 	focused: boolean
 }
 
-export type ButtonProps = Omit<RACButtonProps, "children"> & {
+export type ButtonProps = Omit<
+	RACButtonProps,
+	"children" | "className" | "style"
+> & {
 	children: React.ReactNode
 	size?: ButtonSize
 	variant?: ButtonVariant
 	variantColor?: ButtonVariantColor
-	/** Typed StyleX overrides (named `xstyle` because React Aria owns `style`). */
-	xstyle?: ButtonXStyle
+	/** StyleX overrides composed after `Button`'s own styles. */
+	style?: StyleXStyles
 	/** Visible text beside the indicator while pending. Defaults to children. */
 	pendingLabel?: string
 }
@@ -644,9 +626,7 @@ export const Button = React.forwardRef(function Button(
 ) {
 	const {
 		children,
-		className: classNameProp,
-		style: styleProp,
-		xstyle,
+		style,
 		onClick,
 		onFocus,
 		type = "button",
@@ -759,7 +739,7 @@ export const Button = React.forwardRef(function Button(
 								: styles.focusRingPrimaryDefault
 							: styles.focusRingDefault),
 			// Consumer StyleX overrides
-			xstyle,
+			style,
 		)
 	}
 
@@ -769,23 +749,8 @@ export const Button = React.forwardRef(function Button(
 			ref={attributes.ref}
 			type={type}
 			isDisabled={isDisabled}
-			className={(renderProps) => {
-				const compiled = compileForState(renderProps)
-				const external =
-					typeof classNameProp === "function"
-						? classNameProp(renderProps)
-						: classNameProp
-				return [compiled.className, external].filter(Boolean).join(" ")
-			}}
-			style={(renderProps) => {
-				const compiled = compileForState(renderProps)
-				const external =
-					typeof styleProp === "function" ? styleProp(renderProps) : styleProp
-				if (external && compiled.style) {
-					return { ...compiled.style, ...external }
-				}
-				return external ?? compiled.style ?? {}
-			}}
+			className={(renderProps) => compileForState(renderProps).className ?? ""}
+			style={(renderProps) => compileForState(renderProps).style ?? {}}
 			onClick={attributes.onClick}
 			onFocus={attributes.onFocus}
 		>

@@ -2,6 +2,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { MermaidDiagram } from "../components/MermaidDiagram"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { Panel } from "./Panel"
 
@@ -15,7 +16,7 @@ const example = `flowchart LR
 
 export function MermaidDiagramPage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Mermaid diagram</H2>
 			<P>
 				<Code>MermaidDiagram</Code> renders Mermaid source as a responsive SVG

@@ -21,7 +21,7 @@ import { spacing } from "../tokens/spacing"
 import { text } from "../tokens/text"
 import { CollectionPopover } from "./CollectionPopover"
 import { ListBox, ListBoxItem, type ListBoxItemProps } from "./ListBox"
-import { labelText } from "./Typography"
+import { labelText } from "./labelPurseShim"
 
 const root = style({
 	display: "flex",

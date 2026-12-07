@@ -9,6 +9,7 @@ import {
 	DialogTitle,
 } from "../components/Dialog"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
 import { Panel } from "./Panel"
@@ -18,7 +19,7 @@ export function DialogPage() {
 	const [alertOpen, setAlertOpen] = useState(false)
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Dialog</H2>
 			<P>
 				A focused modal surface over a neutral scrim. Dialog handles focus,

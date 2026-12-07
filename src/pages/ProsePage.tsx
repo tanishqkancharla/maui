@@ -1,6 +1,7 @@
 import { Code } from "../components/Code"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { Text } from "../components/Text"
 import {
 	Blockquote,
@@ -16,7 +17,7 @@ import {
 
 export function ProsePage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Prose</H2>
 			<P>
 				Typography components carry no margin of their own. <Code>Prose</Code>{" "}

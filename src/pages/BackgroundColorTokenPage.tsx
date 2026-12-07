@@ -3,6 +3,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { Table, TableBody, TableCell, TableHead,
 	TableHeader, TableRow } from "../components/Table"
 import { H2, H3, P } from "../components/Typography"
@@ -32,7 +33,7 @@ export function BackgroundColorTokenPage() {
 	)
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Background color</H2>
 			<P>
 				Background tokens describe surfaces and states. They should make it

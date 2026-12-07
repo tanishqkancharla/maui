@@ -1,11 +1,12 @@
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, Li, Link, P, Ul } from "../components/Typography"
 
 export function ReadmePage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>README</H2>
 			<P>
 				Maui is an open-source, TypeScript-first design system styled with{" "}

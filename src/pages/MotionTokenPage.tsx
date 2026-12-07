@@ -4,6 +4,7 @@ import { Button } from "../components/Button"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import {
 	Table,
 	TableBody,
@@ -50,7 +51,7 @@ export function MotionTokenPage() {
 	const appearCardClassName = useStyles(appearCardClass)
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Motion</H2>
 			<P>
 				Maui uses two non-overshooting soft-close curves and three speeds,

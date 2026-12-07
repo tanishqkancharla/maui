@@ -1,8 +1,14 @@
+import * as stylex from "@stylexjs/stylex"
 import { useEffect, useState } from "react"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+
+const colorTokenStyles = stylex.create({
+	semanticRow: { alignItems: "flex-start", flexWrap: "wrap" },
+	anywhere: { overflowWrap: "anywhere" },
+})
 import { Text } from "../components/Text"
 import { H2, H3, H4, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
@@ -57,7 +63,7 @@ export function ColorTokenPage() {
 			</Panel>
 
 			<H3>Semantic</H3>
-			<Flex row gap={16} style={{ alignItems: "flex-start", flexWrap: "wrap" }}>
+			<Flex row gap={16} style={colorTokenStyles.semanticRow}>
 				{semanticScales.map((group) => (
 					<div key={group.name} style={{ minWidth: "260px" }}>
 						<H4>{group.name}</H4>
@@ -156,7 +162,7 @@ function ColorToken(props: {
 			/>
 			<div style={{ display: "grid", gap: "2px", justifyItems: "start" }}>
 				<Text monospace>{label}</Text>
-				<Text monospace color="lowContrast" style={{ overflowWrap: "anywhere" }}>
+				<Text monospace color="lowContrast" style={colorTokenStyles.anywhere}>
 					<ResolvedColorValue cssVar={value} />
 				</Text>
 			</div>

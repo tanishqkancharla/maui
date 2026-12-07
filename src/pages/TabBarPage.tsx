@@ -3,6 +3,7 @@ import { TabBar, type TabBarItem } from "../components/TabBar"
 import { Code } from "../components/Code"
 import { Icons } from "../components/Icons"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, P } from "../components/Typography"
 import { Panel } from "./Panel"
 
@@ -83,7 +84,7 @@ export function TabBarPage() {
 	}
 
 	return (
-		<Prose style={{ maxWidth: "1200px", paddingBottom: "32px" }}>
+		<Prose style={pageStyles.proseWide}>
 			<H2>Tab bar</H2>
 			<P>
 				A horizontally scrollable workspace tab bar. The selected tab uses the

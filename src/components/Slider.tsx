@@ -11,7 +11,7 @@ import { LARGE_SCALE } from "../theme/dataScale"
 import { colors } from "../tokens/colors"
 import { focusRing } from "../tokens/focusRing"
 import { shadowVars } from "../tokens/shadow"
-import { labelText } from "./Typography"
+import { labelText } from "./labelPurseShim"
 
 type SliderProps = Omit<
 	RACSliderProps<number>,

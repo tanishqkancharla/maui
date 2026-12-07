@@ -1,4 +1,11 @@
+import * as stylex from "@stylexjs/stylex"
 import { useStyles } from "purse-styles"
+import { colors as colorTokens } from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+
+const textTokenStyles = stylex.create({
+	metaCode: { color: colorTokens.gray10 },
+})
 import { Table, TableBody, TableCell, TableHead,
 	TableHeader, TableRow } from "../components/Table"
 import { Code } from "../components/Code"
@@ -12,7 +19,7 @@ import { colors } from "../tokens/colors"
 import { borderColor } from "../tokens/borders"
 export function TextTokenPage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Text</H2>
 			<P>
 				The text token combines size, weight, semantic color, and optional
@@ -36,7 +43,7 @@ export function TextTokenPage() {
 							<Code>size</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`"2xs"
 | "xs"
 | "sm"
@@ -54,7 +61,7 @@ export function TextTokenPage() {
 							<Code>fontWeight</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`400
 | 500
 | 600
@@ -70,7 +77,7 @@ export function TextTokenPage() {
 							<Code>color</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`"lowContrast"
 | "highContrast"
 | "accent"
@@ -199,7 +206,7 @@ function SizeExample(props: { size: TextSize }) {
 
 	return (
 		<div style={{ display: "grid", gap: "6px" }}>
-			<Code style={{ color: colors.gray[10] }}>
+			<Code style={textTokenStyles.metaCode}>
 				{props.size} · {textSizeDetails[props.size].fontSize} /{" "}
 				{textSizeDetails[props.size].lineHeight}
 			</Code>
@@ -252,8 +259,4 @@ const exampleCardClass = {
 	border: `1px solid ${borderColor.outline}`,
 	borderRadius: "6px",
 	padding: "12px",
-} as const
-
-const unionCodeStyle = {
-	whiteSpace: "pre",
 } as const

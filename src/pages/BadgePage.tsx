@@ -1,13 +1,14 @@
 import { Badge } from "../components/Badge"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
 
 import { colors } from "../tokens/colors"
 export function BadgePage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Badge</H2>
 			<P>
 				Badges display compact counts or short status labels. Numeric content uses

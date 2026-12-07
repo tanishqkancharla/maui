@@ -1,14 +1,12 @@
-import { style, useStyles } from "purse-styles"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { EmailMessageThread } from "../patterns/MessageList"
 
 export function MessageListPage() {
-	const pageClassName = useStyles(pageClass)
-
 	return (
-		<Prose className={pageClassName}>
+		<Prose style={pageStyles.proseWide}>
 			<H2>Message list</H2>
 			<P>
 				A vertical message thread pattern for reading email conversations. Each
@@ -23,8 +21,3 @@ export function MessageListPage() {
 		</Prose>
 	)
 }
-
-const pageClass = style({
-	maxWidth: "1200px",
-	paddingBottom: "32px",
-})

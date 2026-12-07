@@ -394,6 +394,8 @@ export const lightShadowTheme = stylex.createTheme(shadows, {
 	subtle: "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.06) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.06) 0px 3px 3px -1.5px",
 	medium: "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.06) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.06) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.06) 0px 6px 6px -3px",
 	strong: "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.06) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.06) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.06) 0px 6px 6px -3px, rgba(0, 0, 0, calc(0.06 * 0.67)) 0px 12px 12px -6px, rgba(0, 0, 0, calc(0.06 * 0.67)) 0px 24px 24px -12px",
+	focusRing: "0 0 0 1px #0084e6a1, 0 0 6px #0093ff3d",
+	focusRingControl: "0 0 0 1px #0084e6a1, 0 0 6px #0093ff3d, 0 .5px 1px #00000018, 0 0 4px -1px #0001, 0 0 0 .5px #00000026",
 })
 
 export const darkShadowTheme = stylex.createTheme(shadows, {
@@ -404,6 +406,8 @@ export const darkShadowTheme = stylex.createTheme(shadows, {
 	subtle: "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.12) 0px 3px 3px -1.5px",
 	medium: "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.12) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.12) 0px 6px 6px -3px",
 	strong: "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.12) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.12) 0px 6px 6px -3px, rgba(0, 0, 0, calc(0.12 * 0.67)) 0px 12px 12px -6px, rgba(0, 0, 0, calc(0.12 * 0.67)) 0px 24px 24px -12px",
+	focusRing: "0 0 0 1px #3094feb9, 0 0 6px #0081fd6b",
+	focusRingControl: "0 0 0 1px #3094feb9, 0 0 6px #0081fd6b, inset 0 .5px rgb(255 255 255 / 0.09), 0 1px .5px #00000018, 0 0 3px -1px #0005, 0 0 0 .5px rgb(0 0 0 / 0.8)",
 })
 
 export const lightCssTheme = stylex.createTheme(cssThemeVars, {
@@ -481,6 +485,8 @@ export const mediumFontSizeTheme = stylex.createTheme(fontSize, {
 	md: "14px",
 	lg: "16px",
 	xl: "22px",
+	"2xl": "30px",
+	"3xl": "48px",
 })
 
 export const largeFontSizeTheme = stylex.createTheme(fontSize, {
@@ -490,6 +496,8 @@ export const largeFontSizeTheme = stylex.createTheme(fontSize, {
 	md: "17px",
 	lg: "20px",
 	xl: "28px",
+	"2xl": "36px",
+	"3xl": "58px",
 })
 
 export const mediumLineHeightTheme = stylex.createTheme(lineHeight, {
@@ -497,8 +505,10 @@ export const mediumLineHeightTheme = stylex.createTheme(lineHeight, {
 	xs: "18px",
 	sm: "20px",
 	md: "22px",
-	lg: "24px",
+	lg: "26px",
 	xl: "30px",
+	"2xl": "36px",
+	"3xl": "48px",
 })
 
 export const largeLineHeightTheme = stylex.createTheme(lineHeight, {
@@ -506,8 +516,10 @@ export const largeLineHeightTheme = stylex.createTheme(lineHeight, {
 	xs: "22px",
 	sm: "24px",
 	md: "26px",
-	lg: "30px",
+	lg: "32px",
 	xl: "36px",
+	"2xl": "43px",
+	"3xl": "58px",
 })
 
 export const mediumControlSizeTheme = stylex.createTheme(controlSize, {

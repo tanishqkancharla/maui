@@ -9,7 +9,14 @@ import { Code } from "../components/Code"
 import { Drawer } from "../components/Drawer"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
-import { Prose, proseContainerStyle } from "../components/Prose"
+import * as stylex from "@stylexjs/stylex"
+import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
+
+const drawerPageStyles = stylex.create({
+	tallList: { minHeight: "140vh" },
+})
+import { proseContainerStyle } from "../tokens/sizing"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
 import { Archive, Envelope, Menu, Pin, Search, Star } from "../icons"
@@ -52,7 +59,7 @@ export function DrawerPage() {
 	}
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Drawer</H2>
 			<P>
 				A RAC modal overlay that slides in from a logical edge. It is the mobile
@@ -126,7 +133,7 @@ export function DrawerPage() {
 				onOpenChange={setScrollOpen}
 				aria-label="Sections"
 			>
-				<Flex column gap={2} p={4} style={{ minHeight: "140vh" }}>
+				<Flex column gap={2} p={4} style={drawerPageStyles.tallList}>
 					{longList.map((label) => (
 						<Button
 							key={label}

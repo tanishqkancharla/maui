@@ -20,6 +20,9 @@ const requiredTarballPaths = [
 	"package/dist/MauiProvider.js",
 	"package/dist/MauiProvider.d.ts",
 	"package/dist/styles/theme.css",
+	"package/dist/styles/prose.css",
+	"package/dist/styles/presets.js",
+	"package/dist/styles/presets.d.ts",
 	"package/dist/tokens/tokens.stylex.js",
 	"package/dist/tokens/tokens.stylex.d.ts",
 	"package/dist/theme/themes.js",
@@ -201,6 +204,7 @@ function consumeTarball(tarballPath) {
 				const tokens = await import.meta.resolve("@tanishqkancharla/maui/tokens.stylex")
 				const themes = await import.meta.resolve("@tanishqkancharla/maui/themes")
 				const themeCss = await import.meta.resolve("@tanishqkancharla/maui/theme.css")
+				const proseCss = await import.meta.resolve("@tanishqkancharla/maui/prose.css")
 				const pkg = await import.meta.resolve("@tanishqkancharla/maui/package.json")
 				console.log("resolve_package", pkg)
 				console.log("resolve_root", root)
@@ -208,11 +212,13 @@ function consumeTarball(tarballPath) {
 				console.log("resolve_tokens", tokens)
 				console.log("resolve_themes", themes)
 				console.log("resolve_theme_css", themeCss)
+				console.log("resolve_prose_css", proseCss)
 				if (!root.endsWith("/dist/maui.js")) throw new Error("Root did not resolve to dist/maui.js")
 				if (!icons.endsWith("/dist/icons/index.js")) throw new Error("Icons did not resolve to dist/icons/index.js")
 				if (!tokens.endsWith("/dist/tokens/tokens.stylex.js")) throw new Error("Tokens did not resolve to dist/tokens/tokens.stylex.js")
 				if (!themes.endsWith("/dist/theme/themes.js")) throw new Error("Themes did not resolve to dist/theme/themes.js")
 				if (!themeCss.endsWith("/dist/styles/theme.css")) throw new Error("Theme CSS did not resolve to dist/styles/theme.css")
+				if (!proseCss.endsWith("/dist/styles/prose.css")) throw new Error("Prose CSS did not resolve to dist/styles/prose.css")
 				`,
 			],
 			consumerRoot,

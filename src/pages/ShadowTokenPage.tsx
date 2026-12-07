@@ -3,6 +3,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import {
 	Table,
 	TableBody,
@@ -24,7 +25,7 @@ const shadowExamples = [
 
 export function ShadowTokenPage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Shadows</H2>
 			<P>
 				Controls use a small drop over a 0.5px edge: gray A6 in light mode,

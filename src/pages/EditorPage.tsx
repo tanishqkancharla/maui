@@ -7,6 +7,7 @@ import { Editor } from "../components/Editor"
 import { MarkdownEditor } from "../components/MarkdownEditor"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { backgroundColor } from "../tokens/background"
 import { focusRing } from "../tokens/focusRing"
@@ -25,7 +26,6 @@ Type \`**bold**\` or start a line with \`-\` for a list.
 `
 
 export function EditorPage() {
-	const pageClassName = useStyles(pageClass)
 	const hintClassName = useStyles(hintClass)
 	const shellClassName = useStyles(demoShellClass)
 	const editor = useEditor({
@@ -37,7 +37,7 @@ export function EditorPage() {
 	})
 
 	return (
-		<Prose className={pageClassName}>
+		<Prose style={pageStyles.proseWide}>
 			<H2>Editor</H2>
 			<P>
 				<Code>Editor</Code> is a Maui-styled surface for an instance created
@@ -79,11 +79,6 @@ export function EditorPage() {
 		</Prose>
 	)
 }
-
-const pageClass = style({
-	maxWidth: "1200px",
-	paddingBottom: "32px",
-})
 
 const hintClass = style(
 	text({ size: "sm", fontWeight: 400, color: "lowContrast" }),

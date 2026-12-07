@@ -7,6 +7,13 @@ import { CodeBlock } from "../components/CodeBlock"
 import { SearchField } from "../components/Input"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
+import {
+	textColorStyleMap,
+	textSansStyles,
+	textSizeStyleMap,
+	textWeightStyleMap,
+} from "../styles/presets"
 import { H2, H3, H4, P } from "../components/Typography"
 import { borderColor } from "../tokens/borders"
 import { colors } from "../tokens/colors"
@@ -39,7 +46,7 @@ export function IconsPage() {
 	}, [query])
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Icons</H2>
 			<P>
 				{iconEntries.length} SVG icons. Import a named icon so unused artwork
@@ -116,11 +123,16 @@ function SizePreview(props: { size: IconSize }) {
 	const labelClassName = useStyles(
 		text({ size: props.size as TextSize, fontWeight: 400, color: "highContrast" }),
 	)
-	const metaClassName = useStyles(text({ size: "xs", fontWeight: 400, color: "lowContrast" }))
-
 	return (
 		<div style={sizeRowStyle}>
-			<Code className={metaClassName}>
+			<Code
+				style={[
+					textSansStyles.root,
+					textSizeStyleMap.xs,
+					textWeightStyleMap[400],
+					textColorStyleMap.lowContrast,
+				]}
+			>
 				{props.size} · icon {iconSizeDetails[props.size]} · text{" "}
 				{textSizeDetails[props.size]}
 			</Code>

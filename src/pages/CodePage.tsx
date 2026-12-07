@@ -1,6 +1,7 @@
 import { Code, Kbd } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import {
 	Table,
 	TableBody,
@@ -47,7 +48,7 @@ export function CodePage() {
 	const themeTokens = mauiThemeTokens[resolvedTheme]
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Code</H2>
 			<P>
 				Inline <Code>Code</Code>, keyboard <Code>Kbd</Code>, and syntax-highlighted{" "}

@@ -4,6 +4,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Menu, MenuItem, MenuTrigger } from "../components/Menu"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
 import { DotsHorizontal } from "../icons"
@@ -12,7 +13,7 @@ export function MenuPage() {
 	const [lastAction, setLastAction] = useState<string>()
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Menu</H2>
 			<P>
 				A triggered collection of actions that opens in a popover. The

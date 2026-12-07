@@ -221,6 +221,8 @@ export const shadows = stylex.defineVars({
 	subtle: { default: "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.06) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.06) 0px 3px 3px -1.5px", [DARK]: "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.12) 0px 3px 3px -1.5px" },
 	medium: { default: "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.06) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.06) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.06) 0px 6px 6px -3px", [DARK]: "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.12) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.12) 0px 6px 6px -3px" },
 	strong: { default: "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.06) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.06) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.06) 0px 6px 6px -3px, rgba(0, 0, 0, calc(0.06 * 0.67)) 0px 12px 12px -6px, rgba(0, 0, 0, calc(0.06 * 0.67)) 0px 24px 24px -12px", [DARK]: "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.12) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.12) 0px 6px 6px -3px, rgba(0, 0, 0, calc(0.12 * 0.67)) 0px 12px 12px -6px, rgba(0, 0, 0, calc(0.12 * 0.67)) 0px 24px 24px -12px" },
+	focusRing: { default: "0 0 0 1px #0084e6a1, 0 0 6px #0093ff3d", [DARK]: "0 0 0 1px #3094feb9, 0 0 6px #0081fd6b" },
+	focusRingControl: { default: "0 0 0 1px #0084e6a1, 0 0 6px #0093ff3d, 0 .5px 1px #00000018, 0 0 4px -1px #0001, 0 0 0 .5px #00000026", [DARK]: "0 0 0 1px #3094feb9, 0 0 6px #0081fd6b, inset 0 .5px rgb(255 255 255 / 0.09), 0 1px .5px #00000018, 0 0 3px -1px #0005, 0 0 0 .5px rgb(0 0 0 / 0.8)" },
 })
 
 export const cssThemeVars = stylex.defineVars({
@@ -264,6 +266,8 @@ export const fontSize = stylex.defineVars({
 	md: { default: "14px", [COARSE]: "17px" },
 	lg: { default: "16px", [COARSE]: "20px" },
 	xl: { default: "22px", [COARSE]: "28px" },
+	"2xl": { default: "30px", [COARSE]: "36px" },
+	"3xl": { default: "48px", [COARSE]: "58px" },
 })
 
 export const lineHeight = stylex.defineVars({
@@ -271,8 +275,10 @@ export const lineHeight = stylex.defineVars({
 	xs: { default: "18px", [COARSE]: "22px" },
 	sm: { default: "20px", [COARSE]: "24px" },
 	md: { default: "22px", [COARSE]: "26px" },
-	lg: { default: "24px", [COARSE]: "30px" },
+	lg: { default: "26px", [COARSE]: "32px" },
 	xl: { default: "30px", [COARSE]: "36px" },
+	"2xl": { default: "36px", [COARSE]: "43px" },
+	"3xl": { default: "48px", [COARSE]: "58px" },
 })
 
 export const controlSize = stylex.defineVars({

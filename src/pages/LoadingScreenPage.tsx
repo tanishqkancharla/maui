@@ -5,6 +5,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { LoadingScreen } from "../components/LoadingScreen"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { Text } from "../components/Text"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
@@ -92,7 +93,7 @@ export function LoadingScreenPage() {
 	}, [lateKey])
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Loading screen</H2>
 			<P>
 				Fills whatever width and height it is given, with{" "}
@@ -109,7 +110,7 @@ export function LoadingScreenPage() {
 				Crossfade the copy upward.
 			</P>
 			<Flex column gap={4}>
-				<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+				<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 					<Button
 						onClick={() => {
 							setInitialKey((value) => value + 1)
@@ -140,7 +141,7 @@ export function LoadingScreenPage() {
 				centered, with no label.
 			</P>
 			<Flex column gap={4}>
-				<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+				<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 					<Button onClick={() => setDelayedKey((value) => value + 1)}>
 						Replay wait
 					</Button>
@@ -157,7 +158,7 @@ export function LoadingScreenPage() {
 				and label in together immediately.
 			</P>
 			<Flex column gap={4}>
-				<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+				<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 					<Button
 						onClick={() => {
 							setEarlyKey((value) => value + 1)
@@ -188,7 +189,7 @@ export function LoadingScreenPage() {
 				and the indicator moves up so the pair stays centered.
 			</P>
 			<Flex column gap={4}>
-				<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+				<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 					<Button
 						onClick={() => {
 							setLateKey((value) => value + 1)

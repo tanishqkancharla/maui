@@ -16,7 +16,8 @@ import { flex } from "../tokens/layout"
 import { motion } from "../tokens/motion"
 import { radius } from "../tokens/radius"
 import { shadow, shadowVars } from "../tokens/shadow"
-import { labelText, P } from "./Typography"
+import { labelText } from "./labelPurseShim"
+import { P } from "./Typography"
 
 type RadioOptionGroupProps = Omit<
 	RACRadioGroupProps,

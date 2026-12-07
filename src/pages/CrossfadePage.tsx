@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 import { Button } from "../components/Button"
 import { Code } from "../components/Code"
@@ -5,6 +6,11 @@ import { Crossfade, type CrossfadeDirection } from "../components/Crossfade"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
+
+const crossfadePageStyles = stylex.create({
+	card: { minHeight: 108 },
+})
 import { RadioOption, RadioOptionGroup } from "../components/Radio"
 import { Text } from "../components/Text"
 import { H2, H3, P } from "../components/Typography"
@@ -55,7 +61,7 @@ export function CrossfadePage() {
 	const travel = direction === "none" ? undefined : direction
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Crossfade</H2>
 			<P>
 				When <Code>contentKey</Code> changes, the previous view fades out and
@@ -87,7 +93,7 @@ export function CrossfadePage() {
 						<RadioOption value="right">Right</RadioOption>
 					</RadioOptionGroup>
 
-					<Flex row alignItems="center" gap={4} style={{ flexWrap: "wrap" }}>
+					<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 						<Button
 							aria-label="Previous slide"
 							onClick={() =>
@@ -124,7 +130,7 @@ export function CrossfadePage() {
 						p={6}
 						shadow="subtle"
 						radius="sm"
-						style={{ minHeight: "108px" }}
+						style={crossfadePageStyles.card}
 					>
 						<Crossfade direction={travel} contentKey={slide.id}>
 							<Flex column gap={3}>

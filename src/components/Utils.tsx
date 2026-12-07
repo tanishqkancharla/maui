@@ -33,7 +33,6 @@ export type FlexBackground =
 	| "elementActive"
 	| "accent"
 	| "accentHover"
-export type FlexXStyle = StyleXStyles
 
 const styles = stylex.create({
 	base: {
@@ -251,10 +250,8 @@ type FlexProps = {
 	alignItems?: AlignItems
 	justifyContent?: JustifyContent
 	background?: FlexBackground
-	/** Raw inline style escape hatch (preserved alongside StyleX `xstyle`). */
-	style?: React.CSSProperties
-	/** Idiomatic StyleX overrides. Named `xstyle` so existing `style` callers keep working. */
-	xstyle?: FlexXStyle
+	/** StyleX overrides composed after `Flex`'s own styles. */
+	style?: StyleXStyles
 	border?: FlexBorder
 	shadow?: FlexShadow
 	radius?: FlexRadius
@@ -273,8 +270,7 @@ export function Flex(props: FlexProps) {
 	const {
 		column,
 		children,
-		style: styleProp,
-		xstyle,
+		style,
 		gap,
 		p,
 		px,
@@ -300,39 +296,29 @@ export function Flex(props: FlexProps) {
 				: borderProp
 
 	const allPad = p ?? padding
-	const compiled = stylex.props(
-		styles.base,
-		column ? styles.column : styles.row,
-		gap !== undefined && gapStyles[gap],
-		alignItems && alignStyles[alignItems],
-		justifyContent && justifyStyles[justifyContent],
-		allPad !== undefined && padAllStyles[allPad],
-		px !== undefined && padXStyles[px],
-		py !== undefined && padYStyles[py],
-		pt !== undefined && padTopStyles[pt],
-		pr !== undefined && padRightStyles[pr],
-		pb !== undefined && padBottomStyles[pb],
-		pl !== undefined && padLeftStyles[pl],
-		backgroundProp && bgStyles[backgroundProp],
-		shadowProp && shadowStyles[shadowProp],
-		resolvedBorder && borderStyles[resolvedBorder],
-		radiusProp && radiusStyles[radiusProp],
-		xstyle,
-	)
-
-	const rawStyle = styleProp as unknown
-	const inlineStyle =
-		rawStyle != null && typeof rawStyle === "object" && !Array.isArray(rawStyle)
-			? (rawStyle as React.CSSProperties)
-			: undefined
-
-	const mergedStyle =
-		inlineStyle && compiled.style
-			? { ...compiled.style, ...inlineStyle }
-			: inlineStyle ?? compiled.style
 
 	return (
-		<div className={compiled.className} style={mergedStyle}>
+		<div
+			{...stylex.props(
+				styles.base,
+				column ? styles.column : styles.row,
+				gap !== undefined && gapStyles[gap],
+				alignItems && alignStyles[alignItems],
+				justifyContent && justifyStyles[justifyContent],
+				allPad !== undefined && padAllStyles[allPad],
+				px !== undefined && padXStyles[px],
+				py !== undefined && padYStyles[py],
+				pt !== undefined && padTopStyles[pt],
+				pr !== undefined && padRightStyles[pr],
+				pb !== undefined && padBottomStyles[pb],
+				pl !== undefined && padLeftStyles[pl],
+				backgroundProp && bgStyles[backgroundProp],
+				shadowProp && shadowStyles[shadowProp],
+				resolvedBorder && borderStyles[resolvedBorder],
+				radiusProp && radiusStyles[radiusProp],
+				style,
+			)}
+		>
 			{children}
 		</div>
 	)

@@ -2,6 +2,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import {
 	Table,
 	TableBody,
@@ -24,7 +25,7 @@ export function CornerRadiusTokenPage() {
 	const extraLarge = useStyles(radius.xl)
 	const pill = useStyles(radius.pill)
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Corner radius</H2>
 			<P>
 				Radius tokens capture component shape. The goal is to avoid scattered

@@ -1,4 +1,6 @@
+import * as stylex from "@stylexjs/stylex"
 import { useRef, useState, type Ref } from "react"
+import { fonts, space } from "../tokens/tokens.stylex"
 import {
 	AriaNumberFieldProps,
 	AriaSearchFieldProps,
@@ -128,10 +130,22 @@ function useKeyboardHint() {
 	}
 }
 
+const keyboardHintSx = stylex.create({
+	root: {
+		fontFamily: fonts.mono,
+		fontVariantNumeric: "tabular-nums",
+		fontFeatureSettings: '"ss05" 1',
+		position: "absolute",
+		top: "50%",
+		right: space.s4,
+		transform: "translateY(-50%)",
+		pointerEvents: "none",
+	},
+})
+
 function KeyboardHint(props: { children: string }) {
-	const className = useStyles(textFieldStyles.keyboardHint)
 	return (
-		<Kbd variant="quiet" className={className} aria-hidden="true">
+		<Kbd variant="quiet" style={keyboardHintSx.root} aria-hidden="true">
 			{props.children}
 		</Kbd>
 	)

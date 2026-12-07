@@ -3,7 +3,13 @@ import { style, useStyles } from "purse-styles"
 import { Button } from "../components/Button"
 import { Crossfade } from "../components/Crossfade"
 import { Panel } from "./Panel"
-import { Prose, proseContainerStyle } from "../components/Prose"
+import * as stylex from "@stylexjs/stylex"
+import { Prose } from "../components/Prose"
+
+const crossfadeStudioStyles = stylex.create({
+	card: { minHeight: 108 },
+	progressLabel: { minHeight: 40, textAlign: "center", maxWidth: "36ch" },
+})
 import { Text } from "../components/Text"
 import { H2, H3, Link, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
@@ -66,11 +72,10 @@ const progressLabels = [
 
 export function CrossfadeStudioPage() {
 	const pageClassName = useStyles(pageClass)
-	const introClassName = useStyles(proseContainerStyle)
 
 	return (
 		<div className={pageClassName}>
-			<Prose className={introClassName}>
+			<Prose>
 				<H2>Crossfade studio</H2>
 				<P>
 					Dialkit is commented out. The timing that landed here is now
@@ -112,7 +117,7 @@ function CrossfadeStudioPreview() {
 						p={6}
 						shadow="subtle"
 						radius="sm"
-						style={{ minHeight: "108px" }}
+						style={crossfadeStudioStyles.card}
 					>
 						<Crossfade contentKey={slide.id}>
 							<Flex column gap={3}>
@@ -143,14 +148,7 @@ function CrossfadeStudioPreview() {
 					>
 						Next label
 					</Button>
-					<Flex
-						column
-						style={{
-							minHeight: "40px",
-							textAlign: "center",
-							maxWidth: "36ch",
-						}}
-					>
+					<Flex column style={crossfadeStudioStyles.progressLabel}>
 						<Crossfade direction="up" contentKey={progressLabel}>
 							<Text size="sm" color="lowContrast">
 								{progressLabel}...

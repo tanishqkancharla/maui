@@ -3,6 +3,7 @@ import type { Selection } from "react-aria-components"
 import { style, useStyles } from "purse-styles"
 import { ListBox, ListBoxItem } from "../components/ListBox"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, P } from "../components/Typography"
 import { radius } from "../tokens/radius"
 import { shadow } from "../tokens/shadow"
@@ -13,7 +14,7 @@ export function ListBoxPage() {
 	const panelClassName = useStyles(panelStyle)
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>List box</H2>
 			<P>A persistent list of options that supports selection.</P>
 			<div className={panelClassName}>

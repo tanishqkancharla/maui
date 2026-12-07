@@ -2,6 +2,7 @@ import React from "react"
 import { style, useStyles } from "purse-styles"
 import { Button } from "../components/Button"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { Tooltip } from "../components/Tooltip"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
@@ -24,7 +25,7 @@ import { spacing } from "../tokens/spacing"
 
 export function TooltipPage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Tooltip</H2>
 			<P>
 				Tooltips show after a short warmup delay on hover, or immediately on

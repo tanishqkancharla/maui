@@ -4,6 +4,7 @@ import { Button } from "../components/Button"
 import { Code } from "../components/Code"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import {
 	AssistantMessage,
@@ -27,7 +28,6 @@ export function sum(a: number, b: number) {
 `
 
 export function AssistantMessagePage() {
-	const pageClassName = useStyles(pageClass)
 	const actionsClassName = useStyles(actionsClass)
 	const [streamed, setStreamed] = useState("")
 	const [isAnimating, setIsAnimating] = useState(false)
@@ -50,7 +50,7 @@ export function AssistantMessagePage() {
 	}, [isAnimating])
 
 	return (
-		<Prose className={pageClassName}>
+		<Prose style={pageStyles.proseWide}>
 			<H2>Assistant message</H2>
 			<P>
 				Renders assistant markdown with{" "}
@@ -88,11 +88,6 @@ export function AssistantMessagePage() {
 		</Prose>
 	)
 }
-
-const pageClass = style({
-	maxWidth: "1200px",
-	paddingBottom: "32px",
-})
 
 const actionsClass = style(flex({ alignItems: "center", gap: 4 }), {
 	marginBottom: "16px",

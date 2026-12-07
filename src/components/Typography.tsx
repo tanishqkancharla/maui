@@ -1,190 +1,332 @@
-import { style, useStyles } from "purse-styles"
-import React from "react"
-import { colors } from "../tokens/colors"
-import { prose, proseSpacing, proseStep } from "../tokens/prose"
-import { text, type TextSize } from "../tokens/text"
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
+import type React from "react"
+import {
+	textColorStyleMap,
+	textSansStyles,
+	textSizeStyleMap,
+	textStyles,
+	textWeightStyleMap,
+} from "../styles/presets"
+import { proseStep, type TextSize } from "../styles/typographyScale"
+import { colors } from "../tokens/tokens.stylex"
+import { cls } from "../utils/cls"
 import { useProseSize } from "./Prose"
 
-// Typography components carry no margin and no reading measure. Both are
-// layout concerns owned by the container: use gap (for app UI) or Prose (for
-// long-form/docs content) to control spacing and max-width around these
-// elements. `MauiGlobalStyles` resets default element margins at (0,0,1) so
-// `Prose`'s `proseRhythm` (0,1,0) can supply vertical spacing cleanly.
+type TypographyProps<T extends keyof React.JSX.IntrinsicElements> = Omit<
+	React.ComponentPropsWithoutRef<T>,
+	"className" | "style"
+> & {
+	style?: StyleXStyles
+}
+
+type SizedTypographyProps<T extends keyof React.JSX.IntrinsicElements> =
+	TypographyProps<T> & {
+		size?: TextSize
+	}
+
+// Typography components carry no margin and no reading measure. Element margin
+// resets live in `@layer maui.reset` (`theme.css`), and container rhythm lives
+// in `@layer maui.prose` (`prose.css`), so StyleX `style` margins always win.
 //
 // All typography components draw from the single `text` scale (`2xs`–`3xl`).
 // Outside `<Prose>`, the base step is `"md"` (matching `<Prose size="md">`).
 // Inside `<Prose size="sm" | "md" | "lg">`, elements shift with that base step
 // unless an explicit `size` prop overrides it.
 
-export function H1(props: { size?: TextSize; children: string }) {
-	const base = useProseSize() ?? "md"
-	const size = props.size ?? proseStep(base, 3)
-	const className = useStyles(
-		text({ size, fontWeight: 700, color: "highContrast" }),
-	)
-
-	return <h1 className={className}>{props.children}</h1>
-}
-
-export function H2(props: { size?: TextSize; children: string }) {
-	const base = useProseSize() ?? "md"
-	const size = props.size ?? proseStep(base, 2)
-	const className = useStyles(
-		text({ size, fontWeight: 700, color: "highContrast" }),
-	)
-
-	return <h2 className={className}>{props.children}</h2>
-}
-
-export function H3(props: { size?: TextSize; children: string }) {
-	const base = useProseSize() ?? "md"
-	const size = props.size ?? proseStep(base, 1)
-	const className = useStyles(
-		text({ size, fontWeight: 600, color: "highContrast" }),
-	)
-
-	return <h3 className={className}>{props.children}</h3>
-}
-
-export function H4(props: { size?: TextSize; children: string }) {
-	const base = useProseSize() ?? "md"
-	const size = props.size ?? proseStep(base, 0)
-	const className = useStyles(
-		text({ size, fontWeight: 600, color: "highContrast" }),
-	)
-
-	return <h4 className={className}>{props.children}</h4>
-}
-
-export function P(props: { size?: TextSize; children: React.ReactNode }) {
-	const base = useProseSize() ?? "md"
-	const size = props.size ?? proseStep(base, 0)
-	const className = useStyles(
-		text({ size, fontWeight: 400, color: "highContrast" }),
-	)
-
-	return <p className={className}>{props.children}</p>
-}
-
-export const labelText = style(
-	text({ size: "xs", fontWeight: 500, color: "lowContrast" }),
-	{
-		userSelect: "none",
+const styles = stylex.create({
+	blockquoteFrame: {
+		borderLeftWidth: 2,
+		borderLeftStyle: "solid",
+		borderLeftColor: colors.accent10,
+		paddingLeft: 12,
+		fontStyle: "italic",
+		// Correct browser horizontal margin on <blockquote> without touching
+		// vertical rhythm from `@layer maui.prose`.
+		marginInlineStart: 0,
+		marginInlineEnd: 0,
 	},
-)
-
-export function Label(
-	props: React.LabelHTMLAttributes<HTMLLabelElement> & {
-		children: React.ReactNode
+	ulMarker: {
+		listStyleType: "disc",
 	},
-) {
-	const className = useStyles(labelText)
+	olMarker: {
+		listStyleType: "decimal",
+	},
+	li: {
+		"::marker": {
+			color: colors.gray11,
+		},
+	},
+	appLink: {
+		fontFamily: "inherit",
+		fontSize: "inherit",
+		lineHeight: "inherit",
+		fontWeight: "inherit",
+		color: colors.gray12,
+	},
+	proseLink: {
+		textDecoration: "underline",
+	},
+})
+
+const listPaddingStyles = stylex.create({
+	sm: { paddingInlineStart: 20 },
+	md: { paddingInlineStart: 22 },
+	lg: { paddingInlineStart: 24 },
+})
+
+export const labelStyles = {
+	root: textStyles.label,
+} as const
+
+export function H1({
+	size: sizeProp,
+	children,
+	style,
+	...props
+}: SizedTypographyProps<"h1">) {
+	const base = useProseSize() ?? "md"
+	const size = sizeProp ?? proseStep(base, 3)
 
 	return (
-		<label {...props} className={className}>
-			{props.children}
+		<h1
+			{...props}
+			{...stylex.props(
+				textSansStyles.root,
+				textSizeStyleMap[size],
+				textWeightStyleMap[700],
+				textColorStyleMap.highContrast,
+				style,
+			)}
+		>
+			{children}
+		</h1>
+	)
+}
+
+export function H2({
+	size: sizeProp,
+	children,
+	style,
+	...props
+}: SizedTypographyProps<"h2">) {
+	const base = useProseSize() ?? "md"
+	const size = sizeProp ?? proseStep(base, 2)
+
+	return (
+		<h2
+			{...props}
+			{...stylex.props(
+				textSansStyles.root,
+				textSizeStyleMap[size],
+				textWeightStyleMap[700],
+				textColorStyleMap.highContrast,
+				style,
+			)}
+		>
+			{children}
+		</h2>
+	)
+}
+
+export function H3({
+	size: sizeProp,
+	children,
+	style,
+	...props
+}: SizedTypographyProps<"h3">) {
+	const base = useProseSize() ?? "md"
+	const size = sizeProp ?? proseStep(base, 1)
+
+	return (
+		<h3
+			{...props}
+			{...stylex.props(
+				textSansStyles.root,
+				textSizeStyleMap[size],
+				textWeightStyleMap[600],
+				textColorStyleMap.highContrast,
+				style,
+			)}
+		>
+			{children}
+		</h3>
+	)
+}
+
+export function H4({
+	size: sizeProp,
+	children,
+	style,
+	...props
+}: SizedTypographyProps<"h4">) {
+	const base = useProseSize() ?? "md"
+	const size = sizeProp ?? proseStep(base, 0)
+
+	return (
+		<h4
+			{...props}
+			{...stylex.props(
+				textSansStyles.root,
+				textSizeStyleMap[size],
+				textWeightStyleMap[600],
+				textColorStyleMap.highContrast,
+				style,
+			)}
+		>
+			{children}
+		</h4>
+	)
+}
+
+export function P({
+	size: sizeProp,
+	children,
+	style,
+	...props
+}: SizedTypographyProps<"p">) {
+	const base = useProseSize() ?? "md"
+	const size = sizeProp ?? proseStep(base, 0)
+
+	return (
+		<p
+			{...props}
+			{...stylex.props(
+				textSansStyles.root,
+				textSizeStyleMap[size],
+				textWeightStyleMap[400],
+				textColorStyleMap.highContrast,
+				style,
+			)}
+		>
+			{children}
+		</p>
+	)
+}
+
+export function Label({ style, children, ...props }: TypographyProps<"label">) {
+	return (
+		<label {...props} {...stylex.props(textStyles.label, style)}>
+			{children}
 		</label>
 	)
 }
 
-const blockquoteFrameClass = style({
-	borderLeft: `2px solid ${colors.accent[10]}`,
-	paddingLeft: "12px",
-	fontStyle: "italic",
-	// Browsers apply a default horizontal margin to <blockquote>; reset
-	// inline edges only so Prose's vertical `marginTop` rhythm stays intact.
-	marginInline: 0,
-})
-
-export function Blockquote(props: { size?: TextSize; children: string }) {
+export function Blockquote({
+	size: sizeProp,
+	children,
+	style,
+	...props
+}: SizedTypographyProps<"blockquote">) {
 	const base = useProseSize() ?? "md"
-	const size = props.size ?? proseStep(base, 0)
-	const className = useStyles(
-		text({ size, fontWeight: 500, color: "lowContrast" }),
-		blockquoteFrameClass,
-	)
-
-	return <blockquote className={className}>{props.children}</blockquote>
-}
-
-const ulMarkerClass = style({ listStyleType: "disc" })
-const olMarkerClass = style({ listStyleType: "decimal" })
-
-const listLayoutClass = {
-	sm: style({
-		paddingInlineStart: `${proseSpacing.sm.listPadding}px`,
-		"& li + li, & li ul, & li ol": {
-			marginTop: `${proseSpacing.sm.listItemGap}px`,
-		},
-		"& li > p + p": {
-			marginTop: `${proseSpacing.sm.blockGap}px`,
-		},
-	}),
-	md: style({
-		paddingInlineStart: `${proseSpacing.md.listPadding}px`,
-		"& li + li, & li ul, & li ol": {
-			marginTop: `${proseSpacing.md.listItemGap}px`,
-		},
-		"& li > p + p": {
-			marginTop: `${proseSpacing.md.blockGap}px`,
-		},
-	}),
-	lg: style({
-		paddingInlineStart: `${proseSpacing.lg.listPadding}px`,
-		"& li + li, & li ul, & li ol": {
-			marginTop: `${proseSpacing.lg.listItemGap}px`,
-		},
-		"& li > p + p": {
-			marginTop: `${proseSpacing.lg.blockGap}px`,
-		},
-	}),
-} as const
-
-export function Ul(props: { size?: TextSize; children: React.ReactNode }) {
-	const base = useProseSize() ?? "md"
-	const size = props.size ?? proseStep(base, 0)
-	const className = useStyles(
-		text({ size, fontWeight: 400, color: "highContrast" }),
-		listLayoutClass[base],
-		ulMarkerClass,
-	)
-
-	return <ul className={className}>{props.children}</ul>
-}
-
-export function Ol(props: { size?: TextSize; children: React.ReactNode }) {
-	const base = useProseSize() ?? "md"
-	const size = props.size ?? proseStep(base, 0)
-	const className = useStyles(
-		text({ size, fontWeight: 400, color: "highContrast" }),
-		listLayoutClass[base],
-		olMarkerClass,
-	)
-
-	return <ol className={className}>{props.children}</ol>
-}
-
-const liClass = style({
-	"&::marker": {
-		color: colors.gray[11],
-	},
-})
-
-export function Li(props: { children: React.ReactNode }) {
-	const className = useStyles(liClass)
-
-	return <li className={className}>{props.children}</li>
-}
-
-const appLinkClass = style({ font: "inherit", color: colors.gray[12] })
-
-export function Link(props: { children: string; href: string }) {
-	const proseSize = useProseSize()
-	const className = useStyles(proseSize ? prose(proseSize).link : appLinkClass)
+	const size = sizeProp ?? proseStep(base, 0)
 
 	return (
-		<a href={props.href} className={className}>
-			{props.children}
+		<blockquote
+			{...props}
+			{...stylex.props(
+				textSansStyles.root,
+				textSizeStyleMap[size],
+				textWeightStyleMap[500],
+				textColorStyleMap.lowContrast,
+				styles.blockquoteFrame,
+				style,
+			)}
+		>
+			{children}
+		</blockquote>
+	)
+}
+
+export function Ul({
+	size: sizeProp,
+	children,
+	style,
+	...props
+}: SizedTypographyProps<"ul">) {
+	const base = useProseSize() ?? "md"
+	const size = sizeProp ?? proseStep(base, 0)
+	const sx = stylex.props(
+		textSansStyles.root,
+		textSizeStyleMap[size],
+		textWeightStyleMap[400],
+		textColorStyleMap.highContrast,
+		listPaddingStyles[base],
+		styles.ulMarker,
+		style,
+	)
+
+	return (
+		<ul
+			{...props}
+			data-prose-size={base}
+			className={cls("maui-list", sx.className)}
+			style={sx.style}
+		>
+			{children}
+		</ul>
+	)
+}
+
+export function Ol({
+	size: sizeProp,
+	children,
+	style,
+	...props
+}: SizedTypographyProps<"ol">) {
+	const base = useProseSize() ?? "md"
+	const size = sizeProp ?? proseStep(base, 0)
+	const sx = stylex.props(
+		textSansStyles.root,
+		textSizeStyleMap[size],
+		textWeightStyleMap[400],
+		textColorStyleMap.highContrast,
+		listPaddingStyles[base],
+		styles.olMarker,
+		style,
+	)
+
+	return (
+		<ol
+			{...props}
+			data-prose-size={base}
+			className={cls("maui-list", sx.className)}
+			style={sx.style}
+		>
+			{children}
+		</ol>
+	)
+}
+
+export function Li({ children, style, ...props }: TypographyProps<"li">) {
+	return (
+		<li {...props} {...stylex.props(styles.li, style)}>
+			{children}
+		</li>
+	)
+}
+
+export function Link({
+	children,
+	href,
+	style,
+	...props
+}: TypographyProps<"a"> & {
+	href: string
+}) {
+	const proseSize = useProseSize()
+
+	return (
+		<a
+			{...props}
+			href={href}
+			{...stylex.props(
+				styles.appLink,
+				proseSize !== null && styles.proseLink,
+				style,
+			)}
+		>
+			{children}
 		</a>
 	)
 }

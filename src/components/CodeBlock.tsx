@@ -19,7 +19,6 @@ const codeBlockClass = style(
 		borderRadius: "6px",
 		color: colors.gray[12],
 		lineHeight: 1.6,
-		margin: 0,
 		overflowX: "auto",
 		padding: "12px",
 		"& .shiki": {

@@ -13,7 +13,7 @@ import { motion } from "../tokens/motion"
 import { radius } from "../tokens/radius"
 import { shadow, shadowVars } from "../tokens/shadow"
 import { controlSize } from "../tokens/sizing"
-import { labelText } from "./Typography"
+import { labelText } from "./labelPurseShim"
 
 type CheckboxProps = {
 	label?: string

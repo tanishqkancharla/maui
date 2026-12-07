@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
 import { useScale } from "../theme/ScaleContext"
@@ -12,6 +13,13 @@ const meta: Meta = {
 
 export default meta
 type Story = StoryObj
+
+const storyStyles = stylex.create({
+	label: {
+		minWidth: 150,
+		flexShrink: 0,
+	},
+})
 
 const details: Record<TextSize, { normal: string; large: string; note?: string }> = {
 	"2xs": { normal: "10/14px", large: "12/18px" },
@@ -71,7 +79,7 @@ export const FullScale: Story = {
 									size="xs"
 									color={metaRow.note ? "accent" : "lowContrast"}
 									monospace
-									style={{ minWidth: "150px", flexShrink: 0 }}
+									style={storyStyles.label}
 								>
 									{size} · {metrics}
 									{metaRow.note ? " *" : ""}

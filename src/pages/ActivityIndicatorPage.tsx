@@ -4,19 +4,19 @@ import { ActivityIndicator } from "../components/ActivityIndicator"
 import { Button } from "../components/Button"
 import { Code } from "../components/Code"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { Text } from "../components/Text"
 import { H2, H3, P } from "../components/Typography"
 import { flex } from "../tokens/layout"
 import { text } from "../tokens/text"
 
 export function ActivityIndicatorPage() {
-	const pageClassName = useStyles(pageClass)
 	const rowClassName = useStyles(rowClass)
 	const columnClassName = useStyles(columnClass)
 	const inlineExampleClassName = useStyles(inlineExampleClass)
 
 	return (
-		<Prose className={pageClassName}>
+		<Prose style={pageStyles.proseWide}>
 			<H2>Activity indicator</H2>
 			<P>
 				An iOS-style spinner. Eight rounded spokes fade from the leading spoke
@@ -73,11 +73,6 @@ export function ActivityIndicatorPage() {
 		</Prose>
 	)
 }
-
-const pageClass = style({
-	maxWidth: "1200px",
-	paddingBottom: "32px",
-})
 
 const rowClass = style(flex({ alignItems: "center", gap: 6 }))
 

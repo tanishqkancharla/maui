@@ -1,7 +1,13 @@
+import * as stylex from "@stylexjs/stylex"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
+
+const flexTokenStyles = stylex.create({
+	centerBox: { height: 112 },
+})
 import { Table, TableBody, TableCell, TableHead,
 	TableHeader, TableRow } from "../components/Table"
 import { H2, H3, P } from "../components/Typography"
@@ -11,7 +17,7 @@ import { colors } from "../tokens/colors"
 import { borderColor } from "../tokens/borders"
 export function FlexTokenPage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Flex</H2>
 			<P>
 				<Code>Flex</Code> is a small layout wrapper around the spacing scale.
@@ -59,7 +65,7 @@ export function FlexTokenPage() {
 							<Code>gap</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`1
 | 2
 | 3
@@ -79,7 +85,7 @@ export function FlexTokenPage() {
 							<Code>alignItems</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`"start"
 | "center"
 | "end"
@@ -97,7 +103,7 @@ export function FlexTokenPage() {
 							<Code>justifyContent</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`"start"
 | "center"
 | "end"
@@ -116,7 +122,7 @@ export function FlexTokenPage() {
 							<Code>background</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`"app"
 | "element"
 | "elementHover"
@@ -136,7 +142,7 @@ export function FlexTokenPage() {
 							<Code>pb</Code>, <Code>pl</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`1
 | 2
 | 3
@@ -158,7 +164,7 @@ export function FlexTokenPage() {
 							<Code>border</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`true
 | "border"
 | "outline"
@@ -175,7 +181,7 @@ export function FlexTokenPage() {
 							<Code>shadow</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`"subtle"
 | "medium"
 | "strong"`}
@@ -190,7 +196,7 @@ export function FlexTokenPage() {
 							<Code>radius</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`"none"
 | "2xs"
 | "xs"
@@ -246,7 +252,7 @@ export function FlexTokenPage() {
 						row
 						alignItems="center"
 						justifyContent="center"
-						style={{ height: 112 }}
+						style={flexTokenStyles.centerBox}
 					>
 						<Pill>center</Pill>
 					</Flex>
@@ -327,10 +333,6 @@ const exampleCardStyle = {
 	border: `1px solid ${borderColor.outline}`,
 	borderRadius: "6px",
 	padding: "12px",
-} as const
-
-const unionCodeStyle = {
-	whiteSpace: "pre",
 } as const
 
 const sampleTitleStyle = {

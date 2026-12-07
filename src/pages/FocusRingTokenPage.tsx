@@ -5,6 +5,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { focusRing } from "../tokens/focusRing"
 
@@ -21,7 +22,7 @@ export function FocusRingTokenPage() {
 	const focusedControlClassName = useStyles(focusedControlClass)
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Focus ring</H2>
 			<P>
 				Focus tokens standardize keyboard-visible states. Maui uses a single

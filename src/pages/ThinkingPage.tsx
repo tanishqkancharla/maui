@@ -1,19 +1,19 @@
 import { style, useStyles } from "purse-styles"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { Thinking } from "../components/Thinking"
 import { H2, H3, P } from "../components/Typography"
 import { flex } from "../tokens/layout"
 import { text } from "../tokens/text"
 
 export function ThinkingPage() {
-	const pageClassName = useStyles(pageClass)
 	const rowClassName = useStyles(rowClass)
 	const columnClassName = useStyles(columnClass)
 	const inlineExampleClassName = useStyles(inlineExampleClass)
 
 	return (
-		<Prose className={pageClassName}>
+		<Prose style={pageStyles.proseWide}>
 			<H2>Thinking</H2>
 			<P>
 				A tiny 3x3 dot grid, sized to sit inline with text. Each dot starts in a
@@ -54,11 +54,6 @@ export function ThinkingPage() {
 		</Prose>
 	)
 }
-
-const pageClass = style({
-	maxWidth: "1200px",
-	paddingBottom: "32px",
-})
 
 const rowClass = style(flex({ alignItems: "center", gap: 6 }))
 

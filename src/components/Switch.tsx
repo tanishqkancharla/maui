@@ -10,7 +10,7 @@ import { motion } from "../tokens/motion"
 import { radius } from "../tokens/radius"
 import { shadow, shadowVars } from "../tokens/shadow"
 import { controlSize } from "../tokens/sizing"
-import { labelText } from "./Typography"
+import { labelText } from "./labelPurseShim"
 
 const switchSize = defineVars({
 	width: { default: "24px", [LARGE_SCALE]: "36px" },

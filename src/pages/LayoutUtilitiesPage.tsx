@@ -1,13 +1,14 @@
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { Text } from "../components/Text"
 import { H2, H3, P } from "../components/Typography"
 import { Divider, Flex, Gap, Spacer } from "../components/Utils"
 
 export function LayoutUtilitiesPage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Layout utilities</H2>
 			<P>
 				<Code>Flex</Code> and <Code>Gap</Code> take spacing scale steps (

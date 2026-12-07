@@ -1,13 +1,14 @@
 import { useState } from "react"
 import { Select, SelectItem } from "../components/Select"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, P } from "../components/Typography"
 
 export function SelectPage() {
 	const [value, setValue] = useState<string | number | null>(null)
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Select</H2>
 			<P>A trigger and popover containing a single-selection list box.</P>
 			<div style={{ maxWidth: "240px" }}>

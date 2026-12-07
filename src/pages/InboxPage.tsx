@@ -1,13 +1,11 @@
-import { style, useStyles } from "purse-styles"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { Inbox, InboxMultiLine } from "../patterns/Inbox"
 
 export function InboxPage() {
-	const className = useStyles(pageClass)
-
 	return (
-		<Prose className={className}>
+		<Prose style={pageStyles.proseWide}>
 			<H2>Inbox</H2>
 			<P>
 				Two thread-list formats built from the same data, using Maui spacing,
@@ -22,8 +20,3 @@ export function InboxPage() {
 		</Prose>
 	)
 }
-
-const pageClass = style({
-	maxWidth: "1200px",
-	paddingBottom: "32px",
-})

@@ -5,6 +5,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { border, type BorderColor, type BorderSide } from "../tokens/borders"
 import { radius } from "../tokens/radius"
@@ -46,7 +47,7 @@ const borderExamples = [
 
 export function BordersTokenPage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Borders</H2>
 			<P>
 				The <Code>border</Code> token takes sides and a semantic color. Pass an
@@ -68,7 +69,7 @@ export function BordersTokenPage() {
 							<Code>sides</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`[]
 | ("top"
   | "right"
@@ -85,7 +86,7 @@ export function BordersTokenPage() {
 							<Code>color</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={unionCodeStyle}>
+							<Code style={pageStyles.unionCode}>
 								{`"border"
 | "outline"
 | "accent"`}
@@ -244,7 +245,3 @@ function SingleEdgeExample() {
 
 	return <div className={className}>Section header</div>
 }
-
-const unionCodeStyle = {
-	whiteSpace: "pre",
-} as const

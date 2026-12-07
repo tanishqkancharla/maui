@@ -11,6 +11,7 @@ import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Panel } from "./Panel"
 import { Prose, proseMaxWidth } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, H4, P } from "../components/Typography"
 import { borderColor } from "../tokens/borders"
 import { colors } from "../tokens/colors"
@@ -18,7 +19,7 @@ import { sizingTokens } from "../tokens/sizing"
 
 export function SizingTokenPage() {
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>Sizing</H2>
 			<P>
 				Sizing tokens cover full-width layout and readable content width. Icon

@@ -1,4 +1,9 @@
+import * as stylex from "@stylexjs/stylex"
 import React, { useLayoutEffect, useRef, useState } from "react"
+import {
+	controlSize as controlSizeTokens,
+	space as spaceTokens,
+} from "../tokens/tokens.stylex"
 import { useLocale } from "react-aria"
 import { Button as RACButton } from "react-aria-components"
 import { style, useStyles } from "purse-styles"
@@ -138,6 +143,26 @@ const selectedTabButtonClass = style({
 	backgroundColor: backgroundColor.element,
 })
 
+const tabBarSx = stylex.create({
+	close: {
+		position: "absolute",
+		top: "50%",
+		insetInlineEnd: spaceTokens.s1,
+		zIndex: 1,
+		width: controlSizeTokens.smHeight,
+		minWidth: controlSizeTokens.smHeight,
+		maxWidth: controlSizeTokens.smHeight,
+		flexShrink: 0,
+		transform: "translateY(-50%)",
+	},
+	add: {
+		flexGrow: 0,
+		flexShrink: 0,
+		flexBasis: "auto",
+		marginInlineStart: spaceTokens.s2,
+	},
+})
+
 const closeButtonClass = style({
 	position: "absolute",
 	top: "50%",
@@ -206,9 +231,7 @@ export function TabBar({
 		tabBarStyles.button({ isSelected: false }),
 	)
 	const tabTextClassName = useStyles(tabBarStyles.label)
-	const closeButtonClassName = useStyles(tabBarStyles.close)
 	const separatorClassName = useStyles(tabBarStyles.separator)
-	const addButtonClassName = useStyles(tabBarStyles.add)
 
 	useLayoutEffect(() => {
 		if (!focusSelectedAfterClose.current) return
@@ -363,7 +386,7 @@ export function TabBar({
 										aria-label={`Close ${item.label}`}
 										data-close-control
 										excludeFromTabOrder={!selected}
-										className={closeButtonClassName}
+										style={tabBarSx.close}
 										onPress={() => closeTab(item.id)}
 									>
 										<Icons.Close />
@@ -382,7 +405,7 @@ export function TabBar({
 					size="sm"
 					variant="quiet"
 					aria-label={addLabel}
-					className={addButtonClassName}
+					style={tabBarSx.add}
 					onPress={onAdd}
 				>
 					<Icons.Plus />

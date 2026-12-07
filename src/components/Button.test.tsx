@@ -51,29 +51,11 @@ it("shows progress beside a visible label only while pending, including from con
 	expect(ready).not.toContain('role="progressbar"')
 })
 
-it("preserves compiled StyleX dynamic color variables when merging object or render-prop style and xstyle", () => {
-	const withObjectStyle = renderToStaticMarkup(
-		<Button
-			variant="primary"
-			variantColor="#6366f1"
-			xstyle={testStyles.spaced}
-			style={{ letterSpacing: "0.02em" }}
-		>
+it("preserves compiled StyleX dynamic color variables when composed with consumer style", () => {
+	const html = renderToStaticMarkup(
+		<Button variant="primary" variantColor="#6366f1" style={testStyles.spaced}>
 			Indigo
 		</Button>,
 	)
-	expect(withObjectStyle).toContain("#6366f1")
-	expect(withObjectStyle).toContain("letter-spacing:0.02em")
-
-	const withFnStyle = renderToStaticMarkup(
-		<Button
-			variant="primary"
-			variantColor="#6366f1"
-			style={() => ({ opacity: 0.9 })}
-		>
-			Indigo
-		</Button>,
-	)
-	expect(withFnStyle).toContain("#6366f1")
-	expect(withFnStyle).toContain("opacity:0.9")
+	expect(html).toContain("#6366f1")
 })

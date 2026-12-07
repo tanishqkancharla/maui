@@ -1,4 +1,11 @@
+import * as stylex from "@stylexjs/stylex"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import {
+	colors as colorTokens,
+	controlSize as controlSizeTokens,
+	radiusStatic,
+	shadows,
+} from "../../tokens/tokens.stylex"
 import { flushSync } from "react-dom"
 import type { Editor } from "@tiptap/react"
 import { style, useStyles } from "purse-styles"
@@ -246,7 +253,6 @@ export function AiChat() {
 			editorWrapStyle,
 			multiline ? editorWrapStackedStyle : undefined,
 		),
-		send: useStyles(sendStyle),
 		status: useStyles(visuallyHidden),
 	}
 
@@ -729,7 +735,7 @@ export function AiChat() {
 					<Button
 						ref={sendBtnRef}
 						variant="primary"
-						className={c.send}
+						style={aiChatSx.send}
 						aria-label="Send"
 						isDisabled={busy || !draft.trim()}
 						onPressStart={() => armComposer("button")}
@@ -902,22 +908,43 @@ const editorWrapStackedStyle = style({
 	paddingRight: 0,
 })
 
-const sendStyle = style(radius.circle, focusRing(), {
-	position: "absolute",
-	right: "4px",
-	bottom: "4px",
-	width: controlSize.height,
-	height: controlSize.height,
-	minWidth: controlSize.height,
-	padding: 0,
-	boxShadow: "none",
-	cursor: "pointer",
-	"&:disabled": {
-		opacity: 0.8,
-		cursor: "default",
-		color: "white",
-		backgroundColor: colors.accent[9],
-		backgroundImage: primaryAccentGradient,
-		boxShadow: "none",
+const aiChatSx = stylex.create({
+	send: {
+		borderRadius: radiusStatic.circle,
+		position: "absolute",
+		right: 4,
+		bottom: 4,
+		width: controlSizeTokens.height,
+		height: controlSizeTokens.height,
+		minWidth: controlSizeTokens.height,
+		paddingTop: 0,
+		paddingRight: 0,
+		paddingBottom: 0,
+		paddingLeft: 0,
+		boxShadow: {
+			default: "none",
+			":focus-visible": shadows.focusRing,
+			":disabled": "none",
+		},
+		cursor: {
+			default: "pointer",
+			":disabled": "default",
+		},
+		opacity: {
+			default: null,
+			":disabled": 0.8,
+		},
+		color: {
+			default: null,
+			":disabled": "white",
+		},
+		backgroundColor: {
+			default: null,
+			":disabled": colorTokens.accent9,
+		},
+		backgroundImage: {
+			default: null,
+			":disabled": `linear-gradient(to top left, oklch(from ${colorTokens.accent9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8)), ${colorTokens.accent9})`,
+		},
 	},
 })

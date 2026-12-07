@@ -1,16 +1,15 @@
 import { style, useStyles } from "purse-styles"
 import { EmailClient } from "../apps/EmailClient/EmailClient"
-import { Prose, proseContainerStyle } from "../components/Prose"
+import { Prose } from "../components/Prose"
 import { H2, P } from "../components/Typography"
 import { spacing } from "../tokens/spacing"
 
 export function EmailClientPage() {
 	const pageClassName = useStyles(pageClass)
-	const introClassName = useStyles(proseContainerStyle)
 
 	return (
 		<div className={pageClassName}>
-			<Prose className={introClassName}>
+			<Prose>
 				<H2>Email client</H2>
 				<P>
 					A sample inbox app composed from the Inbox and Message list patterns.

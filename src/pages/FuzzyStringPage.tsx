@@ -7,6 +7,7 @@ import { FuzzyString } from "../components/FuzzyString"
 import { SearchField } from "../components/Input"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { text } from "../tokens/text"
 import { fuzzyMatch, fuzzyMatchScore } from "../utils/fuzzyMatch"
@@ -63,7 +64,7 @@ export function FuzzyStringPage() {
 	}, [query])
 
 	return (
-		<Prose style={{ marginBottom: "32px" }}>
+		<Prose style={pageStyles.prose}>
 			<H2>FuzzyString</H2>
 			<P>
 				Matched segments use medium weight (500); skipped characters use muted

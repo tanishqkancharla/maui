@@ -1,4 +1,10 @@
+import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
+import { pageStyles } from "./pageStyles"
+
+const formControlsStyles = stylex.create({
+	field: { maxWidth: 240 },
+})
 import { Checkbox } from "../components/Checkbox"
 import {
 	NumberField,
@@ -26,10 +32,10 @@ export function FormControlsPage() {
 	const [selectValue, setSelectValue] = useState<string | number | null>(null)
 
 	return (
-		<Flex column gap={6} style={{ marginBottom: "32px" }}>
+		<Flex column gap={6} style={pageStyles.prose}>
 			<H2>Form controls</H2>
 			<Flex column gap={6}>
-				<Flex column gap={3} style={{ maxWidth: "240px" }}>
+				<Flex column gap={3} style={formControlsStyles.field}>
 					<Label htmlFor="text-field">Text field</Label>
 					<TextField
 						id="text-field"
@@ -38,7 +44,7 @@ export function FormControlsPage() {
 						onChange={setTextValue}
 					/>
 				</Flex>
-				<Flex column gap={3} style={{ maxWidth: "240px" }}>
+				<Flex column gap={3} style={formControlsStyles.field}>
 					<Label htmlFor="small-text-field">Small text field with error</Label>
 					<TextField
 						id="small-text-field"
@@ -49,7 +55,7 @@ export function FormControlsPage() {
 						errorMessage="Use a name without slashes."
 					/>
 				</Flex>
-				<Flex column gap={3} style={{ maxWidth: "240px" }}>
+				<Flex column gap={3} style={formControlsStyles.field}>
 					<Label htmlFor="search-field">Search field</Label>
 					<SearchField
 						id="search-field"
@@ -58,7 +64,7 @@ export function FormControlsPage() {
 						onChange={setSearchValue}
 					/>
 				</Flex>
-				<Flex column gap={3} style={{ maxWidth: "240px" }}>
+				<Flex column gap={3} style={formControlsStyles.field}>
 					<Label htmlFor="number-field">Number field</Label>
 					<NumberField
 						id="number-field"
@@ -68,7 +74,7 @@ export function FormControlsPage() {
 						maxValue={999}
 					/>
 				</Flex>
-				<Flex column gap={3} style={{ maxWidth: "240px" }}>
+				<Flex column gap={3} style={formControlsStyles.field}>
 					<Label htmlFor="quiet-text-field">Quiet text field</Label>
 					<QuietTextField
 						id="quiet-text-field"
