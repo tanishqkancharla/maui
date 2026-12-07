@@ -58,7 +58,7 @@ export {
 export { visuallyHidden } from "./tokens/visuallyHidden"
 
 // Components
-export { Avatar, avatarStyles } from "./components/Avatar"
+export { Avatar, avatarStyles, type AvatarSize } from "./components/Avatar"
 export { Badge, badgeStyles } from "./components/Badge"
 export {
 	Banner,

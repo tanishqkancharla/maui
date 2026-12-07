@@ -46,7 +46,7 @@ function MauiGlobalStyles() {
 		[],
 	)
 	useInjectGlobalStyles(
-		"h1, h2, h3, h4, h5, h6, p, blockquote, figure, pre, dl, dd",
+		"h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, figure, pre, dl, dd",
 		{
 			margin: 0,
 		},

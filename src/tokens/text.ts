@@ -4,7 +4,17 @@ import { LARGE_SCALE } from "../theme/dataScale"
 import { memoize } from "../utils/memoize"
 import { colors } from "./colors"
 
-export type TextSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl"
+export const textSizes = [
+	"2xs",
+	"xs",
+	"sm",
+	"md",
+	"lg",
+	"xl",
+	"2xl",
+	"3xl",
+] as const
+export type TextSize = (typeof textSizes)[number]
 export type TextWeight = 400 | 500 | 600 | 700
 export type TextColor = "lowContrast" | "highContrast" | "accent" | "onAccent"
 
@@ -34,6 +44,8 @@ const fontSizes = defineVars({
 	md: { default: "14px", [LARGE_SCALE]: "17px" },
 	lg: { default: "16px", [LARGE_SCALE]: "20px" },
 	xl: { default: "22px", [LARGE_SCALE]: "28px" },
+	"2xl": { default: "30px", [LARGE_SCALE]: "36px" },
+	"3xl": { default: "48px", [LARGE_SCALE]: "58px" },
 })
 
 const lineHeights = defineVars({
@@ -41,11 +53,13 @@ const lineHeights = defineVars({
 	xs: { default: "18px", [LARGE_SCALE]: "22px" },
 	sm: { default: "20px", [LARGE_SCALE]: "24px" },
 	md: { default: "22px", [LARGE_SCALE]: "26px" },
-	lg: { default: "24px", [LARGE_SCALE]: "30px" },
+	lg: { default: "26px", [LARGE_SCALE]: "32px" },
 	xl: { default: "30px", [LARGE_SCALE]: "36px" },
+	"2xl": { default: "36px", [LARGE_SCALE]: "43px" },
+	"3xl": { default: "48px", [LARGE_SCALE]: "58px" },
 })
 
-const textSizeStyles: Record<
+export const textSizeStyles: Record<
 	TextSize,
 	Omit<React.CSSProperties, "color" | "fontWeight">
 > = {
@@ -78,6 +92,16 @@ const textSizeStyles: Record<
 		fontSize: fontSizes.xl,
 		fontFamily,
 		lineHeight: lineHeights.xl,
+	},
+	"2xl": {
+		fontSize: fontSizes["2xl"],
+		fontFamily,
+		lineHeight: lineHeights["2xl"],
+	},
+	"3xl": {
+		fontSize: fontSizes["3xl"],
+		fontFamily,
+		lineHeight: lineHeights["3xl"],
 	},
 }
 

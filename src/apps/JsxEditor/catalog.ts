@@ -72,7 +72,8 @@ import { spacing } from "../../tokens/spacing"
 export type { AttributeCompletion, CatalogComponent }
 
 const spaceValues = ["1", "2", "3", "4", "6", "8", "12", "16"]
-const textSizes = ["2xs", "xs", "sm", "md", "lg", "xl"]
+const textSizes = ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"]
+const compactSizes = ["2xs", "xs", "sm", "md", "lg", "xl"]
 const textWeights = ["400", "500", "600", "700"]
 const textColors = ["lowContrast", "highContrast", "accent", "onAccent"]
 const alignItems = ["start", "center", "end", "stretch", "baseline"]
@@ -162,27 +163,27 @@ export const catalog: CatalogComponent[] = [
 	{
 		name: "H1",
 		info: "Heading 1. Children are a string.",
-		attributes: [],
+		attributes: [{ name: "size", values: textSizes }],
 	},
 	{
 		name: "H2",
 		info: "Heading 2. Children are a string.",
-		attributes: [],
+		attributes: [{ name: "size", values: textSizes }],
 	},
 	{
 		name: "H3",
 		info: "Heading 3. Children are a string.",
-		attributes: [],
+		attributes: [{ name: "size", values: textSizes }],
 	},
 	{
 		name: "H4",
 		info: "Heading 4. Children are a string.",
-		attributes: [],
+		attributes: [{ name: "size", values: textSizes }],
 	},
 	{
 		name: "P",
 		info: "Paragraph.",
-		attributes: [],
+		attributes: [{ name: "size", values: textSizes }],
 	},
 	{
 		name: "Label",
@@ -193,17 +194,17 @@ export const catalog: CatalogComponent[] = [
 	{
 		name: "Blockquote",
 		info: "Quoted text. Children are a string.",
-		attributes: [],
+		attributes: [{ name: "size", values: textSizes }],
 	},
 	{
 		name: "Ul",
 		info: "Unordered list.",
-		attributes: [],
+		attributes: [{ name: "size", values: textSizes }],
 	},
 	{
 		name: "Ol",
 		info: "Ordered list.",
-		attributes: [],
+		attributes: [{ name: "size", values: textSizes }],
 	},
 	{
 		name: "Li",
@@ -344,7 +345,7 @@ export const catalog: CatalogComponent[] = [
 		info: "Initials avatar from a name.",
 		attributes: [
 			{ name: "name" },
-			{ name: "size", values: textSizes },
+			{ name: "size", values: compactSizes },
 			{ name: "className" },
 		],
 	},
@@ -353,7 +354,7 @@ export const catalog: CatalogComponent[] = [
 		info: "Icon set. Use as <Icons.Plus size=\"sm\" />. The Icons namespace is not tree-shakeable.",
 		svg: true,
 		attributes: [
-			{ name: "size", values: textSizes },
+			{ name: "size", values: compactSizes },
 			{ name: "width" },
 			{ name: "height" },
 			{ name: "className" },
@@ -515,7 +516,7 @@ export const catalog: CatalogComponent[] = [
 	{
 		name: "Prose",
 		info: "Long-form rhythm wrapper for headings and paragraphs.",
-		attributes: [],
+		attributes: [{ name: "size", values: ["sm", "md", "lg"] }],
 	},
 	{
 		name: "MarkdownEditor",

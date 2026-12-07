@@ -1,9 +1,8 @@
 import { defineVars, style } from "purse-styles"
 import { LARGE_SCALE } from "../theme/dataScale"
-import type { TextSize } from "./text"
 
-/** Same t-shirt scale as `text(...)` and `Icons.* size`. */
-export type IconSize = TextSize
+/** Icon t-shirt scale (`2xs`–`xl`), pairing with the base `text(...)` steps. */
+export type IconSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl"
 
 /**
  * Icon box sizes paired with text sizes. Values sit slightly above the

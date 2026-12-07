@@ -6,29 +6,29 @@ import { proseContainerStyle, proseMaxWidth } from "../tokens/sizing"
 export { proseContainerStyle, proseMaxWidth }
 
 /**
- * Set inside a `Prose` container so typography components can opt into the
- * prose type scale at the container's size. `null` means "not in prose" -
- * components fall back to their application (`text`) treatment.
+ * Set inside a `Prose` container so descendant typography components inherit
+ * the prose base size (`sm` | `md` | `lg`) on the shared `text` scale.
+ * `null` means outside `Prose` — components default to `md`.
  */
 const ProseContext = React.createContext<ProseSize | null>(null)
 
 /**
- * Returns the current prose size, or `null` when rendered outside a `Prose`
- * container. Typography components use this to decide between prose and
- * application type treatments.
+ * Returns the current prose base size, or `null` when rendered outside a
+ * `Prose` container.
  */
 export function useProseSize(): ProseSize | null {
 	return React.useContext(ProseContext)
 }
 
 /**
- * Vertical rhythm for long-form/docs content (headings, paragraphs, and the
- * demo panels between them). Typography components carry no margin of their
- * own, so this is the one place spacing between them is defined - as a
- * property of this container, not of the elements passing through it.
+ * Vertical rhythm and reading measure for long-form/docs content (headings,
+ * paragraphs, lists, and the demo panels between them). Typography components
+ * carry no margin of their own, so spacing between them is owned by this
+ * container and scales with `size` (`sm`, `md`, `lg`).
  *
- * `size` selects the prose type scale that descendant typography components
- * inherit via context.
+ * `size` selects the base step on the shared `text` scale (`sm`, `md`, `lg`)
+ * that descendant typography components step from unless overridden via their
+ * own `size` prop.
  */
 export function Prose(props: {
 	children: React.ReactNode

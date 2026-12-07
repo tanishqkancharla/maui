@@ -6,7 +6,7 @@ Typography components have **no margin and no max-width**. Spacing belongs to th
 
 ## `Prose`
 
-Long-form column: compose `proseContainerStyle` (`maxWidth: 80ch`) plus vertical rhythm. `size?: "sm" | "md" | "lg"` (default `md`) is inherited via `useProseSize()`.
+Long-form column: composes `proseContainerStyle` (`maxWidth: 80ch`) plus size-scaled vertical rhythm (`sm`: 8px, `md`: 10px, `lg`: 16px block and below-heading spacing). `size?: "sm" | "md" | "lg"` (default `md`) is inherited via `useProseSize()` and steps typography along the shared `text` scale (`md` matches standalone typography; `sm` shifts -1 step, `lg` shifts +1 step).
 
 ```tsx
 <Prose size="md">
@@ -25,11 +25,11 @@ Do not wrap app chrome (sidebars, toolbars, forms) in `Prose`.
 
 **Children must be a `string`.** `Link` also needs `href`.
 
-Outside `Prose` they use the app `text` scale (`H1` xl/700, `H2` lg/600, `H3`/`H4` md/600). Inside `Prose` they switch to the prose scale.
+`H1`–`H4` and `Blockquote` use the shared `text` scale (`H1` 2xl/700, `H2` xl/700, `H3` lg/600, `H4` md/600, `Blockquote` md/400 at default `md`, stepping with `<Prose size>`). Each accepts an optional `size?: TextSize` prop to override the inherited step.
 
 ## `P` `Ul` `Ol` `Li` `Label`
 
-`P` / lists / `Li` take `ReactNode`. `Label` forwards `<label>` attributes (`htmlFor`, …) and uses xs/500/lowContrast, non-selectable (`labelText`).
+`P` / lists / `Li` take `ReactNode`. `P`, `Ul`, and `Ol` also accept optional `size?: TextSize` (defaulting to the current `Prose` size or `md`). `Label` forwards `<label>` attributes (`htmlFor`, …) and uses xs/500/lowContrast, non-selectable (`labelText`).
 
 ```tsx
 <Flex column gap={3}>

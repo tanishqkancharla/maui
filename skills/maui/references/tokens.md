@@ -23,7 +23,7 @@ const { preference, resolvedTheme, setPreference } = useTheme()
 - Dark CSS: `DARK_THEME` is `:root[data-theme="dark"]`. `defineVars` dark values use that selector.
 - FOUC: inline `themeFoucScript` in a classic `<script>` in `<head>` so `data-theme` and `color-scheme` exist before first paint.
 
-`MauiProvider` also sets `box-sizing: border-box`, zeros `html`/`body` margin, paints `backgroundColor.app`, applies `baseTextStyle` (md / 400 / highContrast) on `html, body`, and resets heading/paragraph margins.
+`MauiProvider` also sets `box-sizing: border-box`, zeros `html`/`body` margin, paints `backgroundColor.app`, applies `baseTextStyle` (md / 400 / highContrast) on `html, body`, and resets heading, paragraph, and list margins.
 
 ## purse-styles
 
@@ -100,8 +100,8 @@ Alpha washes depend on their backdrop. A quiet control's transparent overlay is 
 import { text, monospace, fontFamily, monoFontFamily } from "maui"
 
 text({
-	size: "sm",          // 2xs | xs | sm | md | lg | xl  (default md)
-	fontWeight: 500,     // 400 | 500 | 600 | 700          (default 400)
+	size: "sm",          // 2xs | xs | sm | md | lg | xl | 2xl | 3xl  (default md)
+	fontWeight: 500,     // 400 | 500 | 600 | 700                      (default 400)
 	color: "lowContrast", // lowContrast | highContrast | accent | onAccent
 	monospace: true,
 	tabular: true,       // font-variant-numeric: tabular-nums
@@ -114,8 +114,10 @@ text({
 | `xs` | 12px | 18px |
 | `sm` | 13px | 20px |
 | `md` | 14px | 22px |
-| `lg` | 16px | 24px |
+| `lg` | 16px | 26px |
 | `xl` | 22px | 30px |
+| `2xl` | 30px | 36px |
+| `3xl` | 48px | 48px |
 
 Sizes step up on the **Large platform scale** (`:root[data-scale="large"]`, driven by `(pointer: coarse)` under the system preference): `md` is 14px/22px on desktop and 17px/26px on coarse pointers. See `useScale` / `ScaleProvider`.
 
@@ -123,7 +125,7 @@ Sizes step up on the **Large platform scale** (`:root[data-scale="large"]`, driv
 - UI sans: `fontFamily` (system ui-sans-serif stack). Mono: Commit Mono with `ss05` smart kerning (`monoFontStyle` / `monospace`).
 - `tabular: true` → `font-variant-numeric: tabular-nums`. NumberField, TableHead, and TableCell turn this on by default. Body copy and Prose stay off.
 - `baseTextStyle` is md / 400 / highContrast — already on `html, body`.
-- Inside `Prose`, `H1`–`H4` / `P` / lists switch to the **prose** scale (`sm` 14px, `md` 16px, `lg` 18px), which is larger and has reading rhythm. Prose block sizes and line heights also step up ~1.2x on the Large platform scale. Do not put app chrome inside `Prose`.
+- `Prose` uses the same `text` scale (`size="md"` matches standalone typography; `sm` shifts -1 step, `lg` shifts +1 step) and adds reading measure and size-scaled vertical rhythm. Do not put app chrome inside `Prose`.
 
 `proseContainerStyle` is the composable column (`maxWidth: proseMaxWidth`, `"80ch"`). `sizing.contentWidth` is that same style. `sizing.fullWidth` is `width: 100%`.
 

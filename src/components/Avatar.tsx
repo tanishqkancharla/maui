@@ -2,12 +2,14 @@ import { style, useStyles } from "purse-styles"
 import { avatar } from "../tokens/avatar"
 import { colors } from "../tokens/colors"
 import { radius } from "../tokens/radius"
-import { text, type TextSize } from "../tokens/text"
+import { text } from "../tokens/text"
 import { memoize } from "../utils/memoize"
+
+export type AvatarSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl"
 
 type AvatarProps = {
 	name: string
-	size?: TextSize
+	size?: AvatarSize
 	className?: string
 }
 
@@ -29,7 +31,7 @@ const avatarPalette = [
 
 // Avatar dimensions correspond to the text-size scale, so an avatar sits
 // naturally next to text of the same size. "sm" is the common 18px size.
-const avatarDimensions: Record<TextSize, string> = {
+const avatarDimensions: Record<AvatarSize, string> = {
 	"2xs": "14px",
 	xs: "16px",
 	sm: "18px",
@@ -40,7 +42,7 @@ const avatarDimensions: Record<TextSize, string> = {
 
 // Initials sit well below the box size so they read as a compact monogram
 // rather than filling the circle.
-const avatarInitialsFontSize: Record<TextSize, string> = {
+const avatarInitialsFontSize: Record<AvatarSize, string> = {
 	"2xs": "6px",
 	xs: "7px",
 	sm: "8px",
@@ -73,7 +75,7 @@ function avatarPaletteForSeed(seed: string) {
 	return avatarPalette[3]
 }
 
-const avatarClass = memoize((seed: string, size: TextSize) => {
+const avatarClass = memoize((seed: string, size: AvatarSize) => {
 	const palette = avatarPaletteForSeed(seed)
 
 	return style(text({ size: "2xs", fontWeight: 600, color: "highContrast" }), radius.circle, {
@@ -99,7 +101,7 @@ const initialsClass = style({
 
 /** `root` on the outer `<span>` (circle; colors seeded from `name`, dimensions from `size`, no state); `initials` on the inner `<span>` holding the letters. */
 export const avatarStyles = {
-	root: memoize(({ name, size = "sm" }: { name: string; size?: TextSize }) =>
+	root: memoize(({ name, size = "sm" }: { name: string; size?: AvatarSize }) =>
 		avatarClass(name, size),
 	),
 	initials: initialsClass,

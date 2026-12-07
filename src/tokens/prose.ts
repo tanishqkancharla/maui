@@ -1,229 +1,153 @@
-import { defineVars, style } from "purse-styles"
-import { LARGE_SCALE } from "../theme/dataScale"
+import { style } from "purse-styles"
 import { memoize } from "../utils/memoize"
 import { borderColor } from "./borders"
 import { colors } from "./colors"
 import { motionEasing, motionDuration } from "./motion"
-import { fontFamily, monoFontStyle } from "./text"
+import {
+	monoFontStyle,
+	textSizes,
+	textSizeStyles,
+	type TextSize,
+} from "./text"
 
 /**
- * Long-form/reading type scale. Distinct from the `text` token group (which
- * sizes application UI): prose runs larger, with line-heights and vertical
- * rhythm tuned for sustained reading. The `Prose` container picks a size and
- * typography components inside it opt into the matching prose treatment.
- *
- * Type sizes and heading spacing are ported from the Tailwind Typography plugin
- * (https://github.com/tailwindlabs/tailwindcss-typography): `sm` -> 14px base,
- * `md` -> Tailwind's `base` (16px), `lg` -> 18px. Tailwind's em-relative values
- * are resolved to px here so they compose with Maui's px-based tokens.
- *
- * On the Large platform scale (coarse pointers) block font sizes and line
- * heights step up ~1.2x — the same idea as the `text` tokens — so reading
- * content grows with the rest of the UI on touch devices. Paragraph gaps stay
- * at 10px on both scales.
+ * Reading rhythm and raw-HTML typography built directly on Maui's single
+ * `text` scale (`2xs`–`3xl`). `Prose` sets the base step (`sm` | `md` | `lg`)
+ * and vertical spacing; headings step upward from that base on the same scale
+ * so standalone typography matches `<Prose size="md">`.
  */
 export type ProseSize = "sm" | "md" | "lg"
 
-type BlockMetric = {
-	fontSize: string
-	lineHeight: string
-}
-
-type HeadingMetric = BlockMetric & {
-	// Vertical rhythm around the heading. `marginTop` is the break before a
-	// heading; `marginBottom` is the (smaller) gap that hugs it to whatever
-	// follows. Both feed the container's margin-top-only rhythm model.
-	marginTop: number
-	marginBottom: number
-}
-
-type ProseMetric = {
-	paragraph: BlockMetric
-	h1: HeadingMetric
-	h2: HeadingMetric
-	h3: HeadingMetric
-	h4: HeadingMetric
+type ProseSpacing = {
+	blockGap: number
 	listPadding: number
 	listItemGap: number
+	headingMarginTop: {
+		h1: number
+		h2: number
+		h3: number
+		h4: number
+	}
 }
 
-/** A block size that steps up with the platform data scale. */
-const scaledPx = (normal: number, large: number) =>
-	defineVars({
-		px: { default: `${normal}px`, [LARGE_SCALE]: `${large}px` },
-	}).px
-
-const metrics: Record<ProseSize, ProseMetric> = {
+export const proseSpacing: Record<ProseSize, ProseSpacing> = {
 	sm: {
-		paragraph: { fontSize: scaledPx(14, 17), lineHeight: scaledPx(24, 29) },
-		h1: {
-			fontSize: scaledPx(30, 36),
-			lineHeight: scaledPx(36, 43),
-			marginTop: 32,
-			marginBottom: 24,
-		},
-		h2: {
-			fontSize: scaledPx(20, 24),
-			lineHeight: scaledPx(28, 34),
-			marginTop: 32,
-			marginBottom: 16,
-		},
-		h3: {
-			fontSize: scaledPx(18, 22),
-			lineHeight: scaledPx(28, 34),
-			marginTop: 28,
-			marginBottom: 8,
-		},
-		h4: {
-			fontSize: scaledPx(14, 17),
-			lineHeight: scaledPx(20, 24),
-			marginTop: 20,
-			marginBottom: 8,
-		},
+		blockGap: 8,
 		listPadding: 20,
 		listItemGap: 4,
+		headingMarginTop: { h1: 32, h2: 24, h3: 20, h4: 16 },
 	},
 	md: {
-		paragraph: { fontSize: scaledPx(16, 19), lineHeight: scaledPx(28, 34) },
-		h1: {
-			fontSize: scaledPx(36, 43),
-			lineHeight: scaledPx(40, 48),
-			marginTop: 48,
-			marginBottom: 32,
-		},
-		h2: {
-			fontSize: scaledPx(24, 29),
-			lineHeight: scaledPx(32, 38),
-			marginTop: 48,
-			marginBottom: 24,
-		},
-		h3: {
-			fontSize: scaledPx(20, 24),
-			lineHeight: scaledPx(32, 38),
-			marginTop: 32,
-			marginBottom: 12,
-		},
-		h4: {
-			fontSize: scaledPx(16, 19),
-			lineHeight: scaledPx(24, 29),
-			marginTop: 24,
-			marginBottom: 8,
-		},
-		listPadding: 24,
-		listItemGap: 8,
+		blockGap: 10,
+		listPadding: 22,
+		listItemGap: 6,
+		headingMarginTop: { h1: 40, h2: 32, h3: 24, h4: 18 },
 	},
 	lg: {
-		paragraph: { fontSize: scaledPx(18, 22), lineHeight: scaledPx(32, 38) },
-		h1: {
-			fontSize: scaledPx(48, 58),
-			lineHeight: scaledPx(48, 58),
-			marginTop: 56,
-			marginBottom: 40,
-		},
-		h2: {
-			fontSize: scaledPx(30, 36),
-			lineHeight: scaledPx(40, 48),
-			marginTop: 56,
-			marginBottom: 32,
-		},
-		h3: {
-			fontSize: scaledPx(24, 29),
-			lineHeight: scaledPx(36, 43),
-			marginTop: 40,
-			marginBottom: 16,
-		},
-		h4: {
-			fontSize: scaledPx(18, 22),
-			lineHeight: scaledPx(28, 34),
-			marginTop: 32,
-			marginBottom: 8,
-		},
-		listPadding: 26,
-		listItemGap: 12,
+		blockGap: 16,
+		listPadding: 24,
+		listItemGap: 8,
+		headingMarginTop: { h1: 48, h2: 40, h3: 32, h4: 24 },
 	},
 }
 
-const blockGap = "10px"
+/** Step upward from a `ProseSize` base on the shared `textSizes` scale. */
+export function proseStep(base: ProseSize, offset: 0 | 1 | 2 | 3): TextSize {
+	return textSizes[textSizes.indexOf(base) + offset]!
+}
 
-// Heading weights follow Tailwind's descending scale, capped at Maui's
-// heaviest weight (700).
 const headingColor = colors.gray[12]
 const bodyColor = colors.gray[12]
 const quoteColor = colors.gray[11]
 
 const px = (value: number) => `${value}px`
 
-const block = (metric: BlockMetric) => ({
-	fontSize: metric.fontSize,
-	lineHeight: metric.lineHeight,
-	fontFamily,
-})
-
 export const prose = memoize((size: ProseSize) => {
-	const m = metrics[size]
+	const s = proseSpacing[size]
+	const bodyBlock = textSizeStyles[proseStep(size, 0)]
+	const h4Block = textSizeStyles[proseStep(size, 0)]
+	const h3Block = textSizeStyles[proseStep(size, 1)]
+	const h2Block = textSizeStyles[proseStep(size, 2)]
+	const h1Block = textSizeStyles[proseStep(size, 3)]
 
 	return {
-		paragraph: style(block(m.paragraph), {
+		paragraph: style(bodyBlock, {
 			fontWeight: 400,
 			color: bodyColor,
 		}),
-		h1: style(block(m.h1), { fontWeight: 700, color: headingColor }),
-		h2: style(block(m.h2), { fontWeight: 700, color: headingColor }),
-		h3: style(block(m.h3), { fontWeight: 600, color: headingColor }),
-		h4: style(block(m.h4), { fontWeight: 600, color: headingColor }),
+		h1: style(h1Block, { fontWeight: 700, color: headingColor }),
+		h2: style(h2Block, { fontWeight: 700, color: headingColor }),
+		h3: style(h3Block, { fontWeight: 600, color: headingColor }),
+		h4: style(h4Block, { fontWeight: 600, color: headingColor }),
 		// Links inherit typography from their immediate parent, even inside prose.
 		link: style({
 			font: "inherit",
 			color: headingColor,
 			textDecoration: "underline",
 		}),
-		blockquote: style(block(m.paragraph), {
+		blockquote: style(bodyBlock, {
 			fontWeight: 500,
 			fontStyle: "italic",
 			color: quoteColor,
 		}),
-		list: style(block(m.paragraph), {
+		list: style(bodyBlock, {
 			fontWeight: 400,
 			color: bodyColor,
-			paddingInlineStart: px(m.listPadding),
+			paddingInlineStart: px(s.listPadding),
 			// One gap between items at any depth, including through wrappers.
 			"& li + li, & li ul, & li ol": {
-				marginTop: px(m.listItemGap),
+				marginTop: px(s.listItemGap),
+			},
+			"& li > p + p": {
+				marginTop: px(s.blockGap),
 			},
 		}),
 	}
 })
 
 // Matches a preceding sibling only if it's NOT itself a heading, so stacked
-// headings (H2 immediately followed by H3) hug together instead of both
-// getting a big "new section" break.
+// headings (H2 immediately followed by H3) stay spaced by `blockGap` instead
+// of adding a full section break between them.
 const notHeading = ":not(h1):not(h2):not(h3):not(h4)"
 
 /**
  * Vertical rhythm for the `Prose` container at a given size. Uses a
- * margin-top-only model (the gap between two blocks is the second block's
- * top margin), so there are no collapsing margins to reason about. Heading
- * `marginBottom` becomes the "hug" gap after a heading; heading `marginTop`
- * becomes the larger break before it.
+ * margin-top-only model so there are no collapsing margins. Bottom spacing
+ * after headings matches paragraph spacing (`blockGap`); larger breaks apply
+ * before headings (including a first-child heading, while stacked headings
+ * stay spaced by `blockGap`).
  */
 export const proseRhythm = memoize((size: ProseSize, selector = "&") => {
-	const m = metrics[size]
+	const s = proseSpacing[size]
 
 	return style({
 		[`${selector} > * + *`]: {
-			marginTop: blockGap,
+			marginTop: px(s.blockGap),
 		},
-		// Gap after a heading: hug it to the content that follows.
-		[`${selector} > h1 + *`]: { marginTop: px(m.h1.marginBottom) },
-		[`${selector} > h2 + *`]: { marginTop: px(m.h2.marginBottom) },
-		[`${selector} > h3 + *`]: { marginTop: px(m.h3.marginBottom) },
-		[`${selector} > h4 + *`]: { marginTop: px(m.h4.marginBottom) },
-		// Break before a heading (only when it opens a new section, i.e. it
-		// isn't already hugging a preceding heading).
-		[`${selector} > ${notHeading} + h1`]: { marginTop: px(m.h1.marginTop) },
-		[`${selector} > ${notHeading} + h2`]: { marginTop: px(m.h2.marginTop) },
-		[`${selector} > ${notHeading} + h3`]: { marginTop: px(m.h3.marginTop) },
-		[`${selector} > ${notHeading} + h4`]: { marginTop: px(m.h4.marginTop) },
+		[`${selector} > h1:first-child`]: {
+			marginTop: px(s.headingMarginTop.h1),
+		},
+		[`${selector} > h2:first-child`]: {
+			marginTop: px(s.headingMarginTop.h2),
+		},
+		[`${selector} > h3:first-child`]: {
+			marginTop: px(s.headingMarginTop.h3),
+		},
+		[`${selector} > h4:first-child`]: {
+			marginTop: px(s.headingMarginTop.h4),
+		},
+		[`${selector} > ${notHeading} + h1`]: {
+			marginTop: px(s.headingMarginTop.h1),
+		},
+		[`${selector} > ${notHeading} + h2`]: {
+			marginTop: px(s.headingMarginTop.h2),
+		},
+		[`${selector} > ${notHeading} + h3`]: {
+			marginTop: px(s.headingMarginTop.h3),
+		},
+		[`${selector} > ${notHeading} + h4`]: {
+			marginTop: px(s.headingMarginTop.h4),
+		},
 	})
 })
 
@@ -235,14 +159,19 @@ export const proseRhythm = memoize((size: ProseSize, selector = "&") => {
  * adjacent-sibling matching across incremental markdown blocks.
  */
 export const proseHtml = memoize((size: ProseSize) => {
-	const m = metrics[size]
+	const s = proseSpacing[size]
+	const bodyBlock = textSizeStyles[proseStep(size, 0)]
+	const h4Block = textSizeStyles[proseStep(size, 0)]
+	const h3Block = textSizeStyles[proseStep(size, 1)]
+	const h2Block = textSizeStyles[proseStep(size, 2)]
+	const h1Block = textSizeStyles[proseStep(size, 3)]
 
 	return style({
 		display: "flex",
 		flexDirection: "column",
-		gap: blockGap,
+		gap: px(s.blockGap),
 		"& p": {
-			...block(m.paragraph),
+			...bodyBlock,
 			fontWeight: 400,
 			color: bodyColor,
 			margin: 0,
@@ -251,25 +180,25 @@ export const proseHtml = memoize((size: ProseSize) => {
 			minWidth: 0,
 		},
 		"& h1": {
-			...block(m.h1),
+			...h1Block,
 			fontWeight: 700,
 			color: headingColor,
 			margin: 0,
 		},
 		"& h2": {
-			...block(m.h2),
+			...h2Block,
 			fontWeight: 700,
 			color: headingColor,
 			margin: 0,
 		},
 		"& h3": {
-			...block(m.h3),
+			...h3Block,
 			fontWeight: 600,
 			color: headingColor,
 			margin: 0,
 		},
 		"& h4": {
-			...block(m.h4),
+			...h4Block,
 			fontWeight: 600,
 			color: headingColor,
 			margin: 0,
@@ -280,7 +209,7 @@ export const proseHtml = memoize((size: ProseSize) => {
 			textDecoration: "underline",
 		},
 		"& blockquote": {
-			...block(m.paragraph),
+			...bodyBlock,
 			fontWeight: 500,
 			fontStyle: "italic",
 			color: quoteColor,
@@ -289,10 +218,10 @@ export const proseHtml = memoize((size: ProseSize) => {
 			margin: 0,
 		},
 		"& ul, & ol": {
-			...block(m.paragraph),
+			...bodyBlock,
 			fontWeight: 400,
 			color: bodyColor,
-			paddingInlineStart: px(m.listPadding),
+			paddingInlineStart: px(s.listPadding),
 			margin: 0,
 			minWidth: 0,
 			listStyleType: "none",
@@ -306,8 +235,8 @@ export const proseHtml = memoize((size: ProseSize) => {
 		"& ul > li::before": {
 			content: '"•"',
 			position: "absolute",
-			left: px(-m.listPadding),
-			width: px(m.listPadding),
+			left: px(-s.listPadding),
+			width: px(s.listPadding),
 			color: colors.gray[11],
 			textAlign: "center",
 		},
@@ -317,8 +246,8 @@ export const proseHtml = memoize((size: ProseSize) => {
 		"& ol > li::before": {
 			content: 'counter(maui-ol) "."',
 			position: "absolute",
-			left: px(-m.listPadding),
-			width: px(m.listPadding),
+			left: px(-s.listPadding),
+			width: px(s.listPadding),
 			color: colors.gray[11],
 			textAlign: "right",
 			paddingRight: "0.4em",
@@ -326,7 +255,10 @@ export const proseHtml = memoize((size: ProseSize) => {
 		},
 		// One gap between items at any depth, including through editor node views.
 		"& li + li, & li ul, & li ol": {
-			marginTop: px(m.listItemGap),
+			marginTop: px(s.listItemGap),
+		},
+		"& li > p + p": {
+			marginTop: px(s.blockGap),
 		},
 		"& strong": { fontWeight: 600 },
 		"& em": { fontStyle: "italic" },
@@ -351,7 +283,7 @@ export const proseHtml = memoize((size: ProseSize) => {
 			borderSpacing: 0,
 		},
 		"& th, & td": {
-			...block(m.paragraph),
+			...bodyBlock,
 			padding: "6px 9px",
 			borderBottom: `1px solid ${borderColor.border}`,
 			fontVariantNumeric: "tabular-nums",

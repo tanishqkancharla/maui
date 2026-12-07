@@ -41,7 +41,7 @@ export function TextPage() {
 						</TableCell>
 						<TableCell>
 							<Code style={unionCodeStyle}>
-								{`"2xs" | "xs" | "sm" | "md" | "lg" | "xl"`}
+								{`"2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"`}
 							</Code>
 						</TableCell>
 						<TableCell>
@@ -219,7 +219,7 @@ export function TextPage() {
 	)
 }
 
-const sizes: TextSize[] = ["2xs", "xs", "sm", "md", "lg", "xl"]
+const sizes: TextSize[] = ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl"]
 const weights: TextWeight[] = [400, 500, 600, 700]
 const colorsExamples: TextColor[] = [
 	"lowContrast",

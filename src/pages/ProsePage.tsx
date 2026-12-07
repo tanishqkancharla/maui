@@ -1,12 +1,12 @@
 import { Code } from "../components/Code"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
+import { Text } from "../components/Text"
 import {
 	Blockquote,
 	H1,
 	H2,
 	H3,
-	Label,
 	Li,
 	Link,
 	Ol,
@@ -28,78 +28,111 @@ export function ProsePage() {
 			<H3>Example</H3>
 			<Panel>
 				<Prose>
-					<H1>Heading 1</H1>
-					<H2>Heading 2</H2>
-					<H3>Heading 3</H3>
-					<Label>Field label</Label>
+					<H1>Why fast tools change how people think</H1>
 					<P>
-						Early computers were huge machines that filled whole rooms. People
-						used punch cards and simple commands to help them solve math and
-						business problems.
+						Most software teams treat latency as a polish item — something to
+						trim after the feature list settles. In practice, response time
+						quietly shapes what users are willing to try in the first place.
 					</P>
 					<P>
-						Over time, computers became smaller, faster, and easier to use.
-						They moved from labs into homes, phones, and schools, and now help
-						people write, design, learn, and talk to each other. Paragraph
-						text supports inline links like{" "}
-						<Link href="https://open-ui.org">Open UI</Link>.
+						When every filter, search, or navigation step takes half a second,
+						people stop exploring. They form one careful hypothesis, wait for
+						the result, and move on. Drop that same interaction below fifty
+						milliseconds and the tool stops feeling like a remote request; it
+						behaves like paper on a desk.
+					</P>
+					<H2>Designing for direct manipulation</H2>
+					<P>
+						Fast interfaces rely less on clever caching than on keeping working
+						state close to the screen. Instead of round-tripping through a
+						server for every sort or selection, the client holds a local slice
+						of the data and reconciles edits in the background, as explored in
+						the{" "}
+						<Link href="https://www.inkandswitch.com/local-first/">
+							Ink &amp; Switch local-first essay
+						</Link>
+						.
 					</P>
 					<Blockquote>
-						A blockquote gives longer cited or emphasized text a calm,
-						accented presentation.
+						Speed is not merely a convenience; once a tool responds faster than
+						you can lose your train of thought, it becomes a different kind of
+						instrument.
 					</Blockquote>
+					<H3>Three habits that keep interactions crisp</H3>
 					<Ul>
-						<Li>Bullet lists group related points without implying order.</Li>
 						<Li>
-							List items can include inline links like{" "}
-							<Link href="https://open-ui.org">Open UI</Link>.
+							Render optimistic state immediately instead of blocking on network
+							confirmation.
 						</Li>
 						<Li>
-							Nested lists work for sub-points:
+							Keep layout and typography stable while streaming content so the
+							reader never loses their place.
 							<Ul>
-								<Li>First sub-point</Li>
-								<Li>Second sub-point</Li>
+								<Li>Reserve fixed heights for toolbars and media slots.</Li>
+								<Li>Avoid shifting font metrics between reading and editing.</Li>
 							</Ul>
 						</Li>
+						<Li>
+							Measure real frame times in the browser rather than relying on
+							synthetic benchmarks.
+						</Li>
 					</Ul>
+					<H2>Putting it into practice</H2>
+					<P>
+						Start with the single loop users repeat fifty times a day — opening
+						a thread, switching tabs, or scanning search results — and budget
+						every millisecond from keypress to paint:
+					</P>
 					<Ol>
-						<Li>Numbered lists communicate sequence or priority.</Li>
-						<Li>Each step gets a decimal marker.</Li>
-						<Li>Use them for instructions, rankings, or timelines.</Li>
+						<Li>Instrument input-to-paint latency on realistic data volumes.</Li>
+						<Li>Move read-heavy state into an in-memory store on the client.</Li>
+						<Li>Defer non-critical formatting and secondary panes until idle.</Li>
 					</Ol>
 				</Prose>
 			</Panel>
 
 			<H3>Sizes</H3>
 			<P>
-				<Code>Prose</Code> takes a <Code>size</Code> prop that sets the reading
-				type scale for the typography inside it. Paragraph text is a step
-				larger than application text and defaults to <Code>md</Code>.
+				<Code>Prose</Code> draws from the same <Code>text</Code> scale as
+				standalone typography. Its <Code>size</Code> prop sets the base step (
+				<Code>sm</Code>, <Code>md</Code>, or <Code>lg</Code>) and scales
+				vertical rhythm (<Code>8px</Code>, <Code>10px</Code>, or{" "}
+				<Code>16px</Code> between blocks and below headings). Default{" "}
+				<Code>md</Code> matches standalone typography.
 			</P>
 			<Panel>
+				<Text size="xs" color="lowContrast" monospace>
+					size=&quot;sm&quot;
+				</Text>
 				<Prose size="sm">
-					<Label>size=&quot;sm&quot;</Label>
+					<H2>Compact reading</H2>
 					<P>
-						Small prose sits at the size of dense application copy — useful
-						for compact cards or captions that still read as prose.
+						Small prose shifts down one step to <Code>sm</Code> (13/20px) with
+						8px block spacing — useful for dense cards or sidebars.
 					</P>
 				</Prose>
 			</Panel>
 			<Panel>
+				<Text size="xs" color="lowContrast" monospace>
+					size=&quot;md&quot; (default)
+				</Text>
 				<Prose size="md">
-					<Label>size=&quot;md&quot; (default)</Label>
+					<H2>Standard reading</H2>
 					<P>
-						Medium is the default reading size: comfortably larger than UI
-						text, with line-height tuned for sustained reading.
+						Medium uses the same <Code>md</Code> (14/22px) base as standalone
+						typography, adding 80ch measure and 10px block rhythm.
 					</P>
 				</Prose>
 			</Panel>
 			<Panel>
+				<Text size="xs" color="lowContrast" monospace>
+					size=&quot;lg&quot;
+				</Text>
 				<Prose size="lg">
-					<Label>size=&quot;lg&quot;</Label>
+					<H2>Editorial reading</H2>
 					<P>
-						Large prose suits marketing or hero passages where the text is the
-						primary focus of the page.
+						Large prose shifts up one step to <Code>lg</Code> (16/26px) with
+						16px block spacing for long-form articles.
 					</P>
 				</Prose>
 			</Panel>

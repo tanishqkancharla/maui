@@ -42,7 +42,9 @@ export function TextTokenPage() {
 | "sm"
 | "md"
 | "lg"
-| "xl"`}
+| "xl"
+| "2xl"
+| "3xl"`}
 							</Code>
 						</TableCell>
 						<TableCell>T-shirt text size presets.</TableCell>
@@ -109,8 +111,10 @@ export function TextTokenPage() {
 const caption = text({ size: "xs", fontWeight: 400, color: "highContrast" })
 const compact = text({ size: "sm", fontWeight: 400, color: "highContrast" })
 const body = text({ size: "md", fontWeight: 400, color: "highContrast" })
-const title = text({ size: "lg", fontWeight: 400, color: "highContrast" })
-const display = text({ size: "xl", fontWeight: 400, color: "highContrast" })`}</CodeBlock>
+const lead = text({ size: "lg", fontWeight: 400, color: "highContrast" })
+const heading = text({ size: "xl", fontWeight: 700, color: "highContrast" })
+const title = text({ size: "2xl", fontWeight: 700, color: "highContrast" })
+const display = text({ size: "3xl", fontWeight: 700, color: "highContrast" })`}</CodeBlock>
 			<Panel style={{ marginTop: "16px" }}>
 				<div style={{ display: "grid", gap: "12px" }}>
 					{sizeExamples.map((size) => (
@@ -156,7 +160,16 @@ const display = text({ size: "xl", fontWeight: 400, color: "highContrast" })`}</
 	)
 }
 
-const sizeExamples: TextSize[] = ["2xs", "xs", "sm", "md", "lg", "xl"]
+const sizeExamples: TextSize[] = [
+	"2xs",
+	"xs",
+	"sm",
+	"md",
+	"lg",
+	"xl",
+	"2xl",
+	"3xl",
+]
 
 const textSizeDetails: Record<
 	TextSize,
@@ -169,8 +182,10 @@ const textSizeDetails: Record<
 	xs: { fontSize: "12 → 15px", lineHeight: "18 → 22px" },
 	sm: { fontSize: "13 → 16px", lineHeight: "20 → 24px" },
 	md: { fontSize: "14 → 17px", lineHeight: "22 → 26px" },
-	lg: { fontSize: "16 → 20px", lineHeight: "24 → 30px" },
+	lg: { fontSize: "16 → 20px", lineHeight: "26 → 32px" },
 	xl: { fontSize: "22 → 28px", lineHeight: "30 → 36px" },
+	"2xl": { fontSize: "30 → 36px", lineHeight: "36 → 43px" },
+	"3xl": { fontSize: "48 → 58px", lineHeight: "48 → 58px" },
 }
 
 const sampleParagraph =
