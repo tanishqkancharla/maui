@@ -27,7 +27,7 @@ Selected items show an accent checkmark on the right (`ListBoxItem`).
 **Select** — `selectStyles`
 - `root` — RAC `Select`.
 - `label` — RAC `Label` (`labelText`).
-- `trigger` — RAC `Button`; `data-pressed`, `aria-expanded`, `data-disabled`, `data-invalid`, `:focus-visible`.
+- `trigger` — RAC `Button`; `data-hovered`, `aria-expanded`, `data-disabled`, `data-invalid`, `:focus-visible`.
 - `value` — RAC `SelectValue`; `data-placeholder`.
 - `chevron` — icon inside the trigger; rotates under the `[data-open]` Select root.
 - `description` — RAC `Text slot="description"`.

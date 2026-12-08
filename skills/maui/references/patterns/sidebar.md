@@ -28,14 +28,14 @@ import { Flex, Text } from "maui"
 Item layout (rebuild, do not invent a different nav row):
 
 - Grid: `16px minmax(0, 1fr) auto`, column gap spacing 3.
-- Style from `navigationItemStyles.root` + `focusRingStyles.focusVisible`.
+- Style from `navigationItemStyles.item` + `focusRingStyles.focusVisible`.
 - `aria-current="page"` when `active` — accent color + weight 500, **no** filled background.
 - Icon wrap is 16×16, `colors.gray11`; active icon uses `colors.accent9`.
 - Label: 13/20, ellipsis. Section label is padded to align with the text column (padding-start = item padding 4 + 16px icon + gap 3).
 - Native `<button type="button">` inside `<li>`, not `Button` — so the row can be a grid without the 28px control chrome.
 - List: no bullets, `gap: 1px`.
 
-Hover: `colors.bgElementHover`, instant.
+Hover: `navigationItemStyles.hovered` from `useHover`, instant. The sidebar surface is `colors.bgPanel`.
 
 Mobile overlay chrome is [`Drawer`](../components/drawer.md), a separate barrel component. Do not hang a sheet, rail, or trigger off Sidebar.
 

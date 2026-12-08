@@ -17,7 +17,7 @@ Persistent selectable list (not a popup). Wrap in a raised, padded panel.
 </ListBox>
 ```
 
-Hover/focus uses `elementHover` with **no** background transition. Selected: accent text + trailing ✓.
+Hover/focus uses `colors.hoverLayer` with **no** background transition. Selected: accent text + trailing ✓.
 
 `textValue` is inferred from string children; pass it when children are not a string.
 

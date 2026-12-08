@@ -12,3 +12,5 @@ Edit the owning rule files, then run `npm run semvariant -- generate` and `npm r
 
 - R0003: Keep library exports separate from gallery reference implementations.
 - R0004: Load the Maui skill for design-system and gallery UI changes.
+- R0006: Apply hover from React Aria with the shared hover layer.
+- R0007: Give interactive elements a hover state and no pressed state.

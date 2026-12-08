@@ -88,8 +88,9 @@ colors.gray12           // high-contrast text
 colors.blueA8           // focus ring border
 colors.bgApp            // page surface
 colors.bgElement        // raised control / card surface
-colors.bgElementHover   // hovered element surface
-colors.bgElementActive  // active element surface
+colors.bgPanel          // secondary pane: sidebar, drawer, side panels
+colors.hoverLayer       // the hover wash; a backgroundImage applied from isHovered
+colors.selectedWash     // selected row tint over any pane
 colors.border           // subtle 5% hairline
 colors.outline          // stronger 10% edge
 colors.textHighContrast // gray12

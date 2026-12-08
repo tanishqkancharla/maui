@@ -25,7 +25,8 @@ const styles = stylex.create({
 ## Composition
 
 - Use Maui's `Text` component for standalone inline typography; see [Text](components/text.md). `Text` sets an explicit color by default, overriding inherited variant, selected, or disabled colors. Prefer plain Button labels so the Button controls its foreground. Keep semantic elements such as headings, paragraphs, labels, and links for their respective roles.
-- Hover backgrounds have no transitions. Hover fills such as `colors.bgElementHover`, quiet-button washes, and list or row highlights snap instantly. Do not animate `background` or `backgroundColor` on hover. Other motion, including tooltips and transforms, is allowed.
+- Hover is one treatment: `colors.hoverLayer` as a `backgroundImage`, applied from React Aria's `isHovered` (or `useHover` on a plain element), never from CSS `:hover`. A parent that wants a child to react to its hover passes the child a style. The primary Button's white sheen is the only exception. There is no pressed style.
+- Hover backgrounds have no transitions; they snap instantly. Do not animate `background`, `backgroundColor`, or `backgroundImage` on hover. Other motion, including tooltips and transforms, is allowed.
 - Simple apps default to a prose column: `layoutStyles.contentWidth` (`maxWidth: layout.proseMaxWidth`, `"80ch"`) centered with `marginInline: "auto"`. Use it for single-column tools, settings, forms, and reading layouts. Multi-pane or full-bleed apps such as inboxes, calendars, and IDEs are exceptions.
 - Design an intentional empty composition for every list, inbox, search result, or collection. Include copy and, when useful, an action. Do not leave a blank panel.
 
@@ -105,7 +106,7 @@ const styles = stylex.create({
 
 `Flex` and `Gap` take spacing scale steps, not raw pixels. For example, `<Flex row gap={4} padding={4}>` uses `space.s4` for its gap and inset.
 
-Put padding on `Flex` with `padding` or `p`, `px`, `py`, `pt`, `pr`, `pb`, and `pl`; there is no `Padding` component. `alignItems` supports `start`, `center`, `end`, `stretch`, `baseline`; `justifyContent` also supports `between`, `around`, and `evenly`. `background` is a semantic surface (`app`, `element`, `elementHover`, `elementActive`, `accent`, `accentHover`). `Spacer` grows to fill leftover flex space. `Divider` is a horizontal rule.
+Put padding on `Flex` with `padding` or `p`, `px`, `py`, `pt`, `pr`, `pb`, and `pl`; there is no `Padding` component. `alignItems` supports `start`, `center`, `end`, `stretch`, `baseline`; `justifyContent` also supports `between`, `around`, and `evenly`. `background` is a semantic surface (`app`, `element`, `panel`, `accent`, `accentHover`). `Spacer` grows to fill leftover flex space. `Divider` is a horizontal rule.
 
 ## Icons
 
