@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
-import type { ComponentPropsWithoutRef, ReactNode } from "react"
-import { style, useStyles } from "purse-styles"
+import type { StyleXStyles } from "@stylexjs/stylex"
+import React, { type ComponentPropsWithoutRef, type ReactNode } from "react"
 import { Button } from "./Button"
 import { Text } from "./Text"
 import { CheckCircle } from "../icons/CheckCircle"
@@ -8,18 +8,21 @@ import { Close } from "../icons/Close"
 import { CircleX } from "../icons/CircleX"
 import { Information } from "../icons/Information"
 import { WarningTriangle } from "../icons/WarningTriangle"
-import { colors } from "../tokens/colors"
-import { radius } from "../tokens/radius"
-import { controlSize } from "../tokens/sizing"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
-import { cls } from "../utils/cls"
-import { memoize } from "../utils/memoize"
+import { textSansStyles, textSizeStyleMap } from "../styles/presets"
+import {
+	colors,
+	controlSize,
+	radius,
+	space,
+} from "../tokens/tokens.stylex"
 
 export type BannerTone = "neutral" | "info" | "success" | "warning" | "danger"
 export type BannerLayout = "inline" | "stacked"
 
-export type BannerProps = Omit<ComponentPropsWithoutRef<"div">, "title"> & {
+export type BannerProps = Omit<
+	ComponentPropsWithoutRef<"div">,
+	"title" | "className" | "style"
+> & {
 	tone?: BannerTone
 	/** Use stacked for multi-sentence messages or a title with supporting text. */
 	layout?: BannerLayout
@@ -30,6 +33,7 @@ export type BannerProps = Omit<ComponentPropsWithoutRef<"div">, "title"> & {
 	/** Adds a close button. The caller owns visibility. */
 	onDismiss?: () => void
 	dismissLabel?: string
+	style?: StyleXStyles
 }
 
 const palettes = {
@@ -48,82 +52,146 @@ const icons = {
 	danger: CircleX,
 } as const
 
-const root = memoize(({ tone = "neutral" }: { tone?: BannerTone } = {}) =>
-	style(text({ size: "sm" }), radius.lg, spacing.padding({ all: 3 }), {
+const styles = stylex.create({
+	rootBase: {
+		borderRadius: radius.lg,
+		paddingTop: space.s3,
+		paddingRight: space.s3,
+		paddingBottom: space.s3,
+		paddingLeft: space.s3,
 		display: "flex",
 		alignItems: "flex-start",
-		gap: spacing.value(3),
+		gap: space.s3,
 		minWidth: 0,
-		backgroundColor: colors[palettes[tone]][2],
-		border: `1px solid ${colors[palettes[tone]][6]}`,
-		// Give text and icons the same inset beside standard-height controls.
-		"--banner-text-inset": `max(0px, calc((${controlSize.height} - 1lh) / 2))`,
-		"--banner-icon-color": colors[palettes[tone]][11],
-	}),
-)
-
-const icon = style({
-	flex: "0 0 auto",
-	width: "1lh",
-	height: "1lh",
-	marginBlockStart: "var(--banner-text-inset)",
-	color: "var(--banner-icon-color)",
-	display: "flex",
-	alignItems: "center",
-	justifyContent: "center",
-	"& > svg": { width: "100%", height: "100%" },
-})
-
-const body = memoize(({ layout = "inline" }: { layout?: BannerLayout } = {}) =>
-	style({
+		borderWidth: 1,
+		borderStyle: "solid",
+	},
+	icon: {
+		flexGrow: 0,
+		flexShrink: 0,
+		flexBasis: "auto",
+		width: "1lh",
+		height: "1lh",
+		marginBlockStart: `max(0px, calc((${controlSize.height} - 1lh) / 2))`,
 		display: "flex",
-		flex: "1 1 auto",
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	iconSvg: {
+		width: "100%",
+		height: "100%",
+	},
+	bodyBase: {
+		display: "flex",
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: "auto",
 		minWidth: 0,
-		flexDirection: layout === "stacked" ? "column" : "row",
 		flexWrap: "wrap",
 		alignItems: "flex-start",
-		gap: spacing.value(4),
-		"& > :first-child": {
-			flex: layout === "inline" ? "1 1 12rem" : "0 1 auto",
-		},
-	}),
-)
-
-const content = style({
-	minWidth: 0,
-	maxWidth: "100%",
-	paddingBlock: "var(--banner-text-inset)",
-	overflowWrap: "anywhere",
+		gap: space.s4,
+	},
+	bodyInline: {
+		flexDirection: "row",
+	},
+	bodyStacked: {
+		flexDirection: "column",
+	},
+	content: {
+		minWidth: 0,
+		maxWidth: "100%",
+		paddingBlock: `max(0px, calc((${controlSize.height} - 1lh) / 2))`,
+		overflowWrap: "anywhere",
+	},
+	contentInline: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: "12rem",
+	},
+	contentStacked: {
+		flexGrow: 0,
+		flexShrink: 1,
+		flexBasis: "auto",
+	},
+	title: {
+		display: "block",
+	},
+	description: {
+		display: "block",
+	},
+	descriptionMuted: {
+		color: colors.gray11,
+	},
+	actions: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "flex-end",
+		flexWrap: "wrap",
+		gap: space.s4,
+		maxWidth: "100%",
+		marginInlineStart: "auto",
+	},
+	dismiss: {
+		flexShrink: 0,
+	},
 })
 
-const bannerSx = stylex.create({
-	title: { display: "block" },
-	dismiss: { flexShrink: 0 },
+const rootToneStyles = stylex.create({
+	neutral: {
+		backgroundColor: colors.gray2,
+		borderColor: colors.gray6,
+	},
+	info: {
+		backgroundColor: colors.blue2,
+		borderColor: colors.blue6,
+	},
+	success: {
+		backgroundColor: colors.green2,
+		borderColor: colors.green6,
+	},
+	warning: {
+		backgroundColor: colors.amber2,
+		borderColor: colors.amber6,
+	},
+	danger: {
+		backgroundColor: colors.red2,
+		borderColor: colors.red6,
+	},
 })
 
-const title = style({ display: "block" })
-const description = style({ display: "block" })
-const actions = style({
-	display: "flex",
-	alignItems: "center",
-	justifyContent: "flex-end",
-	flexWrap: "wrap",
-	gap: spacing.value(4),
-	maxWidth: "100%",
-	marginInlineStart: "auto",
+const iconToneStyles = stylex.create({
+	neutral: { color: colors.gray11 },
+	info: { color: colors.blue11 },
+	success: { color: colors.green11 },
+	warning: { color: colors.amber11 },
+	danger: { color: colors.red11 },
 })
-const dismiss = style({ flexShrink: 0 })
 
-/** Plain div parts; icon is decorative. Layout changes action placement, not semantics. */
+/** Static StyleX parts for `Banner`. Pass to `stylex.props(...)`. */
 export const bannerStyles = {
-	root,
-	icon,
-	body,
-	content,
-	title,
-	description,
-	actions,
-	dismiss,
+	root: ({ tone = "neutral" }: { tone?: BannerTone } = {}) =>
+		[
+			textSansStyles.root,
+			textSizeStyleMap.sm,
+			styles.rootBase,
+			rootToneStyles[tone],
+		] as const,
+	icon: ({ tone = "neutral" }: { tone?: BannerTone } = {}) =>
+		[styles.icon, iconToneStyles[tone]] as const,
+	body: ({ layout = "inline" }: { layout?: BannerLayout } = {}) =>
+		[
+			styles.bodyBase,
+			layout === "stacked" ? styles.bodyStacked : styles.bodyInline,
+		] as const,
+	content: ({ layout = "inline" }: { layout?: BannerLayout } = {}) =>
+		[
+			styles.content,
+			layout === "stacked" ? styles.contentStacked : styles.contentInline,
+		] as const,
+	title: styles.title,
+	description: styles.description,
+	actions: styles.actions,
+	dismiss: styles.dismiss,
 } as const
 
 /** Persistent in-flow message. Set role="status" or role="alert" explicitly to announce it. */
@@ -136,40 +204,69 @@ export function Banner({
 	actions,
 	onDismiss,
 	dismissLabel = "Dismiss notification",
-	className,
+	style,
 	...props
 }: BannerProps) {
-	const rootClassName = useStyles(bannerStyles.root({ tone }))
-	const iconClassName = useStyles(bannerStyles.icon)
-	const bodyClassName = useStyles(bannerStyles.body({ layout }))
-	const contentClassName = useStyles(bannerStyles.content)
-	const descriptionClassName = useStyles(
-		bannerStyles.description,
-		title != null && style({ color: colors.gray[11] }),
-	)
-	const actionsClassName = useStyles(bannerStyles.actions)
 	const Icon = icons[tone]
+	const iconSvgProps = stylex.props(styles.iconSvg)
+	const iconNode =
+		icon !== false && icon !== undefined && React.isValidElement<{ className?: string; style?: React.CSSProperties }>(icon)
+			? React.cloneElement(icon, {
+					className: [icon.props.className, iconSvgProps.className]
+						.filter(Boolean)
+						.join(" ") || undefined,
+					style: icon.props.style
+						? { ...iconSvgProps.style, ...icon.props.style }
+						: iconSvgProps.style,
+				})
+			: icon ?? <Icon width="100%" height="100%" />
 
 	return (
-		<div {...props} className={cls(rootClassName, className)}>
+		<div
+			{...props}
+			{...stylex.props(
+				textSansStyles.root,
+				textSizeStyleMap.sm,
+				styles.rootBase,
+				rootToneStyles[tone],
+				style,
+			)}
+		>
 			{icon !== false && (
-				<div className={iconClassName} aria-hidden="true">
-					{icon ?? <Icon />}
+				<div {...stylex.props(styles.icon, iconToneStyles[tone])} aria-hidden="true">
+					{iconNode}
 				</div>
 			)}
-			<div className={bodyClassName}>
-				<div className={contentClassName}>
+			<div
+				{...stylex.props(
+					styles.bodyBase,
+					layout === "stacked" ? styles.bodyStacked : styles.bodyInline,
+				)}
+			>
+				<div
+					{...stylex.props(
+						styles.content,
+						layout === "stacked" ? styles.contentStacked : styles.contentInline,
+					)}
+				>
 					{title != null && (
-						<Text size="sm" fontWeight={500} style={bannerSx.title}>
+						<Text size="sm" fontWeight={500} style={styles.title}>
 							{title}
 						</Text>
 					)}
 					{children != null && (
-						<div className={descriptionClassName}>{children}</div>
+						<div
+							{...stylex.props(
+								styles.description,
+								title != null && styles.descriptionMuted,
+							)}
+						>
+							{children}
+						</div>
 					)}
 				</div>
 				{actions != null && actions !== false && (
-					<div className={actionsClassName}>{actions}</div>
+					<div {...stylex.props(styles.actions)}>{actions}</div>
 				)}
 			</div>
 			{onDismiss && (
@@ -178,7 +275,7 @@ export function Banner({
 					variantColor={palettes[tone]}
 					aria-label={dismissLabel}
 					onPress={onDismiss}
-					style={bannerSx.dismiss}
+					style={styles.dismiss}
 				>
 					<Close size="sm" />
 				</Button>

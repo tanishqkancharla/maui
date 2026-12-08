@@ -1,3 +1,5 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { Children, type ReactElement } from "react"
 import {
 	Menu as AriaMenu,
@@ -8,17 +10,15 @@ import {
 	type MenuTriggerProps as AriaMenuTriggerProps,
 	type PopoverProps,
 } from "react-aria-components"
-import { style, useStyles } from "purse-styles"
 import { CollectionPopover } from "./CollectionPopover"
 import { listBoxStyles } from "./ListBox"
 
-const root = style(listBoxStyles.root, {
-	minWidth: "140px",
-})
-
-const item = style(listBoxStyles.item, {
-	"&[data-has-submenu]": {
-		paddingRight: "28px",
+const styles = stylex.create({
+	root: {
+		minWidth: 140,
+	},
+	itemSubmenu: {
+		paddingRight: 28,
 	},
 })
 
@@ -40,32 +40,70 @@ export function MenuTrigger({
 	return (
 		<AriaMenuTrigger {...props}>
 			{trigger}
-			<CollectionPopover placement={placement}>
-				{menu}
-			</CollectionPopover>
+			<CollectionPopover placement={placement}>{menu}</CollectionPopover>
 		</AriaMenuTrigger>
 	)
 }
 
-/** `root` goes on RAC `Menu`; `item` goes on RAC `MenuItem` and keys off `data-hovered`, `data-focused`, `data-selected`, `data-disabled`, `data-has-submenu`. */
-export const menuStyles = { root, item } as const
+/** Static StyleX styles for `Menu` and `MenuItem`. Pass to `stylex.props(...)`. */
+export const menuStyles = {
+	root: [listBoxStyles.root, styles.root] as const,
+	item: listBoxStyles.item,
+	itemSubmenu: styles.itemSubmenu,
+} as const
 
-export interface MenuProps<T> extends Omit<AriaMenuProps<T>, "className"> {}
+export interface MenuProps<T>
+	extends Omit<AriaMenuProps<T>, "className" | "style"> {
+	style?: StyleXStyles
+}
 
-export function Menu<T>(props: MenuProps<T>) {
-	const className = useStyles(menuStyles.root)
+export function Menu<T>({ style, ...props }: MenuProps<T>) {
+	const sx = stylex.props(listBoxStyles.root, styles.root, style)
 
-	return <AriaMenu {...props} className={className} />
+	return <AriaMenu {...props} className={sx.className ?? ""} style={sx.style} />
 }
 
 export interface MenuItemProps<T = object>
-	extends Omit<AriaMenuItemProps<T>, "className"> {}
+	extends Omit<AriaMenuItemProps<T>, "className" | "style"> {
+	style?: StyleXStyles
+}
 
-export function MenuItem<T extends object = object>(props: MenuItemProps<T>) {
-	const className = useStyles(menuStyles.item)
+export function MenuItem<T extends object = object>({
+	style,
+	...props
+}: MenuItemProps<T>) {
 	const textValue =
 		props.textValue ??
 		(typeof props.children === "string" ? props.children : undefined)
 
-	return <AriaMenuItem {...props} textValue={textValue} className={className} />
+	const compile = (state: {
+		isHovered: boolean
+		isFocused: boolean
+		isSelected: boolean
+		isDisabled: boolean
+		hasSubmenu: boolean
+	}) => {
+		const isActive = state.isHovered || state.isFocused
+		return stylex.props(
+			listBoxStyles.item,
+			isActive && !state.isDisabled && listBoxStyles.itemInteractive,
+			state.isSelected && listBoxStyles.itemSelected,
+			state.isSelected &&
+				isActive &&
+				!state.isDisabled &&
+				listBoxStyles.itemSelectedInteractive,
+			state.isDisabled && listBoxStyles.itemDisabled,
+			state.hasSubmenu && styles.itemSubmenu,
+			style,
+		)
+	}
+
+	return (
+		<AriaMenuItem
+			{...props}
+			textValue={textValue}
+			className={(s) => compile(s).className ?? ""}
+			style={(s) => compile(s).style ?? {}}
+		/>
+	)
 }

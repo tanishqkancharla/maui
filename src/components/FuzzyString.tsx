@@ -1,6 +1,12 @@
-import React from "react"
-import { FuzzyMatch } from "../utils/fuzzyMatch"
-import { colors } from "../tokens/colors"
+import * as stylex from "@stylexjs/stylex"
+import type { FuzzyMatch } from "../utils/fuzzyMatch"
+import { colors } from "../tokens/tokens.stylex"
+
+const styles = stylex.create({
+	match: {
+		color: colors.accent11,
+	},
+})
 
 export function FuzzyString(props: { match: FuzzyMatch }) {
 	const { match } = props
@@ -10,13 +16,12 @@ export function FuzzyString(props: { match: FuzzyMatch }) {
 			{match.map((item, i) => {
 				if ("match" in item) {
 					return (
-						<span style={{ color: colors.accent[11] }} key={i}>
+						<span {...stylex.props(styles.match)} key={i}>
 							{item.match}
 						</span>
 					)
-				} else {
-					return <span key={i}>{item.skip}</span>
 				}
+				return <span key={i}>{item.skip}</span>
 			})}
 		</>
 	)

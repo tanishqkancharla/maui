@@ -1,15 +1,10 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { useEffect, useState } from "react"
-import {
-	AnimatePresence,
-	motion,
-	useReducedMotion,
-} from "motion/react"
-import { style, useStyles } from "purse-styles"
-import { motionTransition } from "../tokens/motion"
-import { radius } from "../tokens/radius"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
-import { cls } from "../utils/cls"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { motionTransition } from "../styles/motion"
+import { textStyles } from "../styles/presets"
+import { radius, space } from "../tokens/tokens.stylex"
 import { ActivityIndicator } from "./ActivityIndicator"
 import { Crossfade } from "./Crossfade"
 import { Text } from "./Text"
@@ -18,7 +13,7 @@ const INDICATOR_DELAY_MS = 2000
 
 export type LoadingScreenProps = {
 	progressLabel?: string
-	className?: string
+	style?: StyleXStyles
 }
 
 function resolvedLabel(progressLabel: string | undefined) {
@@ -26,25 +21,50 @@ function resolvedLabel(progressLabel: string | undefined) {
 	return trimmed ? trimmed : undefined
 }
 
+const styles = stylex.create({
+	root: {
+		borderRadius: radius.lg,
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+		width: "100%",
+		height: "100%",
+		minWidth: 0,
+		minHeight: 0,
+		overflow: "hidden",
+	},
+	stack: {
+		display: "flex",
+		flexDirection: "column",
+		alignItems: "center",
+		minWidth: 0,
+	},
+	labelSlot: {
+		overflow: "hidden",
+		width: "100%",
+	},
+	label: {
+		paddingTop: space.s12,
+		textAlign: "center",
+		maxWidth: "36ch",
+	},
+})
+
 /**
  * Full-size loading state. A `progressLabel` on the first render fades the
  * activity indicator and label in together. Without a label, the indicator
  * waits 2s before fading in; a label that arrives later animates in and
  * shifts the indicator so the pair stays centered.
  */
-export function LoadingScreen({
-	progressLabel,
-	className,
-}: LoadingScreenProps) {
+export function LoadingScreen({ progressLabel, style }: LoadingScreenProps) {
 	const label = resolvedLabel(progressLabel)
 	const [hadLabelAtStart] = useState(() => label !== undefined)
 	const [showIndicator, setShowIndicator] = useState(hadLabelAtStart)
 	const [showLabel, setShowLabel] = useState(hadLabelAtStart)
 	const reduceMotion = useReducedMotion()
-	const rootClassName = useStyles(rootClass)
-	const stackClassName = useStyles(stackClass)
-	const labelSlotClassName = useStyles(labelSlotClass)
-	const labelClassName = useStyles(labelClass)
 	const transition = motionTransition("fast", "out")
 
 	useEffect(() => {
@@ -70,7 +90,7 @@ export function LoadingScreen({
 
 	return (
 		<div
-			className={cls(rootClassName, className)}
+			{...stylex.props(styles.root, style)}
 			role="status"
 			aria-live="polite"
 			aria-busy="true"
@@ -78,7 +98,7 @@ export function LoadingScreen({
 			<AnimatePresence>
 				{showIndicator ? (
 					<motion.div
-						className={stackClassName}
+						{...stylex.props(textStyles.base, styles.stack)}
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						transition={transition}
@@ -90,7 +110,7 @@ export function LoadingScreen({
 						<AnimatePresence initial={false}>
 							{showLabel && label ? (
 								<motion.div
-									className={labelSlotClassName}
+									{...stylex.props(styles.labelSlot)}
 									initial={
 										reduceMotion
 											? { opacity: 0 }
@@ -108,11 +128,8 @@ export function LoadingScreen({
 									}
 									transition={transition}
 								>
-									<div className={labelClassName}>
-										<Crossfade
-											direction="up"
-											contentKey={label}
-										>
+									<div {...stylex.props(styles.label)}>
+										<Crossfade direction="up" contentKey={label}>
 											<Text size="sm" fontWeight={500} color="accent">
 												{label}
 											</Text>
@@ -127,36 +144,3 @@ export function LoadingScreen({
 		</div>
 	)
 }
-
-const rootClass = style(radius.lg, {
-	display: "flex",
-	alignItems: "center",
-	justifyContent: "center",
-	flex: 1,
-	width: "100%",
-	height: "100%",
-	minWidth: 0,
-	minHeight: 0,
-	overflow: "hidden",
-})
-
-const stackClass = style(
-	text({ size: "md", fontWeight: 400, color: "highContrast" }),
-	{
-		display: "flex",
-		flexDirection: "column",
-		alignItems: "center",
-		minWidth: 0,
-	},
-)
-
-const labelSlotClass = style({
-	overflow: "hidden",
-	width: "100%",
-})
-
-const labelClass = style({
-	paddingTop: spacing.value(12),
-	textAlign: "center",
-	maxWidth: "36ch",
-})

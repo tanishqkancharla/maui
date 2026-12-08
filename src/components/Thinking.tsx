@@ -1,8 +1,7 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { useEffect, useRef, useState } from "react"
-import { style, useStyles } from "purse-styles"
-import { colors } from "../tokens/colors"
-import { motion } from "../tokens/motion"
-import { cls } from "../utils/cls"
+import { colors, motion } from "../tokens/tokens.stylex"
 
 const GRID_SIZE = 3
 const CELL_COUNT = GRID_SIZE * GRID_SIZE
@@ -65,9 +64,47 @@ export type ThinkingVariant = "primary" | "accent" | "muted"
 export type ThinkingProps = {
 	size?: string
 	variant?: ThinkingVariant
-	className?: string
+	style?: StyleXStyles
 	"aria-label"?: string
 }
+
+const styles = stylex.create({
+	grid: {
+		display: "inline-grid",
+		gridTemplateColumns: "repeat(3, 1fr)",
+		gridTemplateRows: "repeat(3, 1fr)",
+		gap: "14%",
+		verticalAlign: "-0.05em",
+		flexShrink: 0,
+	},
+	customSize: (dimension: string) => ({
+		width: dimension,
+		height: dimension,
+	}),
+	dot: {
+		borderRadius: "50%",
+		backgroundColor: "currentColor",
+		opacity: 0,
+		transitionProperty: "opacity, background-color",
+		transitionDuration: motion.fast,
+		transitionTimingFunction: motion.easeOut,
+	},
+	dotAlive: {
+		opacity: 1,
+	},
+})
+
+const variantStyles = stylex.create({
+	primary: {
+		color: "currentColor",
+	},
+	accent: {
+		color: colors.accent10,
+	},
+	muted: {
+		color: colors.gray11,
+	},
+})
 
 /**
  * A 3x3 dot grid, text-sized, that simulates Conway's Game of Life starting
@@ -78,7 +115,7 @@ export type ThinkingProps = {
 export function Thinking({
 	size = "1em",
 	variant = "primary",
-	className,
+	style,
 	"aria-label": ariaLabel = "Thinking",
 }: ThinkingProps) {
 	const [cells, setCells] = useState<Cells>(() => randomCells())
@@ -104,57 +141,25 @@ export function Thinking({
 		return () => clearInterval(interval)
 	}, [])
 
-	const gridClassName = useStyles(gridClass, variantStyles[variant])
-	const dotClassName = useStyles(
-		dotClass,
-		motion.fast("opacity", "background-color"),
-	)
-
 	return (
 		<span
 			role="status"
 			aria-label={ariaLabel}
-			className={cls(gridClassName, className)}
-			style={{ width: size, height: size }}
+			{...stylex.props(
+				styles.grid,
+				variantStyles[variant],
+				styles.customSize(size),
+				style,
+			)}
 		>
 			{cells.map((alive, index) => (
 				<span
 					key={index}
 					aria-hidden="true"
-					className={dotClassName}
 					data-alive={alive ? "true" : undefined}
+					{...stylex.props(styles.dot, alive && styles.dotAlive)}
 				/>
 			))}
 		</span>
 	)
 }
-
-const variantStyles = {
-	primary: style({
-		color: "currentColor",
-	}),
-	accent: style({
-		color: colors.accent[10],
-	}),
-	muted: style({
-		color: colors.gray[11],
-	}),
-} as const
-
-const gridClass = style({
-	display: "inline-grid",
-	gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,
-	gridTemplateRows: `repeat(${GRID_SIZE}, 1fr)`,
-	gap: "14%",
-	verticalAlign: "-0.05em",
-	flexShrink: 0,
-})
-
-const dotClass = style({
-	borderRadius: "50%",
-	backgroundColor: "currentColor",
-	opacity: 0,
-	"&[data-alive='true']": {
-		opacity: 1,
-	},
-})

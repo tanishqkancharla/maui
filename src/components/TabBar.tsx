@@ -1,27 +1,15 @@
 import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import React, { useLayoutEffect, useRef, useState } from "react"
-import {
-	controlSize as controlSizeTokens,
-	space as spaceTokens,
-} from "../tokens/tokens.stylex"
 import { useLocale } from "react-aria"
 import { Button as RACButton } from "react-aria-components"
-import { style, useStyles } from "purse-styles"
 import {
-	backgroundColor,
-	surfaceMixPercent,
-	surfaceWash,
-} from "../tokens/background"
-import { colors } from "../tokens/colors"
-import { controlSize } from "../tokens/sizing"
-import { spacing } from "../tokens/spacing"
-import { memoize } from "../utils/memoize"
-import { Button } from "./Button"
-import {
-	purseButtonBaseStyle,
-	purseButtonLabelStyle,
-	purseQuietButtonStyle,
-} from "./buttonPurseShim"
+	colors,
+	controlSize,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
+import { Button, buttonStyles } from "./Button"
 import { Icons } from "./Icons"
 
 export type TabBarItem = {
@@ -54,153 +42,133 @@ export type TabBarProps = {
 	onAdd?: () => void
 	addLabel?: string
 	"aria-label": string
-	className?: string
+	style?: StyleXStyles
 }
 
-const tabBarClass = style({
-	display: "flex",
-	alignItems: "center",
-	height: `calc(${controlSize.height} + ${spacing.value(3)} * 2)`,
-	minWidth: 0,
-	paddingInline: spacing.value(4),
-	backgroundColor: backgroundColor.app,
-	borderBottom: `1px solid ${colors.gray[6]}`,
-})
-
-const tabListClass = style({
-	display: "flex",
-	alignItems: "center",
-	flex: "0 1 auto",
-	minWidth: 0,
-	paddingBlock: spacing.value(3),
-	overflowX: "auto",
-	overflowY: "hidden",
-	scrollbarWidth: "none",
-	"&::-webkit-scrollbar": {
-		display: "none",
+const styles = stylex.create({
+	root: {
+		display: "flex",
+		alignItems: "center",
+		height: `calc(${controlSize.height} + ${space.s3} * 2)`,
+		minWidth: 0,
+		paddingInline: space.s4,
+		backgroundColor: colors.bgApp,
+		borderBottomWidth: 1,
+		borderBottomStyle: "solid",
+		borderBottomColor: colors.gray6,
 	},
-	"& > div:has(button[data-hovered], button[aria-pressed='true']) + span": {
-		backgroundColor: "transparent",
-	},
-	"& > span:has(+ div button[data-hovered]), & > span:has(+ div button[aria-pressed='true'])": {
-		backgroundColor: "transparent",
-	},
-})
-
-const quietTabHover = {
-	color: colors.gray[12],
-	backgroundColor: surfaceWash(
-		colors.grayAlpha[9],
-		surfaceMixPercent.hover,
-	),
-} as const
-
-const tabClass = style({
-	position: "relative",
-	display: "flex",
-	alignItems: "center",
-	flex: "0 1 140px",
-	width: "140px",
-	minWidth: "56px",
-	maxWidth: "140px",
-	"&:not([data-selected='true']) > [data-close-control]": {
-		opacity: 0,
-		pointerEvents: "none",
-	},
-	"&:not([data-selected='true']):hover > [data-close-control]": {
-		opacity: 1,
-		pointerEvents: "auto",
-	},
-	"&:not([data-selected='true']):has(> button:first-child[data-hovered]) > [data-close-control], &:not([data-selected='true']):has(> [data-close-control][data-hovered]) > [data-close-control]":
-		{
-			opacity: 1,
-			pointerEvents: "auto",
+	list: {
+		display: "flex",
+		alignItems: "center",
+		flexGrow: 0,
+		flexShrink: 1,
+		flexBasis: "auto",
+		minWidth: 0,
+		paddingBlock: space.s3,
+		overflowX: "auto",
+		overflowY: "hidden",
+		scrollbarWidth: "none",
+		"::-webkit-scrollbar": {
+			display: "none",
 		},
-	"&:not([data-selected='true']):hover > button:first-child": quietTabHover,
-	"&:not([data-selected='true']):has(> button:first-child[data-hovered]) > button:first-child, &:not([data-selected='true']):has(> [data-close-control][data-hovered]) > button:first-child":
-		quietTabHover,
-	"&[data-selected='true'] > [data-close-control]:hover, &[data-selected='true'] > [data-close-control][data-hovered]":
-		{
-			backgroundColor: backgroundColor.elementHover,
-		},
-	"&[data-dragging='true']": { opacity: 0.5 },
-})
-
-const tabButtonClass = style({
-	width: "100%",
-	minWidth: 0,
-	justifyContent: "flex-start",
-	"& > span": {
+	},
+	tab: {
+		position: "relative",
+		display: "flex",
+		alignItems: "center",
+		flexGrow: 0,
+		flexShrink: 1,
+		flexBasis: "140px",
+		width: 140,
+		minWidth: 56,
+		maxWidth: 140,
+	},
+	tabDragging: {
+		opacity: 0.5,
+	},
+	tabButton: {
+		width: "100%",
+		minWidth: 0,
+		justifyContent: "flex-start",
+	},
+	tabButtonReserveClose: {
+		paddingInlineEnd: 32,
+	},
+	tabButtonSelected: {
+		backgroundColor: colors.bgElement,
+	},
+	tabButtonQuietHover: {
+		color: colors.gray12,
+		backgroundColor: `color-mix(in oklch, ${colors.grayA9} 3.5%, transparent)`,
+	},
+	tabButtonSelectedFocus: {
+		boxShadow: shadows.focusRingControl,
+	},
+	tabButtonQuietFocus: {
+		boxShadow: shadows.focusRing,
+	},
+	tabLabel: {
 		minWidth: 0,
 		overflow: "hidden",
 		textOverflow: "ellipsis",
 		textBox: "normal",
 		whiteSpace: "nowrap",
 	},
-})
-
-const selectedTabButtonClass = style({
-	backgroundColor: backgroundColor.element,
-})
-
-const tabBarSx = stylex.create({
 	close: {
 		position: "absolute",
 		top: "50%",
-		insetInlineEnd: spaceTokens.s1,
+		insetInlineEnd: space.s1,
 		zIndex: 1,
-		width: controlSizeTokens.smHeight,
-		minWidth: controlSizeTokens.smHeight,
-		maxWidth: controlSizeTokens.smHeight,
+		width: controlSize.smHeight,
+		minWidth: controlSize.smHeight,
+		maxWidth: controlSize.smHeight,
 		flexShrink: 0,
 		transform: "translateY(-50%)",
+	},
+	closeHidden: {
+		opacity: 0,
+		pointerEvents: "none",
+	},
+	closeSelectedHover: {
+		backgroundColor: {
+			default: null,
+			":hover": colors.bgElementHover,
+		},
+	},
+	separator: {
+		flexGrow: 0,
+		flexShrink: 0,
+		flexBasis: "auto",
+		width: "0.5px",
+		height: 14,
+		backgroundColor: colors.gray6,
+	},
+	separatorHidden: {
+		backgroundColor: "transparent",
 	},
 	add: {
 		flexGrow: 0,
 		flexShrink: 0,
 		flexBasis: "auto",
-		marginInlineStart: spaceTokens.s2,
+		marginInlineStart: space.s2,
 	},
 })
 
-const closeButtonClass = style({
-	position: "absolute",
-	top: "50%",
-	insetInlineEnd: spacing.value(1),
-	zIndex: 1,
-	width: controlSize.smHeight,
-	minWidth: controlSize.smHeight,
-	maxWidth: controlSize.smHeight,
-	flexShrink: 0,
-	transform: "translateY(-50%)",
-})
-
-const separatorClass = style({
-	flex: "0 0 auto",
-	width: "0.5px",
-	height: "14px",
-	backgroundColor: colors.gray[6],
-})
-
-const addButtonClass = style({
-	flex: "0 0 auto",
-	marginInlineStart: spacing.value(2),
-})
-
-/** `root` on the outer `<div>`; `list` on the `role="toolbar"` row (hides a `> span` separator next to a `> div` tab whose button is RAC `data-hovered` or `aria-pressed`); `tab` on each tab's `<div>` (`data-selected="true"`; reveals a `[data-close-control]` sibling on `:hover` / `data-hovered`; dims with `data-dragging="true"` — needs TabBar's exact tab markup); `button({ isSelected })` on the tab's RAC `Button`; `label` on its text `<span>`; `close` on the `size="sm" variant="quiet"` close `Button`; `separator` on the `<span>` between tabs; `add` on the trailing add `Button`. */
+/** Static StyleX parts for `TabBar`. Pass to `stylex.props(...)`. */
 export const tabBarStyles = {
-	root: tabBarClass,
-	list: tabListClass,
-	tab: tabClass,
-	button: memoize(({ isSelected = false }: { isSelected?: boolean } = {}) =>
-		isSelected
-			? style(purseButtonBaseStyle, selectedTabButtonClass, tabButtonClass)
-			: style(purseQuietButtonStyle, tabButtonClass),
-	),
-	label: purseButtonLabelStyle,
-	close: closeButtonClass,
-	separator: separatorClass,
-	add: addButtonClass,
+	root: styles.root,
+	list: styles.list,
+	tab: styles.tab,
+	button: ({ isSelected = false }: { isSelected?: boolean } = {}) =>
+		[
+			...buttonStyles.root({ variant: isSelected ? "default" : "quiet" }),
+			isSelected && styles.tabButtonSelected,
+			styles.tabButton,
+		] as const,
+	label: [buttonStyles.label, styles.tabLabel] as const,
+	close: styles.close,
+	separator: styles.separator,
+	add: styles.add,
 } as const
 
 export function TabBar({
@@ -214,24 +182,14 @@ export function TabBar({
 	onAdd,
 	addLabel = "New tab",
 	"aria-label": ariaLabel,
-	className,
+	style,
 }: TabBarProps) {
 	const { direction } = useLocale()
 	const buttons = useRef(new Map<string, HTMLButtonElement>())
 	const focusSelectedAfterClose = useRef(false)
 	const draggingIdRef = useRef<string | null>(null)
 	const [draggingId, setDraggingId] = useState<string | null>(null)
-	const tabBarClassName = useStyles(tabBarStyles.root)
-	const tabListClassName = useStyles(tabBarStyles.list)
-	const tabClassName = useStyles(tabBarStyles.tab)
-	const selectedTabButtonClassName = useStyles(
-		tabBarStyles.button({ isSelected: true }),
-	)
-	const quietTabButtonClassName = useStyles(
-		tabBarStyles.button({ isSelected: false }),
-	)
-	const tabTextClassName = useStyles(tabBarStyles.label)
-	const separatorClassName = useStyles(tabBarStyles.separator)
+	const [hoveredId, setHoveredId] = useState<string | null>(null)
 
 	useLayoutEffect(() => {
 		if (!focusSelectedAfterClose.current) return
@@ -342,19 +300,33 @@ export function TabBar({
 	}
 
 	return (
-		<div className={[tabBarClassName, className].filter(Boolean).join(" ")}>
-			<div className={tabListClassName} role="toolbar" aria-label={ariaLabel}>
+		<div {...stylex.props(styles.root, style)}>
+			<div {...stylex.props(styles.list)} role="toolbar" aria-label={ariaLabel}>
 				{items.map((item, index) => {
 					const selected = item.id === selectedId
+					const hovered = hoveredId === item.id
 					const reserveClose = Boolean(item.isClosable && onClose)
+					const nextItem = items[index + 1]
+					const hideSeparator =
+						selected ||
+						hovered ||
+						(nextItem !== undefined &&
+							(nextItem.id === selectedId || nextItem.id === hoveredId))
 
 					return (
 						<React.Fragment key={item.id}>
 							<div
-								className={tabClassName}
+								{...stylex.props(
+									styles.tab,
+									draggingId === item.id && styles.tabDragging,
+								)}
 								data-selected={selected ? "true" : undefined}
 								data-dragging={draggingId === item.id ? "true" : undefined}
 								draggable={isDraggable(item)}
+								onMouseEnter={() => setHoveredId(item.id)}
+								onMouseLeave={() =>
+									setHoveredId((cur) => (cur === item.id ? null : cur))
+								}
 								onDragStart={(event) => onTabDragStart(item, event)}
 								onDragEnd={(event) => onTabDragEnd(item, event)}
 								onDragOver={(event) => onTabDragOver(item, event)}
@@ -367,17 +339,30 @@ export function TabBar({
 									}}
 									aria-pressed={selected}
 									excludeFromTabOrder={!selected}
-									className={
-										selected
-											? selectedTabButtonClassName
-											: quietTabButtonClassName
+									className={({ isHovered, isFocusVisible }) =>
+										stylex.props(
+											...buttonStyles.root({
+												variant: selected ? "default" : "quiet",
+											}),
+											selected && styles.tabButtonSelected,
+											styles.tabButton,
+											reserveClose && styles.tabButtonReserveClose,
+											!selected &&
+												(hovered || isHovered) &&
+												styles.tabButtonQuietHover,
+											isFocusVisible &&
+												(selected
+													? styles.tabButtonSelectedFocus
+													: styles.tabButtonQuietFocus),
+										).className ?? ""
 									}
-									style={reserveClose ? { paddingInlineEnd: "32px" } : undefined}
 									onPress={() => onSelectionChange(item.id)}
 									onKeyDown={(event) => onTabKeyDown(event, index, item)}
 								>
 									{item.icon}
-									<span className={tabTextClassName}>{item.label}</span>
+									<span {...stylex.props(buttonStyles.label, styles.tabLabel)}>
+										{item.label}
+									</span>
 								</RACButton>
 								{reserveClose && (
 									<Button
@@ -386,7 +371,11 @@ export function TabBar({
 										aria-label={`Close ${item.label}`}
 										data-close-control
 										excludeFromTabOrder={!selected}
-										style={tabBarSx.close}
+										style={[
+											styles.close,
+											!selected && !hovered && styles.closeHidden,
+											selected && styles.closeSelectedHover,
+										]}
 										onPress={() => closeTab(item.id)}
 									>
 										<Icons.Close />
@@ -394,7 +383,13 @@ export function TabBar({
 								)}
 							</div>
 							{index < items.length - 1 && (
-								<span className={separatorClassName} aria-hidden="true" />
+								<span
+									{...stylex.props(
+										styles.separator,
+										hideSeparator && styles.separatorHidden,
+									)}
+									aria-hidden="true"
+								/>
 							)}
 						</React.Fragment>
 					)
@@ -405,7 +400,7 @@ export function TabBar({
 					size="sm"
 					variant="quiet"
 					aria-label={addLabel}
-					style={tabBarSx.add}
+					style={styles.add}
 					onPress={onAdd}
 				>
 					<Icons.Plus />

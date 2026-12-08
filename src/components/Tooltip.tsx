@@ -1,3 +1,5 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import React, { useEffect, useRef, useState } from "react"
 import ReactDOM from "react-dom"
 import {
@@ -7,20 +9,19 @@ import {
 	useTooltip,
 	useTooltipTrigger,
 } from "react-aria"
-import { TooltipTriggerState, useTooltipTriggerState } from "react-stately"
+import { type TooltipTriggerState, useTooltipTriggerState } from "react-stately"
 import { useReducedMotion } from "motion/react"
-import { style, useStyles } from "purse-styles"
-import { background } from "../tokens/background"
-import { border } from "../tokens/borders"
-import { colors } from "../tokens/colors"
-import { motionEasing, motionDuration } from "../tokens/motion"
-import { radius } from "../tokens/radius"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
+import { motionDuration, motionEasing } from "../styles/motion"
+import {
+	textColorStyleMap,
+	textSansStyles,
+	textSizeStyleMap,
+} from "../styles/presets"
+import { colors, radius, space } from "../tokens/tokens.stylex"
 
-type TooltipPlacement = "top" | "bottom" | "left" | "right"
+export type TooltipPlacement = "top" | "bottom" | "left" | "right"
 
-type TooltipProps = {
+export type TooltipProps = {
 	/** The content shown inside the tooltip. */
 	content: React.ReactNode
 	/**
@@ -32,22 +33,32 @@ type TooltipProps = {
 	/** Warmup delay in ms before the tooltip shows on hover. */
 	delay?: number
 	isDisabled?: boolean
+	style?: StyleXStyles
 }
 
-const tooltipClass = style(
-	text({ size: "xs", fontWeight: 400, color: "highContrast" }),
-	radius.sm,
-	spacing.padding({ x: 3, y: 2 }),
-	border([], "outline"),
-	background.element,
-	{
+const styles = stylex.create({
+	root: {
+		borderRadius: radius.sm,
+		paddingInline: space.s3,
+		paddingBlock: space.s2,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		backgroundColor: colors.bgElement,
 		zIndex: 1000,
-		maxWidth: "240px",
+		maxWidth: 240,
 	},
-)
+})
 
-/** `root` on the positioned popup `<div>` that carries `role="tooltip"` (no state; enter/exit motion is inline style). */
-export const tooltipStyles = { root: tooltipClass } as const
+/** Static StyleX styles for `Tooltip`. Pass to `stylex.props(...)`. */
+export const tooltipStyles = {
+	root: [
+		textSansStyles.root,
+		textSizeStyleMap.xs,
+		textColorStyleMap.highContrast,
+		styles.root,
+	] as const,
+} as const
 
 export function Tooltip(props: TooltipProps) {
 	const {
@@ -56,6 +67,7 @@ export function Tooltip(props: TooltipProps) {
 		placement = "top",
 		delay = 400,
 		isDisabled,
+		style,
 	} = props
 
 	const state = useTooltipTriggerState({ delay, isDisabled })
@@ -91,6 +103,7 @@ export function Tooltip(props: TooltipProps) {
 					animateIn={transition.animateIn}
 					phase={transition.phase}
 					onExited={transition.onExited}
+					popupStyle={style}
 					{...tooltipProps}
 				>
 					{content}
@@ -104,12 +117,6 @@ export function Tooltip(props: TooltipProps) {
  * Coordinates enter/exit transitions across every tooltip so the animation only
  * plays on the first tooltip to appear and the last one to disappear — not when
  * moving between adjacent triggers.
- *
- * This mirrors react-aria's global warmup/cooldown: the first tooltip in a group
- * warms the group up, siblings then open instantly ("changes"), and the group
- * only cools down once nothing is open. react-aria already keeps the final
- * tooltip visible during its cooldown, so a popup seeing `isOpen === false` is
- * either an instant close (a change) or the final close (the group went cold).
  */
 let openCount = 0
 let isWarm = false
@@ -123,8 +130,6 @@ function acquireEnter(): boolean {
 
 function releaseExit(resolve: (animateExit: boolean) => void) {
 	openCount = Math.max(0, openCount - 1)
-	// Defer so a sibling opening in the same commit (a "change") is counted
-	// before we decide whether the group actually went cold.
 	queueMicrotask(() => {
 		if (openCount === 0) {
 			isWarm = false
@@ -193,12 +198,10 @@ type TooltipPopupProps = {
 	animateIn: boolean
 	phase: TransitionPhase
 	onExited: () => void
+	popupStyle?: StyleXStyles
 	children: React.ReactNode
 } & React.HTMLAttributes<HTMLElement>
 
-// The tooltip enters from the trigger's side: it starts nudged toward the
-// trigger, then settles into its final position. The final exit only fades so
-// dismissals feel faster than entrances.
 const hiddenTransforms: Record<string, string> = {
 	top: "translate(0px, 2px)",
 	bottom: "translate(0px, -2px)",
@@ -216,6 +219,7 @@ function TooltipPopup(props: TooltipPopupProps) {
 		animateIn,
 		phase,
 		onExited,
+		popupStyle,
 		children,
 		...otherProps
 	} = props
@@ -227,15 +231,12 @@ function TooltipPopup(props: TooltipPopupProps) {
 		overlayRef,
 		placement,
 		offset: 6,
-		// Keep positioning active while the popup animates out.
 		isOpen: true,
 	})
 
 	const resolvedPlacement = actualPlacement ?? placement
 	const hidden = hiddenTransforms[resolvedPlacement]
 
-	// A transition end can arrive after the user re-enters mid-exit. Guard
-	// against that stale event unmounting a tooltip that is visible again.
 	const phaseRef = useRef(phase)
 	phaseRef.current = phase
 	const [visible, setVisible] = useState(!animateIn)
@@ -264,14 +265,15 @@ function TooltipPopup(props: TooltipPopupProps) {
 					)
 					.join(", ")
 
-	const className = useStyles(tooltipStyles.root)
+	const rootSx = stylex.props(...tooltipStyles.root, popupStyle)
 
 	return ReactDOM.createPortal(
 		<div
 			ref={overlayRef}
-			className={className}
+			className={rootSx.className}
 			{...mergeProps(otherProps, tooltipProps)}
 			style={{
+				...rootSx.style,
 				...overlayProps.style,
 				opacity: visible ? 1 : 0,
 				transform:

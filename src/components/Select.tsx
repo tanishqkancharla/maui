@@ -1,3 +1,5 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import type React from "react"
 import {
 	Button,
@@ -9,118 +11,127 @@ import {
 	type SelectProps as AriaSelectProps,
 	type ValidationResult,
 } from "react-aria-components"
-import { style, useStyles, type CSSProperties } from "purse-styles"
-import { backgroundColor } from "../tokens/background"
-import { colors } from "../tokens/colors"
-import { focusRing } from "../tokens/focusRing"
-import { motion } from "../tokens/motion"
-import { radius } from "../tokens/radius"
-import { shadow, shadowVars } from "../tokens/shadow"
-import { controlSize, iconSizeValues } from "../tokens/sizing"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
+import {
+	textColorStyleMap,
+	textSansStyles,
+	textSizeStyleMap,
+	textStyles,
+} from "../styles/presets"
+import {
+	colors,
+	controlSize,
+	iconSize,
+	motion,
+	radius,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
 import { CollectionPopover } from "./CollectionPopover"
 import { ListBox, ListBoxItem, type ListBoxItemProps } from "./ListBox"
-import { labelText } from "./labelPurseShim"
 
-const root = style({
-	display: "flex",
-	flexDirection: "column",
-	gap: spacing.value(3),
-	width: "100%",
-})
-
-const trigger = style(
-	text({ size: "sm", fontWeight: 400, color: "highContrast" }),
-	focusRing("&:focus-visible", shadowVars.control),
-	radius.sm,
-	spacing.padding({ x: 4, y: 2 }),
-	shadow.control,
-
-	{
+const styles = stylex.create({
+	root: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s3,
+		width: "100%",
+	},
+	trigger: {
+		borderRadius: radius.sm,
+		paddingInline: space.s4,
+		paddingBlock: space.s2,
+		boxShadow: shadows.control,
 		display: "flex",
 		alignItems: "center",
 		height: controlSize.height,
 		minWidth: 0,
-		color: colors.gray[12],
-		border: "none",
+		color: colors.gray12,
+		borderWidth: 0,
+		borderStyle: "none",
 		textAlign: "left",
-		background: backgroundColor.element,
-		"&[data-pressed]": {
-			background: backgroundColor.elementHover,
-		},
-		"&[aria-expanded='true']": {
-			background: backgroundColor.elementHover,
-		},
-		"&[data-disabled]": {
-			color: colors.gray[8],
-			background: colors.gray[2],
-		},
-		"&[data-invalid]:not(:focus-visible)": {
-			boxShadow: `0 0 0 1px light-dark(#ce2c31, #e5484d), ${shadowVars.control}`,
-		},
+		backgroundColor: colors.bgElement,
+		outline: "none",
 	},
-)
-
-const value = style({
-	flex: "1 1 auto",
-	minWidth: 0,
-	overflow: "hidden",
-	textOverflow: "ellipsis",
-	whiteSpace: "nowrap",
-	"&[data-placeholder]": {
-		color: colors.gray[8],
+	triggerActive: {
+		backgroundColor: colors.bgElementHover,
+	},
+	triggerDisabled: {
+		color: colors.gray8,
+		backgroundColor: colors.gray2,
+	},
+	triggerInvalid: {
+		boxShadow: shadows.invalidControl,
+	},
+	triggerFocusVisible: {
+		boxShadow: shadows.focusRingControl,
+	},
+	value: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: "auto",
+		minWidth: 0,
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
+	},
+	valuePlaceholder: {
+		color: colors.gray8,
 		fontStyle: "italic",
 	},
-})
-
-const chevron = style(motion.move("fast", "transform"), {
-	flex: "0 0 auto",
-	width: iconSizeValues.xs,
-	height: iconSizeValues.xs,
-	marginLeft: spacing.value(3),
-	color: colors.gray[10],
-	...({
-		"[data-open] &": {
-			transform: "rotate(180deg)",
-		},
-	} as CSSProperties),
-})
-
-const descriptionText = style(
-	text({ size: "xs", fontWeight: 400, color: "lowContrast" }),
-	{
-		margin: 0,
+	chevron: {
+		flexGrow: 0,
+		flexShrink: 0,
+		flexBasis: "auto",
+		width: iconSize.xs,
+		height: iconSize.xs,
+		marginLeft: space.s3,
+		color: colors.gray10,
+		transitionProperty: "transform",
+		transitionDuration: motion.fast,
+		transitionTimingFunction: motion.easeInOut,
 	},
-)
-
-const error = style(
-	text({ size: "xs", fontWeight: 400, color: "highContrast" }),
-	{
-		color: "light-dark(#ce2c31, #e5484d)",
+	chevronOpen: {
+		transform: "rotate(180deg)",
 	},
-)
+	description: {
+		marginTop: 0,
+		marginRight: 0,
+		marginBottom: 0,
+		marginLeft: 0,
+	},
+	error: {
+		color: colors.invalidBorder,
+	},
+})
 
 export interface SelectProps<
 	T,
 	M extends "single" | "multiple" = "single",
-> extends Omit<AriaSelectProps<T, M>, "children" | "className"> {
+> extends Omit<AriaSelectProps<T, M>, "children" | "className" | "style"> {
 	label?: string
 	description?: string
 	errorMessage?: string | ((validation: ValidationResult) => string)
 	items?: Iterable<T>
 	children: React.ReactNode | ((item: T) => React.ReactNode)
+	style?: StyleXStyles
 }
 
-/** `root` on RAC `Select`; `label` on RAC `Label`; `trigger` on RAC `Button` (`data-pressed`, `aria-expanded`, `data-disabled`, `data-invalid`, `:focus-visible`); `value` on RAC `SelectValue` (`data-placeholder`); `chevron` on an icon inside the trigger (rotates under the `[data-open]` Select root); `description` on RAC `Text slot="description"`; `error` on RAC `FieldError`. */
+/** Static StyleX parts for `Select`. Pass to `stylex.props(...)`. */
 export const selectStyles = {
-	root,
-	label: labelText,
-	trigger,
-	value,
-	chevron,
-	description: descriptionText,
-	error,
+	root: styles.root,
+	label: textStyles.label,
+	trigger: [textSansStyles.root, textSizeStyleMap.sm, styles.trigger] as const,
+	value: styles.value,
+	valuePlaceholder: styles.valuePlaceholder,
+	chevron: styles.chevron,
+	chevronOpen: styles.chevronOpen,
+	description: [
+		textSansStyles.root,
+		textSizeStyleMap.xs,
+		textColorStyleMap.lowContrast,
+		styles.description,
+	] as const,
+	error: [textSansStyles.root, textSizeStyleMap.xs, styles.error] as const,
 } as const
 
 export function Select<T, M extends "single" | "multiple" = "single">({
@@ -129,32 +140,61 @@ export function Select<T, M extends "single" | "multiple" = "single">({
 	errorMessage,
 	items,
 	children,
+	style,
 	...props
 }: SelectProps<T, M>) {
-	const className = useStyles(selectStyles.root)
-	const labelClassName = useStyles(selectStyles.label)
-	const triggerClassName = useStyles(selectStyles.trigger)
-	const valueClassName = useStyles(selectStyles.value)
-	const chevronClassName = useStyles(selectStyles.chevron)
-	const supportingTextClassName = useStyles(selectStyles.description)
-	const errorClassName = useStyles(selectStyles.error)
+	const rootSx = stylex.props(styles.root, style)
+	const labelSx = stylex.props(textStyles.label)
+	const descriptionSx = stylex.props(selectStyles.description)
+	const errorSx = stylex.props(selectStyles.error)
 
 	return (
-		<AriaSelect {...props} className={className}>
-			{label && <Label className={labelClassName}>{label}</Label>}
-			<Button className={triggerClassName}>
-				<SelectValue className={valueClassName} />
-				<ChevronDown className={chevronClassName} />
-			</Button>
-			{description && (
-				<Text slot="description" className={supportingTextClassName}>
-					{description}
-				</Text>
+		<AriaSelect
+			{...props}
+			className={rootSx.className ?? ""}
+			style={rootSx.style}
+		>
+			{({ isOpen, isDisabled, isInvalid }) => (
+				<>
+					{label && <Label className={labelSx.className ?? ""}>{label}</Label>}
+					<Button
+						className={({ isPressed, isFocusVisible }) =>
+							stylex.props(
+								textSansStyles.root,
+								textSizeStyleMap.sm,
+								styles.trigger,
+								(isPressed || isOpen) && !isDisabled && styles.triggerActive,
+								isDisabled && styles.triggerDisabled,
+								isInvalid && !isFocusVisible && styles.triggerInvalid,
+								isFocusVisible && styles.triggerFocusVisible,
+							).className ?? ""
+						}
+					>
+						<SelectValue
+							className={({ isPlaceholder }) =>
+								stylex.props(
+									styles.value,
+									isPlaceholder && styles.valuePlaceholder,
+								).className ?? ""
+							}
+						/>
+						<ChevronDown
+							{...stylex.props(styles.chevron, isOpen && styles.chevronOpen)}
+						/>
+					</Button>
+					{description && (
+						<Text slot="description" className={descriptionSx.className ?? ""}>
+							{description}
+						</Text>
+					)}
+					<FieldError className={errorSx.className ?? ""}>
+						{errorMessage}
+					</FieldError>
+					<CollectionPopover>
+						<ListBox items={items}>{children}</ListBox>
+					</CollectionPopover>
+				</>
 			)}
-			<FieldError className={errorClassName}>{errorMessage}</FieldError>
-			<CollectionPopover>
-				<ListBox items={items}>{children}</ListBox>
-			</CollectionPopover>
 		</AriaSelect>
 	)
 }

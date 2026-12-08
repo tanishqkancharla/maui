@@ -1,3 +1,5 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import {
 	useCallback,
 	useState,
@@ -16,15 +18,14 @@ import {
 	Modal,
 	ModalOverlay,
 } from "react-aria-components"
-import { style, useStyles } from "purse-styles"
-import { colors } from "../tokens/colors"
-import { border } from "../tokens/borders"
-import { motionTransition } from "../tokens/motion"
-import { radius } from "../tokens/radius"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
-import { cls } from "../utils/cls"
-import { memoize } from "../utils/memoize"
+import { motionTransition } from "../styles/motion"
+import {
+	textColorStyleMap,
+	textSansStyles,
+	textSizeStyleMap,
+	textWeightStyleMap,
+} from "../styles/presets"
+import { colors, radius, space } from "../tokens/tokens.stylex"
 
 export type DialogSize = "sm" | "md" | "lg"
 
@@ -40,7 +41,7 @@ export type DialogProps = {
 	role?: "dialog" | "alertdialog"
 	"aria-label"?: string
 	"aria-labelledby"?: string
-	className?: string
+	style?: StyleXStyles
 }
 
 const MotionModalOverlay = motion.create(ModalOverlay)
@@ -51,84 +52,102 @@ const dialogExitTransition: Transition = motionTransition("fast", "out")
 const backdropTransition: Transition = motionTransition("fast", "out")
 const reducedMotionTransition: Transition = motionTransition("fast", "out")
 
-const overlay = style({
-	position: "fixed",
-	inset: 0,
-	zIndex: 1200,
-	display: "flex",
-	alignItems: "center",
-	justifyContent: "center",
-	boxSizing: "border-box",
-	padding: spacing.value(8),
-	backgroundColor: "rgb(0 0 0 / 0.1)",
-	overflow: "auto",
-	overscrollBehavior: "contain",
+const styles = stylex.create({
+	overlay: {
+		position: "fixed",
+		inset: 0,
+		zIndex: 1200,
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		boxSizing: "border-box",
+		paddingTop: space.s8,
+		paddingRight: space.s8,
+		paddingBottom: space.s8,
+		paddingLeft: space.s8,
+		backgroundColor: "rgb(0 0 0 / 0.1)",
+		overflow: "auto",
+		overscrollBehavior: "contain",
+	},
+	modalBase: {
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		borderRadius: radius.lg,
+		backgroundColor: colors.gray2,
+		maxWidth: "100%",
+		maxHeight: "calc(100dvh - 32px)",
+		display: "flex",
+		flexDirection: "column",
+		boxSizing: "border-box",
+		paddingTop: space.s12,
+		paddingRight: space.s12,
+		paddingBottom: space.s12,
+		paddingLeft: space.s12,
+		overflow: "hidden",
+		outline: "none",
+		transformOrigin: "center",
+		willChange: "opacity, transform",
+	},
+	dialog: {
+		minWidth: 0,
+		minHeight: 0,
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s8,
+		outline: "none",
+	},
+	title: {
+		marginTop: 0,
+		marginRight: 0,
+		marginBottom: 0,
+		marginLeft: 0,
+	},
+	// A scrolling box clips on both axes. The inset, offset by a negative margin,
+	// keeps the rings and focus glow of full-width fields visible without moving them.
+	body: {
+		minWidth: 0,
+		minHeight: 0,
+		overflowY: "auto",
+		marginTop: `calc(-1 * ${space.s3})`,
+		marginRight: `calc(-1 * ${space.s3})`,
+		marginBottom: `calc(-1 * ${space.s3})`,
+		marginLeft: `calc(-1 * ${space.s3})`,
+		paddingTop: space.s3,
+		paddingRight: space.s3,
+		paddingBottom: space.s3,
+		paddingLeft: space.s3,
+	},
+	actions: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "flex-end",
+		flexWrap: "wrap",
+		gap: space.s4,
+	},
 })
 
-const modalBase = style(border([], "outline"), radius.lg, {
-	backgroundColor: colors.gray[2],
-	width: "min(440px, calc(100vw - 32px))",
-	maxWidth: "100%",
-	maxHeight: "calc(100dvh - 32px)",
-	display: "flex",
-	flexDirection: "column",
-	boxSizing: "border-box",
-	padding: spacing.value(12),
-	overflow: "hidden",
-	outline: "none",
-	transformOrigin: "center",
-	willChange: "opacity, transform",
+const modalSizes = stylex.create({
+	sm: { width: "min(440px, calc(100vw - 32px))" },
+	md: { width: "min(640px, calc(100vw - 32px))" },
+	lg: { width: "min(960px, calc(100vw - 32px))" },
 })
 
-const modalSizes = {
-	sm: style({ width: "min(440px, calc(100vw - 32px))" }),
-	md: style({ width: "min(640px, calc(100vw - 32px))" }),
-	lg: style({ width: "min(960px, calc(100vw - 32px))" }),
-} satisfies Record<DialogSize, ReturnType<typeof style>>
-
-const dialog = style({
-	minWidth: 0,
-	minHeight: 0,
-	display: "flex",
-	flexDirection: "column",
-	gap: spacing.value(8),
-	outline: "none",
-})
-
-const title = style(text({ size: "lg", fontWeight: 600 }), {
-	margin: 0,
-})
-
-// A scrolling box clips on both axes. The inset, offset by a negative margin,
-// keeps the rings and focus glow of full-width fields visible without moving them.
-const body = style({
-	minWidth: 0,
-	minHeight: 0,
-	overflowY: "auto",
-	margin: `calc(-1 * ${spacing.value(3)})`,
-	padding: spacing.value(3),
-})
-
-const actions = style({
-	display: "flex",
-	alignItems: "center",
-	justifyContent: "flex-end",
-	flexWrap: "wrap",
-	gap: spacing.value(4),
-})
-
-const modal = memoize(({ size = "sm" }: { size?: DialogSize } = {}) =>
-	style(modalBase, modalSizes[size]),
-)
-
-/** Dialog parts: `overlay` RAC `ModalOverlay`, `modal({ size })` RAC `Modal`, `dialog` RAC `Dialog`, `title` RAC `Heading slot="title"`, `body` and `actions` plain divs inside the dialog; no state attributes (enter/exit motion is JS, not CSS). */
+/** Static StyleX parts for `Dialog`. Pass to `stylex.props(...)`. */
 export const dialogStyles = {
-	overlay,
-	modal,
-	dialog,
-	title,
-	body,
-	actions,
+	overlay: styles.overlay,
+	modal: ({ size = "sm" }: { size?: DialogSize } = {}) =>
+		[styles.modalBase, modalSizes[size]] as const,
+	dialog: styles.dialog,
+	title: [
+		textSansStyles.root,
+		textSizeStyleMap.lg,
+		textWeightStyleMap[600],
+		textColorStyleMap.highContrast,
+		styles.title,
+	] as const,
+	body: styles.body,
+	actions: styles.actions,
 } as const
 
 export function Dialog({
@@ -142,15 +161,15 @@ export function Dialog({
 	role = "dialog",
 	"aria-label": ariaLabel,
 	"aria-labelledby": ariaLabelledby,
-	className,
+	style,
 }: DialogProps) {
 	const isControlled = isOpenProp !== undefined
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
 	const isOpen = isControlled ? isOpenProp : uncontrolledOpen
 	const reduceMotion = Boolean(useReducedMotion())
-	const overlayClassName = useStyles(dialogStyles.overlay)
-	const surfaceClassName = useStyles(dialogStyles.modal({ size }))
-	const dialogClassName = useStyles(dialogStyles.dialog)
+	const overlaySx = stylex.props(styles.overlay)
+	const modalSx = stylex.props(styles.modalBase, modalSizes[size], style)
+	const dialogSx = stylex.props(styles.dialog)
 	const setOpen = useCallback(
 		(next: boolean) => {
 			if (!isControlled) {
@@ -176,7 +195,7 @@ export function Dialog({
 					onOpenChange={setOpen}
 					isDismissable={isDismissable}
 					isKeyboardDismissDisabled={isKeyboardDismissDisabled}
-					className={overlayClassName}
+					className={overlaySx.className ?? ""}
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}
@@ -185,7 +204,8 @@ export function Dialog({
 					}
 				>
 					<MotionModal
-						className={cls(surfaceClassName, className)}
+						className={modalSx.className ?? ""}
+						style={modalSx.style}
 						initial={{ opacity: 0, scale }}
 						animate={{ opacity: 1, scale: 1 }}
 						exit={{ opacity: 0, scale, transition: exitTransition }}
@@ -195,7 +215,7 @@ export function Dialog({
 							role={role}
 							aria-label={ariaLabel}
 							aria-labelledby={ariaLabelledby}
-							className={dialogClassName}
+							className={dialogSx.className ?? ""}
 						>
 							{children}
 						</AriaDialog>
@@ -208,30 +228,41 @@ export function Dialog({
 
 export type DialogTitleProps = Omit<
 	ComponentPropsWithoutRef<typeof Heading>,
-	"slot"
->
+	"slot" | "className" | "style"
+> & {
+	style?: StyleXStyles
+}
 
-export function DialogTitle({ className, ...props }: DialogTitleProps) {
-	const titleClassName = useStyles(dialogStyles.title)
+export function DialogTitle({ style, ...props }: DialogTitleProps) {
+	const sx = stylex.props(...dialogStyles.title, style)
 	return (
 		<Heading
 			{...props}
 			slot="title"
-			className={cls(titleClassName, className)}
+			className={sx.className ?? ""}
+			style={sx.style}
 		/>
 	)
 }
 
-export type DialogBodyProps = ComponentPropsWithoutRef<"div">
-
-export function DialogBody({ className, ...props }: DialogBodyProps) {
-	const bodyClassName = useStyles(dialogStyles.body)
-	return <div {...props} className={cls(bodyClassName, className)} />
+export type DialogBodyProps = Omit<
+	ComponentPropsWithoutRef<"div">,
+	"className" | "style"
+> & {
+	style?: StyleXStyles
 }
 
-export type DialogActionsProps = ComponentPropsWithoutRef<"div">
+export function DialogBody({ style, ...props }: DialogBodyProps) {
+	return <div {...props} {...stylex.props(styles.body, style)} />
+}
 
-export function DialogActions({ className, ...props }: DialogActionsProps) {
-	const actionsClassName = useStyles(dialogStyles.actions)
-	return <div {...props} className={cls(actionsClassName, className)} />
+export type DialogActionsProps = Omit<
+	ComponentPropsWithoutRef<"div">,
+	"className" | "style"
+> & {
+	style?: StyleXStyles
+}
+
+export function DialogActions({ style, ...props }: DialogActionsProps) {
+	return <div {...props} {...stylex.props(styles.actions, style)} />
 }

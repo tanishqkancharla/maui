@@ -1,11 +1,29 @@
+import * as stylex from "@stylexjs/stylex"
 import type React from "react"
-import { iconSizeValues, type IconSize } from "../tokens/sizing"
+import { iconSize } from "../tokens/tokens.stylex"
+import { cls } from "../utils/cls"
 
-export type { IconSize }
+/** Icon t-shirt scale (`2xs`–`xl`), pairing with the base `text` steps. */
+export type IconSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl"
 
 export type IconProps = React.SVGProps<SVGSVGElement> & {
 	size?: IconSize
 }
+
+const styles = stylex.create({
+	base: {
+		flexShrink: 0,
+	},
+})
+
+const sizeStyles = stylex.create({
+	"2xs": { width: iconSize["2xs"], height: iconSize["2xs"] },
+	xs: { width: iconSize.xs, height: iconSize.xs },
+	sm: { width: iconSize.sm, height: iconSize.sm },
+	md: { width: iconSize.md, height: iconSize.md },
+	lg: { width: iconSize.lg, height: iconSize.lg },
+	xl: { width: iconSize.xl, height: iconSize.xl },
+})
 
 export function createIcon(
 	displayName: string,
@@ -15,16 +33,19 @@ export function createIcon(
 		size = "sm",
 		width,
 		height,
+		className,
 		style,
 		...props
 	}: IconProps) {
-		const box = iconSizeValues[size]
+		const useTokenSize = width === undefined && height === undefined
+		const sx = stylex.props(styles.base, useTokenSize && sizeStyles[size])
 		return (
 			<Svg
 				{...props}
-				width={width ?? box}
-				height={height ?? box}
-				style={{ flexShrink: 0, ...style }}
+				width={width}
+				height={height}
+				className={cls(sx.className, className)}
+				style={style ? { ...sx.style, ...style } : sx.style}
 			/>
 		)
 	}

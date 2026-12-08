@@ -1,56 +1,57 @@
+/// <reference path="../css-modules.d.ts" />
+import "../styles/prose.css"
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { useEffect, useState } from "react"
-import { style, useStyles } from "purse-styles"
 import {
 	highlightCode,
 	highlightCodeSync,
 	isSupportedCodeLang,
 } from "../utils/shiki"
-import { backgroundColor } from "../tokens/background"
-import { colors } from "../tokens/colors"
-import { shadow } from "../tokens/shadow"
-import { text } from "../tokens/text"
+import { colors, fonts, fontSize, shadows } from "../tokens/tokens.stylex"
 import { useTheme } from "../theme/ThemeContext"
+import { cls } from "../utils/cls"
 
-const codeBlockClass = style(
-	text({ size: "xs", fontWeight: 400, color: "highContrast", monospace: true }),
-	shadow.subtle,
-	{
-		backgroundColor: backgroundColor.app,
-		borderRadius: "6px",
-		color: colors.gray[12],
+const styles = stylex.create({
+	root: {
+		fontFamily: fonts.mono,
+		fontSize: fontSize.xs,
+		fontWeight: 400,
+		fontVariantNumeric: "tabular-nums",
+		fontFeatureSettings: '"ss05" 1',
+		tabSize: 2,
+		boxShadow: shadows.subtle,
+		backgroundColor: colors.bgApp,
+		borderRadius: 6,
+		color: colors.gray12,
 		lineHeight: 1.6,
 		overflowX: "auto",
-		padding: "12px",
-		"& .shiki": {
-			backgroundColor: "transparent !important",
-			fontFamily: "inherit",
-		},
-		"& .shiki code": {
-			font: "inherit",
-			fontFamily: "inherit",
-			fontSize: "inherit",
-			lineHeight: "inherit",
-			tabSize: "inherit",
-		},
-		'& .shiki span[style*="font-weight"]': {
-			fontWeight: "500 !important",
-		},
+		paddingTop: 12,
+		paddingRight: 12,
+		paddingBottom: 12,
+		paddingLeft: 12,
 	},
-)
-
-const codeClass = style({
-	font: "inherit",
+	code: {
+		fontFamily: "inherit",
+		fontSize: "inherit",
+		fontWeight: "inherit",
+		lineHeight: "inherit",
+	},
 })
 
-/** `root` on the `<pre>` (or on a wrapper around Shiki's HTML; restyles its `.shiki` descendants, no state); `code` on the `<code>` inside a plain, unhighlighted `<pre>`. */
+/** Static StyleX styles for `CodeBlock`. Pass to `stylex.props(...)`. */
 export const codeBlockStyles = {
-	root: codeBlockClass,
-	code: codeClass,
+	root: styles.root,
+	code: styles.code,
 } as const
 
-export function CodeBlock(props: { children: string; lang: string }) {
-	const className = useStyles(codeBlockStyles.root)
-	const codeClassName = useStyles(codeBlockStyles.code)
+export type CodeBlockProps = {
+	children: string
+	lang: string
+	style?: StyleXStyles
+}
+
+export function CodeBlock(props: CodeBlockProps) {
 	const { resolvedTheme } = useTheme()
 	const [html, setHtml] = useState<string | null>(() =>
 		highlightCodeSync(props.children, props.lang, resolvedTheme),
@@ -81,17 +82,20 @@ export function CodeBlock(props: { children: string; lang: string }) {
 		}
 	}, [props.children, props.lang, resolvedTheme])
 
+	const rootSx = stylex.props(styles.root, props.style)
+
 	if (!html) {
 		return (
-			<pre className={className}>
-				<code className={codeClassName}>{props.children}</code>
+			<pre {...rootSx}>
+				<code {...stylex.props(styles.code)}>{props.children}</code>
 			</pre>
 		)
 	}
 
 	return (
 		<div
-			className={`maui-code-block ${className}`}
+			className={cls("maui-code-block", rootSx.className)}
+			style={rootSx.style}
 			dangerouslySetInnerHTML={{ __html: html }}
 		/>
 	)

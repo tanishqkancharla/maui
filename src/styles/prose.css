@@ -91,4 +91,27 @@
 	.maui-list[data-prose-size="lg"] li > p + p {
 		margin-top: 16px;
 	}
+
+	/* Unowned HTML emitted by Shiki (CodeBlock) and beautiful-mermaid (MermaidDiagram) */
+	.maui-code-block .shiki {
+		background-color: transparent !important;
+		font-family: inherit;
+	}
+	.maui-code-block .shiki code {
+		font: inherit;
+		font-family: inherit;
+		font-size: inherit;
+		line-height: inherit;
+		tab-size: inherit;
+	}
+	.maui-code-block .shiki span[style*="font-weight"] {
+		font-weight: 500 !important;
+	}
+
+	.maui-mermaid-diagram svg {
+		display: block;
+		height: auto;
+		max-width: 100%;
+		min-width: 720px;
+	}
 }

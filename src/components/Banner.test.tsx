@@ -1,17 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server"
-import { PurseProvider } from "purse-styles"
 import type { ReactNode } from "react"
-import { afterAll, beforeAll, expect, it, vi } from "vitest"
+import { expect, it } from "vitest"
 import { Banner } from "./Banner"
 
-beforeAll(() => {
-	vi.stubGlobal("document", { createElement: () => ({}) })
-})
-
-afterAll(() => vi.unstubAllGlobals())
-
 function render(children: ReactNode) {
-	return renderToStaticMarkup(<PurseProvider>{children}</PurseProvider>)
+	return renderToStaticMarkup(children)
 }
 
 it("keeps tone separate from announcement urgency and makes the icon optional", () => {

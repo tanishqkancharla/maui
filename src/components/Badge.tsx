@@ -1,41 +1,43 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import type React from "react"
-import { style, useStyles } from "purse-styles"
-import { colors } from "../tokens/colors"
-import { radius } from "../tokens/radius"
+import { colors, radiusStatic } from "../tokens/tokens.stylex"
 
-type BadgeProps = React.HTMLAttributes<HTMLSpanElement>
+export type BadgeProps = Omit<
+	React.HTMLAttributes<HTMLSpanElement>,
+	"className" | "style"
+> & {
+	style?: StyleXStyles
+}
 
-const badgeClass = style(radius.pill, {
-	display: "inline-flex",
-	alignItems: "center",
-	justifyContent: "center",
-	minWidth: "20px",
-	height: "18px",
-	paddingInline: "6px",
-	backgroundColor: colors.grayAlpha[3],
-	color: colors.gray[11],
-	fontFamily:
-		'"SF Compact", "SF Compact Text", "SF Pro Text", system-ui, sans-serif',
-	fontSize: "12px",
-	fontWeight: 500,
-	fontVariantNumeric: "tabular-nums",
-	lineHeight: "16px",
-	whiteSpace: "nowrap",
+const styles = stylex.create({
+	root: {
+		borderRadius: radiusStatic.pill,
+		display: "inline-flex",
+		alignItems: "center",
+		justifyContent: "center",
+		minWidth: 20,
+		height: 18,
+		paddingInline: 6,
+		backgroundColor: colors.grayA3,
+		color: colors.gray11,
+		fontFamily:
+			'"SF Compact", "SF Compact Text", "SF Pro Text", system-ui, sans-serif',
+		fontSize: 12,
+		fontWeight: 500,
+		fontVariantNumeric: "tabular-nums",
+		lineHeight: "16px",
+		whiteSpace: "nowrap",
+	},
 })
 
-/** `root` is the pill; put it on any inline element (no state). */
-export const badgeStyles = { root: badgeClass } as const
+/** Static StyleX preset for `Badge`. Pass to `stylex.props(...)`. */
+export const badgeStyles = { root: styles.root } as const
 
-export function Badge({ className, children, ...props }: BadgeProps) {
-	const badgeClassName = useStyles(badgeStyles.root)
-
+export function Badge({ style, children, ...props }: BadgeProps) {
 	return (
-		<span {...props} className={joinClassNames(badgeClassName, className)}>
+		<span {...props} {...stylex.props(styles.root, style)}>
 			{children}
 		</span>
 	)
-}
-
-function joinClassNames(...classNames: Array<string | undefined>) {
-	return classNames.filter(Boolean).join(" ")
 }

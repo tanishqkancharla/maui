@@ -199,6 +199,11 @@ export const colors = stylex.defineVars({
 	bgElement: { default: "#ffffff", [DARK]: "#222222" },
 	bgElementHover: { default: "color-mix(in oklch, #202020 3.5%, #ffffff)", [DARK]: "color-mix(in oklch, #eeeeee 3.5%, #222222)" },
 	bgElementActive: { default: "color-mix(in oklch, #202020 7%, #ffffff)", [DARK]: "color-mix(in oklch, #eeeeee 7%, #222222)" },
+	surfaceHoverWash: { default: "color-mix(in oklch, #202020 3.5%, transparent)", [DARK]: "color-mix(in oklch, #eeeeee 3.5%, transparent)" },
+	accentHoverWash: { default: "color-mix(in oklch, #202020 3.5%, #12a594)", [DARK]: "color-mix(in oklch, #eeeeee 3.5%, #6e56cf)" },
+	switchTrackOff: { default: "#f9f9f9", [DARK]: "#111111" },
+	switchTrackOffHover: { default: "color-mix(in oklch, #202020 3.5%, #f9f9f9)", [DARK]: "color-mix(in oklch, #eeeeee 3.5%, #111111)" },
+	invalidBorder: { default: "#ce2c31", [DARK]: "#e5484d" },
 	border: { default: "oklch(from #202020 l c h / 0.05)", [DARK]: "oklch(from #eeeeee l c h / 0.05)" },
 	outline: { default: "oklch(from #202020 l c h / 0.1)", [DARK]: "oklch(from #eeeeee l c h / 0.1)" },
 	textLowContrast: { default: "#646464", [DARK]: "#b4b4b4" },
@@ -223,6 +228,9 @@ export const shadows = stylex.defineVars({
 	strong: { default: "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.06) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.06) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.06) 0px 6px 6px -3px, rgba(0, 0, 0, calc(0.06 * 0.67)) 0px 12px 12px -6px, rgba(0, 0, 0, calc(0.06 * 0.67)) 0px 24px 24px -12px", [DARK]: "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.12) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.12) 0px 6px 6px -3px, rgba(0, 0, 0, calc(0.12 * 0.67)) 0px 12px 12px -6px, rgba(0, 0, 0, calc(0.12 * 0.67)) 0px 24px 24px -12px" },
 	focusRing: { default: "0 0 0 1px #0084e6a1, 0 0 6px #0093ff3d", [DARK]: "0 0 0 1px #3094feb9, 0 0 6px #0081fd6b" },
 	focusRingControl: { default: "0 0 0 1px #0084e6a1, 0 0 6px #0093ff3d, 0 .5px 1px #00000018, 0 0 4px -1px #0001, 0 0 0 .5px #00000026", [DARK]: "0 0 0 1px #3094feb9, 0 0 6px #0081fd6b, inset 0 .5px rgb(255 255 255 / 0.09), 0 1px .5px #00000018, 0 0 3px -1px #0005, 0 0 0 .5px rgb(0 0 0 / 0.8)" },
+	focusRingSelectedControl: { default: "0 0 0 1px #0084e6a1, 0 0 6px #0093ff3d, inset 0 .5px transparent, 0 1px 2px oklch(from #12a594 l c h / 0.35), 0 3px 8px -3px oklch(from #12a594 l c h / 0.6), 0 0 0 .5px #00a6855e", [DARK]: "0 0 0 1px #3094feb9, 0 0 6px #0081fd6b, inset 0 .5px rgb(255 255 255 / 0.15), 0 1px 2px oklch(from #6e56cf l c h / 0.18), 0 3px 8px -3px oklch(from #6e56cf l c h / 0.3), 0 0 0 .5px oklch(from #6e56cf 0.18 calc(c * 0.5) h)" },
+	invalid: { default: "0 0 0 1px #ce2c31", [DARK]: "0 0 0 1px #e5484d" },
+	invalidControl: { default: "0 0 0 1px #ce2c31, 0 .5px 1px #00000018, 0 0 4px -1px #0001, 0 0 0 .5px #00000026", [DARK]: "0 0 0 1px #e5484d, inset 0 .5px rgb(255 255 255 / 0.09), 0 1px .5px #00000018, 0 0 3px -1px #0005, 0 0 0 .5px rgb(0 0 0 / 0.8)" },
 })
 
 export const cssThemeVars = stylex.defineVars({
@@ -230,10 +238,14 @@ export const cssThemeVars = stylex.defineVars({
 	"--maui-bg-element": { default: "#ffffff", [DARK]: "#222222" },
 	"--maui-gray12": { default: "#202020", [DARK]: "#eeeeee" },
 	"--maui-gray11": { default: "#646464", [DARK]: "#b4b4b4" },
+	"--maui-gray8": { default: "#bbbbbb", [DARK]: "#606060" },
+	"--maui-gray7": { default: "#cecece", [DARK]: "#484848" },
 	"--maui-gray6": { default: "#d9d9d9", [DARK]: "#3a3a3a" },
 	"--maui-gray3": { default: "#f0f0f0", [DARK]: "#222222" },
 	"--maui-gray2": { default: "#f9f9f9", [DARK]: "#191919" },
 	"--maui-accent11": { default: "#008573", [DARK]: "#baa7ff" },
+	"--maui-accent10": { default: "#0d9b8a", [DARK]: "#7d66d9" },
+	"--maui-accent9": { default: "#12a594", [DARK]: "#6e56cf" },
 	"--maui-border": { default: "oklch(from #202020 l c h / 0.05)", [DARK]: "oklch(from #eeeeee l c h / 0.05)" },
 	"--maui-outline": { default: "oklch(from #202020 l c h / 0.1)", [DARK]: "oklch(from #eeeeee l c h / 0.1)" },
 })
@@ -285,6 +297,17 @@ export const controlSize = stylex.defineVars({
 	height: { default: "28px", [COARSE]: "40px" },
 	smHeight: { default: "24px", [COARSE]: "40px" },
 	minTarget: { default: "0px", [COARSE]: "40px" },
+	checkboxBox: { default: "14px", [COARSE]: "20px" },
+	checkboxCheck: { default: "10px", [COARSE]: "14px" },
+	switchWidth: { default: "24px", [COARSE]: "36px" },
+	switchHeight: { default: "14px", [COARSE]: "22px" },
+	switchThumb: { default: "10px", [COARSE]: "18px" },
+	sliderThumb: { default: "12px", [COARSE]: "20px" },
+	sliderTrack: { default: "18px", [COARSE]: "40px" },
+	searchClearSize: { default: "16px", [COARSE]: "40px" },
+	searchClearInset: { default: "6px", [COARSE]: "0px" },
+	searchPadding: { default: "30px", [COARSE]: "40px" },
+	numberStepperWidth: { default: "24px", [COARSE]: "40px" },
 })
 
 export const iconSize = stylex.defineVars({

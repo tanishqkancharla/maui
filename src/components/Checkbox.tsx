@@ -1,114 +1,133 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { Checkbox as RACCheckbox } from "react-aria-components"
-import { defineVars, style, useStyles } from "purse-styles"
-import { LARGE_SCALE } from "../theme/dataScale"
+import { textStyles } from "../styles/presets"
 import {
-	backgroundColor,
-	surfaceMixPercent,
-	surfaceWash,
-} from "../tokens/background"
-import { colors } from "../tokens/colors"
-import { focusRing } from "../tokens/focusRing"
-import { flex } from "../tokens/layout"
-import { motion } from "../tokens/motion"
-import { radius } from "../tokens/radius"
-import { shadow, shadowVars } from "../tokens/shadow"
-import { controlSize } from "../tokens/sizing"
-import { labelText } from "./labelPurseShim"
+	colors,
+	controlSize,
+	motion,
+	radius,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
 
-type CheckboxProps = {
+export type CheckboxProps = {
 	label?: string
 	checked: boolean
 	setChecked: (checked: boolean) => void
+	style?: StyleXStyles
 }
 
-const checkboxSize = defineVars({
-	box: { default: "14px", [LARGE_SCALE]: "20px" },
-	checkmark: { default: "10px", [LARGE_SCALE]: "14px" },
-})
-
-const box = style(
-	flex({ alignItems: "center", justifyContent: "center" }),
-	radius["2xs"],
-	shadow.control,
-	{
-		pointerEvents: "none",
-		flexShrink: 0,
-		width: checkboxSize.box,
-		height: checkboxSize.box,
-		backgroundColor: backgroundColor.element,
-	},
-)
-
-const check = style(motion.fast("opacity", "transform"), {
-	width: checkboxSize.checkmark,
-	height: checkboxSize.checkmark,
-	paddingTop: "0.5px",
-	paddingLeft: "0.5px",
-	fill: "white",
-	opacity: 0,
-	transform: "scale(0)",
-})
-
-const root = style(
-	flex({ alignItems: "center", gap: 3 }),
-	focusRing(`&[data-focus-visible] ${box}`, shadowVars.control),
-	focusRing(
-		`&[data-selected][data-focus-visible] ${box}`,
-		shadowVars.selectedControl,
-	),
-	{
+const styles = stylex.create({
+	root: {
+		display: "flex",
+		alignItems: "center",
+		gap: space.s3,
 		position: "relative",
 		width: "fit-content",
 		minHeight: controlSize.minTarget,
 		minWidth: controlSize.minTarget,
-		[`&[data-hovered] ${box}`]: {
-			backgroundColor: backgroundColor.elementHover,
-		},
-		[`&[data-selected] ${box}`]: {
-			backgroundColor: colors.accent[9],
-			boxShadow: shadowVars.selectedControl,
-		},
-		[`&[data-selected][data-hovered] ${box}`]: {
-			backgroundColor: surfaceWash(
-				colors.gray[12],
-				surfaceMixPercent.hover,
-				colors.accent[9],
-			),
-		},
-		[`&[data-selected] ${check}`]: {
-			opacity: 1,
-			transform: "scale(1)",
-		},
+		outline: "none",
 	},
-)
+	box: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		borderRadius: radius["2xs"],
+		boxShadow: shadows.control,
+		pointerEvents: "none",
+		flexShrink: 0,
+		width: controlSize.checkboxBox,
+		height: controlSize.checkboxBox,
+		backgroundColor: colors.bgElement,
+	},
+	boxHovered: {
+		backgroundColor: colors.bgElementHover,
+	},
+	boxSelected: {
+		backgroundColor: colors.accent9,
+		boxShadow: shadows.selectedControl,
+	},
+	boxSelectedHovered: {
+		backgroundColor: colors.accentHoverWash,
+	},
+	boxFocusVisible: {
+		boxShadow: shadows.focusRingControl,
+	},
+	boxSelectedFocusVisible: {
+		boxShadow: shadows.focusRingSelectedControl,
+	},
+	check: {
+		width: controlSize.checkboxCheck,
+		height: controlSize.checkboxCheck,
+		paddingTop: "0.5px",
+		paddingLeft: "0.5px",
+		fill: "white",
+		opacity: 0,
+		transform: "scale(0)",
+		transitionProperty: "opacity, transform",
+		transitionDuration: motion.fast,
+		transitionTimingFunction: motion.easeOut,
+	},
+	checkSelected: {
+		opacity: 1,
+		transform: "scale(1)",
+	},
+})
 
-/** Checkbox parts: `root` RAC `Checkbox` (`[data-hovered]`, `[data-selected]`, `[data-focus-visible]`; restyles `box` and `check` by their own classes), `box` the box span, `check` the checkmark svg, `label` the label text span. */
-export const checkboxStyles = { root, box, check, label: labelText } as const
+/** Static StyleX parts for `Checkbox`. Pass to `stylex.props(...)`. */
+export const checkboxStyles = {
+	root: styles.root,
+	box: styles.box,
+	boxHovered: styles.boxHovered,
+	boxSelected: styles.boxSelected,
+	boxSelectedHovered: styles.boxSelectedHovered,
+	boxFocusVisible: styles.boxFocusVisible,
+	boxSelectedFocusVisible: styles.boxSelectedFocusVisible,
+	check: styles.check,
+	checkSelected: styles.checkSelected,
+	label: textStyles.label,
+} as const
 
-export function Checkbox(props: CheckboxProps) {
-	const { label, checked, setChecked } = props
-	const className = useStyles(checkboxStyles.root)
-	const boxClassName = useStyles(checkboxStyles.box)
-	const checkClassName = useStyles(checkboxStyles.check)
-	const labelClassName = useStyles(checkboxStyles.label)
+export function Checkbox({ label, checked, setChecked, style }: CheckboxProps) {
+	const rootSx = stylex.props(styles.root, style)
 
 	return (
 		<RACCheckbox
-			className={className}
+			className={rootSx.className ?? ""}
+			style={rootSx.style}
 			isSelected={checked}
 			onChange={setChecked}
 		>
-			<span className={boxClassName}>
-				<svg
-					focusable="false"
-					aria-hidden="true"
-					className={checkClassName}
-					viewBox="0 0 11 11"
-				>
-					<path d="M3.788 9A.999.999 0 0 1 3 8.615l-2.288-3a1 1 0 1 1 1.576-1.23l1.5 1.991 3.924-4.991a1 1 0 1 1 1.576 1.23l-4.712 6A.999.999 0 0 1 3.788 9z"></path>
-				</svg>
-			</span>
-			{label && <span className={labelClassName}>{label}</span>}
+			{({ isSelected, isHovered, isFocusVisible }) => (
+				<>
+					<span
+						{...stylex.props(
+							styles.box,
+							isHovered && !isSelected && styles.boxHovered,
+							isSelected && styles.boxSelected,
+							isSelected && isHovered && styles.boxSelectedHovered,
+							isFocusVisible &&
+								(isSelected
+									? styles.boxSelectedFocusVisible
+									: styles.boxFocusVisible),
+						)}
+					>
+						<svg
+							focusable="false"
+							aria-hidden="true"
+							{...stylex.props(
+								styles.check,
+								isSelected && styles.checkSelected,
+							)}
+							viewBox="0 0 11 11"
+						>
+							<path d="M3.788 9A.999.999 0 0 1 3 8.615l-2.288-3a1 1 0 1 1 1.576-1.23l1.5 1.991 3.924-4.991a1 1 0 1 1 1.576 1.23l-4.712 6A.999.999 0 0 1 3.788 9z" />
+						</svg>
+					</span>
+					{label && <span {...stylex.props(textStyles.label)}>{label}</span>}
+				</>
+			)}
 		</RACCheckbox>
 	)
 }

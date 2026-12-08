@@ -1,55 +1,66 @@
-import { style, useStyles } from "purse-styles"
-import { avatar } from "../tokens/avatar"
-import { colors } from "../tokens/colors"
-import { radius } from "../tokens/radius"
-import { text } from "../tokens/text"
-import { memoize } from "../utils/memoize"
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
+import { colors, fonts, radiusStatic } from "../tokens/tokens.stylex"
 
 export type AvatarSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl"
 
-type AvatarProps = {
+export type AvatarProps = {
 	name: string
 	size?: AvatarSize
-	className?: string
+	style?: StyleXStyles
 }
 
-const avatarPalette = [
-	{ background: colors.accent[4], color: colors.accent[11] },
-	{
-		background: avatar.green.background,
-		color: avatar.green.foreground,
+const paletteKeys = ["accent", "green", "orange", "pink"] as const
+type AvatarPaletteKey = (typeof paletteKeys)[number]
+
+const styles = stylex.create({
+	rootBase: {
+		fontFamily: fonts.sans,
+		fontWeight: 600,
+		borderRadius: radiusStatic.circle,
+		display: "grid",
+		placeItems: "center",
+		flexShrink: 0,
+		lineHeight: 1,
 	},
-	{
-		background: avatar.orange.background,
-		color: avatar.orange.foreground,
+	// The grid centers the line box, which includes the font's descent, so
+	// capitals rode high. Trimming to cap height centers the letters themselves.
+	// text-box applies to block containers, not to the grid itself.
+	initials: {
+		display: "block",
+		textBox: "trim-both cap alphabetic",
 	},
-	{
-		background: avatar.pink.background,
-		color: avatar.pink.foreground,
+})
+
+const paletteStyles = stylex.create({
+	accent: {
+		backgroundColor: colors.accent4,
+		color: colors.accent11,
 	},
-] as const
+	green: {
+		backgroundColor: colors.avatarGreenBg,
+		color: colors.avatarGreenFg,
+	},
+	orange: {
+		backgroundColor: colors.avatarOrangeBg,
+		color: colors.avatarOrangeFg,
+	},
+	pink: {
+		backgroundColor: colors.avatarPinkBg,
+		color: colors.avatarPinkFg,
+	},
+})
 
 // Avatar dimensions correspond to the text-size scale, so an avatar sits
 // naturally next to text of the same size. "sm" is the common 18px size.
-const avatarDimensions: Record<AvatarSize, string> = {
-	"2xs": "14px",
-	xs: "16px",
-	sm: "18px",
-	md: "20px",
-	lg: "24px",
-	xl: "32px",
-}
-
-// Initials sit well below the box size so they read as a compact monogram
-// rather than filling the circle.
-const avatarInitialsFontSize: Record<AvatarSize, string> = {
-	"2xs": "6px",
-	xs: "7px",
-	sm: "8px",
-	md: "9px",
-	lg: "10px",
-	xl: "13px",
-}
+const sizeStyles = stylex.create({
+	"2xs": { width: 14, height: 14, fontSize: 6 },
+	xs: { width: 16, height: 16, fontSize: 7 },
+	sm: { width: 18, height: 18, fontSize: 8 },
+	md: { width: 20, height: 20, fontSize: 9 },
+	lg: { width: 24, height: 24, fontSize: 10 },
+	xl: { width: 32, height: 32, fontSize: 13 },
+})
 
 function initials(name: string) {
 	return name
@@ -59,68 +70,37 @@ function initials(name: string) {
 		.join("")
 }
 
-function avatarColorIndex(seed: string) {
+function avatarPaletteKey(seed: string): AvatarPaletteKey {
 	let hash = 0
 	for (let index = 0; index < seed.length; index += 1) {
 		hash = seed.charCodeAt(index) + ((hash << 5) - hash)
 	}
-	return Math.abs(hash) % avatarPalette.length
+	return paletteKeys[Math.abs(hash) % paletteKeys.length] ?? "accent"
 }
 
-function avatarPaletteForSeed(seed: string) {
-	const index = avatarColorIndex(seed)
-	if (index === 0) return avatarPalette[0]
-	if (index === 1) return avatarPalette[1]
-	if (index === 2) return avatarPalette[2]
-	return avatarPalette[3]
-}
-
-const avatarClass = memoize((seed: string, size: AvatarSize) => {
-	const palette = avatarPaletteForSeed(seed)
-
-	return style(text({ size: "2xs", fontWeight: 600, color: "highContrast" }), radius.circle, {
-		display: "grid",
-		placeItems: "center",
-		flexShrink: 0,
-		width: avatarDimensions[size],
-		height: avatarDimensions[size],
-		fontSize: avatarInitialsFontSize[size],
-		lineHeight: 1,
-		backgroundColor: palette.background,
-		color: palette.color,
-	})
-})
-
-// The grid centers the line box, which includes the font's descent, so
-// capitals rode high. Trimming to cap height centers the letters themselves.
-// text-box applies to block containers, not to the grid itself.
-const initialsClass = style({
-	display: "block",
-	textBox: "trim-both cap alphabetic",
-})
-
-/** `root` on the outer `<span>` (circle; colors seeded from `name`, dimensions from `size`, no state); `initials` on the inner `<span>` holding the letters. */
+/** Static StyleX styles for `Avatar`. Pass to `stylex.props(...)`. */
 export const avatarStyles = {
-	root: memoize(({ name, size = "sm" }: { name: string; size?: AvatarSize }) =>
-		avatarClass(name, size),
-	),
-	initials: initialsClass,
+	root: ({ name, size = "sm" }: { name: string; size?: AvatarSize }) =>
+		[
+			styles.rootBase,
+			paletteStyles[avatarPaletteKey(name)],
+			sizeStyles[size],
+		] as const,
+	initials: styles.initials,
 } as const
 
-export function Avatar({ name, size = "sm", className }: AvatarProps) {
-	const avatarClassName = useStyles(avatarStyles.root({ name, size }))
-	const initialsClassName = useStyles(avatarStyles.initials)
-
+export function Avatar({ name, size = "sm", style }: AvatarProps) {
 	return (
 		<span
-			className={joinClassNames(avatarClassName, className)}
+			{...stylex.props(
+				styles.rootBase,
+				paletteStyles[avatarPaletteKey(name)],
+				sizeStyles[size],
+				style,
+			)}
 			aria-hidden="true"
 		>
-			<span className={initialsClassName}>{initials(name)}</span>
+			<span {...stylex.props(styles.initials)}>{initials(name)}</span>
 		</span>
 	)
-}
-
-function joinClassNames(...classNames: Array<string | undefined>) {
-	return classNames.filter(Boolean).join(" ")
 }

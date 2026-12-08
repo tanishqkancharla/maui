@@ -1,3 +1,5 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import {
 	Label as RACLabel,
 	Slider as RACSlider,
@@ -6,103 +8,114 @@ import {
 	SliderTrack,
 	type SliderProps as RACSliderProps,
 } from "react-aria-components"
-import { defineVars, style, useStyles } from "purse-styles"
-import { LARGE_SCALE } from "../theme/dataScale"
-import { colors } from "../tokens/colors"
-import { focusRing } from "../tokens/focusRing"
-import { shadowVars } from "../tokens/shadow"
-import { labelText } from "./labelPurseShim"
+import { textStyles } from "../styles/presets"
+import { colors, controlSize, shadows } from "../tokens/tokens.stylex"
 
-type SliderProps = Omit<
+export type SliderProps = Omit<
 	RACSliderProps<number>,
 	"children" | "className" | "style"
 > & {
 	label: string
+	style?: StyleXStyles
 }
 
-const sliderSize = defineVars({
-	thumb: { default: "12px", [LARGE_SCALE]: "20px" },
-	track: { default: "18px", [LARGE_SCALE]: "40px" },
-})
-
-const root = style({ width: "240px" })
-
-const header = style({
-	display: "flex",
-	alignItems: "center",
-	justifyContent: "space-between",
-	marginBottom: "10px",
-})
-
-const track = style({
-	position: "relative",
-	height: sliderSize.track,
-	"&::before": {
-		content: '""',
+const styles = stylex.create({
+	root: {
+		width: 240,
+	},
+	header: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "space-between",
+		marginBottom: 10,
+	},
+	track: {
+		position: "relative",
+		height: controlSize.sliderTrack,
+		"::before": {
+			content: '""',
+			position: "absolute",
+			top: "calc(50% - 2px)",
+			left: 0,
+			right: 0,
+			height: 4,
+			borderRadius: 999,
+			backgroundColor: colors.gray6,
+		},
+	},
+	fill: {
 		position: "absolute",
 		top: "calc(50% - 2px)",
 		left: 0,
-		right: 0,
-		height: "4px",
-		borderRadius: "999px",
-		background: colors.gray[6],
+		height: 4,
+		borderRadius: 999,
+		backgroundColor: colors.accent10,
+	},
+	fillWidth: (percent: string) => ({
+		width: percent,
+	}),
+	thumb: {
+		top: "50%",
+		width: controlSize.sliderThumb,
+		height: controlSize.sliderThumb,
+		borderRadius: "100%",
+		backgroundColor: "#ffffff",
+		boxShadow: shadows.control,
+		outline: "none",
+	},
+	thumbDragging: {
+		backgroundColor: colors.accent11,
+	},
+	thumbFocusVisible: {
+		boxShadow: shadows.focusRingControl,
 	},
 })
 
-const fill = style({
-	position: "absolute",
-	top: "calc(50% - 2px)",
-	left: 0,
-	height: "4px",
-	borderRadius: "999px",
-	background: colors.accent[10],
-})
-
-const thumb = style(focusRing("&[data-focus-visible]", shadowVars.control), {
-	top: "50%",
-	width: sliderSize.thumb,
-	height: sliderSize.thumb,
-	borderRadius: "100%",
-	background: "#ffffff",
-	boxShadow: shadowVars.control,
-	"&[data-dragging]": {
-		background: colors.accent[11],
-	},
-})
-
-/** Slider parts: `root` RAC `Slider`, `header` div holding the label and output, `label` RAC `Label` and RAC `SliderOutput`, `track` RAC `SliderTrack` (draws the rail in `::before`), `fill` a div in the track whose inline `width` you set from `state.getThumbPercent(0)`, `thumb` RAC `SliderThumb` (`[data-focus-visible]`, `[data-dragging]`). */
+/** Static StyleX parts for `Slider`. Pass to `stylex.props(...)`. */
 export const sliderStyles = {
-	root,
-	header,
-	label: labelText,
-	track,
-	fill,
-	thumb,
+	root: styles.root,
+	header: styles.header,
+	label: textStyles.label,
+	track: styles.track,
+	fill: styles.fill,
+	thumb: styles.thumb,
+	thumbDragging: styles.thumbDragging,
+	thumbFocusVisible: styles.thumbFocusVisible,
 } as const
 
-export function Slider(props: SliderProps) {
-	const { label, ...sliderProps } = props
-	const className = useStyles(sliderStyles.root)
-	const headerClassName = useStyles(sliderStyles.header)
-	const labelClassName = useStyles(sliderStyles.label)
-	const trackClassName = useStyles(sliderStyles.track)
-	const fillClassName = useStyles(sliderStyles.fill)
-	const thumbClassName = useStyles(sliderStyles.thumb)
+export function Slider({ label, style, ...sliderProps }: SliderProps) {
+	const rootSx = stylex.props(styles.root, style)
+	const labelSx = stylex.props(textStyles.label)
+	const trackSx = stylex.props(styles.track)
 
 	return (
-		<RACSlider {...sliderProps} className={className}>
-			<div className={headerClassName}>
-				<RACLabel className={labelClassName}>{label}</RACLabel>
-				<SliderOutput className={labelClassName} />
+		<RACSlider
+			{...sliderProps}
+			className={rootSx.className ?? ""}
+			style={rootSx.style}
+		>
+			<div {...stylex.props(styles.header)}>
+				<RACLabel className={labelSx.className ?? ""}>{label}</RACLabel>
+				<SliderOutput className={labelSx.className ?? ""} />
 			</div>
-			<SliderTrack className={trackClassName}>
+			<SliderTrack className={trackSx.className ?? ""}>
 				{({ state }) => (
 					<>
 						<div
-							className={fillClassName}
-							style={{ width: `${state.getThumbPercent(0) * 100}%` }}
+							{...stylex.props(
+								styles.fill,
+								styles.fillWidth(`${state.getThumbPercent(0) * 100}%`),
+							)}
 						/>
-						<SliderThumb className={thumbClassName} />
+						<SliderThumb
+							className={({ isDragging, isFocusVisible }) =>
+								stylex.props(
+									styles.thumb,
+									isDragging && styles.thumbDragging,
+									isFocusVisible && styles.thumbFocusVisible,
+								).className ?? ""
+							}
+						/>
 					</>
 				)}
 			</SliderTrack>

@@ -1,11 +1,19 @@
+import * as stylex from "@stylexjs/stylex"
 import { Badge } from "../components/Badge"
 import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
 import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
+import { colors } from "../tokens/tokens.stylex"
 
-import { colors } from "../tokens/colors"
+const badgePageStyles = stylex.create({
+	featured: {
+		backgroundColor: colors.accent4,
+		color: colors.accent11,
+	},
+})
+
 export function BadgePage() {
 	return (
 		<Prose style={pageStyles.prose}>
@@ -28,14 +36,7 @@ export function BadgePage() {
 
 			<H3>Custom color</H3>
 			<Panel>
-				<Badge
-					style={{
-						backgroundColor: colors.accent[4],
-						color: colors.accent[11],
-					}}
-				>
-					Featured
-				</Badge>
+				<Badge style={badgePageStyles.featured}>Featured</Badge>
 			</Panel>
 		</Prose>
 	)

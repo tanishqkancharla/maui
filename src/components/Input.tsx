@@ -1,12 +1,13 @@
 import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { useRef, useState, type Ref } from "react"
-import { fonts, space } from "../tokens/tokens.stylex"
 import {
-	AriaNumberFieldProps,
-	AriaSearchFieldProps,
-	AriaTextFieldOptions,
+	type AriaNumberFieldProps,
+	type AriaSearchFieldProps,
+	type AriaTextFieldOptions,
 	mergeProps,
 	useButton,
+	useFocusRing,
 	useLocale,
 	useNumberField,
 	useObjectRef,
@@ -14,80 +15,245 @@ import {
 	useTextField,
 } from "react-aria"
 import { useNumberFieldState, useSearchFieldState } from "react-stately"
-import { defineVars, style, useStyles } from "purse-styles"
-import { LARGE_SCALE } from "../theme/dataScale"
 import {
-	backgroundColor,
-	surfaceMixPercent,
-	surfaceWash,
-} from "../tokens/background"
-import { colors } from "../tokens/colors"
-import { focusRing } from "../tokens/focusRing"
-import { radius } from "../tokens/radius"
-import { shadow, shadowVars } from "../tokens/shadow"
-import { controlSize, iconSizeValues } from "../tokens/sizing"
-import { spacing } from "../tokens/spacing"
-import { monospace, text } from "../tokens/text"
+	textSansStyles,
+	textSizeStyleMap,
+	textStyles,
+} from "../styles/presets"
+import {
+	colors,
+	controlSize,
+	fonts,
+	radius,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
 import { CircleX, Minus, Plus } from "../icons"
-import { memoize } from "../utils/memoize"
 import { Kbd } from "./Code"
 
-const inputText = text({ size: "sm", fontWeight: 400, color: "highContrast" })
-const numberFieldDivider = `color-mix(in oklch, ${colors.gray[12]} 5%, ${backgroundColor.element})`
-
-const inputClass = style(
-	inputText,
-	focusRing("&:focus-visible", shadowVars.control),
-	radius.sm,
-	spacing.padding({ x: 4, y: 2 }),
-	shadow.control,
-	{
+const styles = stylex.create({
+	input: {
+		borderRadius: radius.sm,
+		paddingInline: space.s4,
+		paddingBlock: space.s2,
+		boxShadow: {
+			default: shadows.control,
+			":focus-visible": shadows.focusRingControl,
+		},
+		outline: "none",
 		width: "100%",
 		minWidth: 0,
 		height: controlSize.height,
-		color: colors.gray[12],
-		border: "none",
-		background: backgroundColor.element,
-		"&:disabled": {
-			color: colors.gray[8],
-			background: colors.gray[2],
+		color: {
+			default: colors.gray12,
+			":disabled": colors.gray8,
 		},
-		"&[aria-invalid='true']:not(:focus-visible)": {
-			boxShadow: `0 0 0 1px light-dark(#ce2c31, #e5484d), ${shadowVars.control}`,
+		borderWidth: 0,
+		borderStyle: "none",
+		backgroundColor: {
+			default: colors.bgElement,
+			":disabled": colors.gray2,
 		},
-		"&::placeholder": {
+		"::placeholder": {
 			fontStyle: "italic",
-			color: colors.gray[8],
+			color: colors.gray8,
 		},
 	},
-)
-
-const smallInputClass = style(spacing.padding({ x: 3 }), {
-	height: controlSize.smHeight,
-	paddingBlock: 0,
-})
-
-const fieldClass = style({
-	display: "flex",
-	flexDirection: "column",
-	gap: spacing.value(2),
-	width: "100%",
-	minWidth: 0,
-})
-
-const errorClass = style(
-	text({ size: "xs", fontWeight: 400, color: "highContrast" }),
-	{
-		color: "light-dark(#ce2c31, #e5484d)",
+	inputInvalid: {
+		boxShadow: {
+			default: shadows.invalidControl,
+			":focus-visible": shadows.focusRingControl,
+		},
 	},
-)
+	smallInput: {
+		paddingInline: space.s3,
+		paddingBlock: 0,
+		height: controlSize.smHeight,
+	},
+	inputWithHint: {
+		paddingRight: 28,
+	},
+	field: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s2,
+		width: "100%",
+		minWidth: 0,
+	},
+	error: {
+		color: colors.invalidBorder,
+	},
+	frame: {
+		position: "relative",
+		width: "100%",
+	},
+	keyboardHint: {
+		fontFamily: fonts.mono,
+		fontVariantNumeric: "tabular-nums",
+		fontFeatureSettings: '"ss05" 1',
+		position: "absolute",
+		top: "50%",
+		right: space.s4,
+		transform: "translateY(-50%)",
+		pointerEvents: "none",
+	},
+	searchRoot: {
+		position: "relative",
+		width: "100%",
+	},
+	searchInput: {
+		paddingRight: controlSize.searchPadding,
+		appearance: "none",
+	},
+	searchClear: {
+		position: "absolute",
+		top: "50%",
+		right: controlSize.searchClearInset,
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		width: controlSize.searchClearSize,
+		height: controlSize.searchClearSize,
+		transform: "translateY(-50%)",
+		zIndex: 2,
+		borderWidth: 0,
+		borderStyle: "none",
+		borderRadius: "50%",
+		backgroundColor: "transparent",
+		color: {
+			default: colors.gray9,
+			":hover": colors.gray12,
+		},
+		paddingTop: 0,
+		paddingRight: 0,
+		paddingBottom: 0,
+		paddingLeft: 0,
+		outline: "none",
+		boxShadow: {
+			default: null,
+			":focus-visible": shadows.focusRing,
+		},
+	},
+	numberRoot: {
+		borderRadius: radius.sm,
+		boxShadow: shadows.control,
+		display: "flex",
+		alignItems: "center",
+		width: "100%",
+		height: controlSize.height,
+		overflow: "hidden",
+		color: colors.gray12,
+		backgroundColor: colors.bgElement,
+	},
+	numberRootDisabled: {
+		color: colors.gray8,
+		backgroundColor: colors.gray2,
+	},
+	numberRootInvalid: {
+		boxShadow: shadows.invalidControl,
+	},
+	numberRootFocusVisible: {
+		boxShadow: shadows.focusRingControl,
+	},
+	numberInput: {
+		paddingInline: space.s4,
+		paddingBlock: space.s2,
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: "auto",
+		width: "100%",
+		minWidth: 0,
+		color: "inherit",
+		borderWidth: 0,
+		borderStyle: "none",
+		outline: "none",
+		backgroundColor: "transparent",
+		"::placeholder": {
+			fontStyle: "italic",
+			color: colors.gray8,
+		},
+	},
+	numberStepper: {
+		display: "flex",
+		alignSelf: "stretch",
+	},
+	numberStepButton: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		width: controlSize.numberStepperWidth,
+		borderWidth: 0,
+		borderStyle: "none",
+		borderLeftWidth: 1,
+		borderLeftStyle: "solid",
+		borderLeftColor: colors.border,
+		backgroundColor: {
+			default: "transparent",
+			":hover:not(:disabled)": colors.bgElementHover,
+			":active:not(:disabled)": colors.bgElementHover,
+		},
+		color: {
+			default: colors.gray11,
+			":disabled": colors.gray8,
+		},
+		paddingTop: 0,
+		paddingRight: 0,
+		paddingBottom: 0,
+		paddingLeft: 0,
+		outline: "none",
+	},
+	numberStepButtonFirst: {
+		borderRadius: 0,
+	},
+	numberStepButtonLast: {
+		borderTopRightRadius: 4,
+		borderBottomRightRadius: 4,
+	},
+	quietInput: {
+		borderRadius: radius.sm,
+		paddingInline: space.s4,
+		paddingBlock: space.s2,
+		width: "100%",
+		minWidth: 0,
+		height: controlSize.height,
+		color: {
+			default: colors.gray12,
+			":disabled": colors.gray8,
+		},
+		backgroundColor: {
+			default: "transparent",
+			":hover:not(:disabled)": colors.surfaceHoverWash,
+			":disabled": colors.gray2,
+		},
+		borderWidth: 0,
+		borderStyle: "none",
+		outline: "none",
+		boxShadow: {
+			default: null,
+			":focus-visible": shadows.focusRing,
+		},
+		"::placeholder": {
+			fontStyle: "italic",
+			color: colors.gray8,
+		},
+	},
+	quietInputInvalid: {
+		boxShadow: {
+			default: shadows.invalid,
+			":focus-visible": shadows.focusRing,
+		},
+	},
+})
 
 type KeyboardHintProps = {
 	/** A single-character shortcut displayed at the inline end while unfocused. */
 	keyboardHint?: string
 }
 
-type BaseTextFieldProps = AriaTextFieldOptions<"input"> & KeyboardHintProps
+type BaseTextFieldProps = AriaTextFieldOptions<"input"> &
+	KeyboardHintProps & {
+		style?: StyleXStyles
+	}
 export type TextFieldSize = "default" | "sm"
 export type TextFieldProps = BaseTextFieldProps & {
 	/** `sm` matches `Button size="sm"` for dense rows such as tree items. */
@@ -97,27 +263,11 @@ export type TextFieldProps = BaseTextFieldProps & {
 export type SearchFieldProps = AriaSearchFieldProps &
 	KeyboardHintProps & {
 		"aria-keyshortcuts"?: string
+		style?: StyleXStyles
 	}
-
-const inputFrameClass = style({
-	position: "relative",
-	width: "100%",
-})
-
-const inputWithHintClass = style({
-	paddingRight: "28px",
-})
-
-const keyboardHintClass = style(
-	monospace,
-	{
-		position: "absolute",
-		top: "50%",
-		right: spacing.value(4),
-		transform: "translateY(-50%)",
-		pointerEvents: "none",
-	},
-)
+export type NumberFieldProps = AriaNumberFieldProps & {
+	style?: StyleXStyles
+}
 
 function useKeyboardHint() {
 	const [isFocused, setIsFocused] = useState(false)
@@ -130,44 +280,35 @@ function useKeyboardHint() {
 	}
 }
 
-const keyboardHintSx = stylex.create({
-	root: {
-		fontFamily: fonts.mono,
-		fontVariantNumeric: "tabular-nums",
-		fontFeatureSettings: '"ss05" 1',
-		position: "absolute",
-		top: "50%",
-		right: space.s4,
-		transform: "translateY(-50%)",
-		pointerEvents: "none",
-	},
-})
-
 function KeyboardHint(props: { children: string }) {
 	return (
-		<Kbd variant="quiet" style={keyboardHintSx.root} aria-hidden="true">
+		<Kbd variant="quiet" style={styles.keyboardHint} aria-hidden="true">
 			{props.children}
 		</Kbd>
 	)
 }
 
-/** `root` on the field wrapper; `input` on RAC `Input` (`:hover`, `:disabled`, `aria-invalid`, `:focus-visible`, `::placeholder`); `frame` wraps the input when a keyboard hint is shown; `keyboardHint` on a Maui `Kbd variant="quiet"` inside `frame`; `error` on RAC `FieldError`. */
+/** Static StyleX parts for `TextField`. Pass to `stylex.props(...)`. */
 export const textFieldStyles = {
-	root: fieldClass,
-	input: memoize(
-		({
-			size = "default",
-			keyboardHint,
-		}: Pick<TextFieldProps, "size" | "keyboardHint"> = {}) =>
-			style(
-				inputClass,
-				size === "sm" && smallInputClass,
-				keyboardHint ? inputWithHintClass : undefined,
-			),
-	),
-	frame: inputFrameClass,
-	keyboardHint: keyboardHintClass,
-	error: errorClass,
+	root: styles.field,
+	input: ({
+		size = "default",
+		keyboardHint,
+		isInvalid,
+	}: Pick<TextFieldProps, "size" | "keyboardHint"> & {
+		isInvalid?: boolean
+	} = {}) =>
+		[
+			textSansStyles.root,
+			textSizeStyleMap.sm,
+			styles.input,
+			isInvalid && styles.inputInvalid,
+			size === "sm" && styles.smallInput,
+			Boolean(keyboardHint) && styles.inputWithHint,
+		] as const,
+	frame: styles.frame,
+	keyboardHint: styles.keyboardHint,
+	error: [textSansStyles.root, textSizeStyleMap.xs, styles.error] as const,
 } as const
 
 export function TextField(props: TextFieldProps) {
@@ -175,6 +316,7 @@ export function TextField(props: TextFieldProps) {
 		keyboardHint,
 		size = "default",
 		ref: forwardedRef,
+		style,
 		...fieldProps
 	} = props
 	const ref = useObjectRef(forwardedRef)
@@ -186,10 +328,6 @@ export function TextField(props: TextFieldProps) {
 		validationDetails,
 	} = useTextField(fieldProps, ref)
 	const { isFocused, focusProps } = useKeyboardHint()
-	const frameClassName = useStyles(textFieldStyles.frame)
-	const fieldClassName = useStyles(textFieldStyles.root)
-	const errorClassName = useStyles(textFieldStyles.error)
-	const className = useStyles(textFieldStyles.input({ size, keyboardHint }))
 	const errorMessage =
 		typeof fieldProps.errorMessage === "function"
 			? fieldProps.errorMessage({
@@ -200,13 +338,21 @@ export function TextField(props: TextFieldProps) {
 			: fieldProps.errorMessage
 	const input = (
 		<input
-			className={className}
-			ref={ref}
 			{...mergeProps(inputProps, focusProps)}
+			ref={ref}
+			{...stylex.props(
+				textSansStyles.root,
+				textSizeStyleMap.sm,
+				styles.input,
+				isInvalid && styles.inputInvalid,
+				size === "sm" && styles.smallInput,
+				Boolean(keyboardHint) && styles.inputWithHint,
+				!keyboardHint && style,
+			)}
 		/>
 	)
 	const control = keyboardHint ? (
-		<div className={frameClassName}>
+		<div {...stylex.props(styles.frame, style)}>
 			{input}
 			{!isFocused ? <KeyboardHint>{keyboardHint}</KeyboardHint> : null}
 		</div>
@@ -220,10 +366,17 @@ export function TextField(props: TextFieldProps) {
 	// not lose focus, when the error appears or disappears while typing. Spans
 	// keep the field valid inside a <label>.
 	return (
-		<span className={fieldClassName}>
+		<span {...stylex.props(styles.field)}>
 			{control}
 			{showError ? (
-				<span {...errorMessageProps} className={errorClassName}>
+				<span
+					{...errorMessageProps}
+					{...stylex.props(
+						textSansStyles.root,
+						textSizeStyleMap.xs,
+						styles.error,
+					)}
+				>
 					{errorMessage}
 				</span>
 			) : null}
@@ -231,75 +384,43 @@ export function TextField(props: TextFieldProps) {
 	)
 }
 
-const searchFieldSize = defineVars({
-	clearSize: { default: "16px", [LARGE_SCALE]: "40px" },
-	clearInset: { default: "6px", [LARGE_SCALE]: "0px" },
-	padding: { default: "30px", [LARGE_SCALE]: "40px" },
-})
-
-const searchFieldClass = style(focusRing("& button:focus-visible"), {
-	position: "relative",
-	width: "100%",
-	"& input": {
-		paddingRight: searchFieldSize.padding,
-		appearance: "none",
-	},
-	"& input::-webkit-search-cancel-button": {
-		appearance: "none",
-	},
-	"& button": {
-		position: "absolute",
-		top: "50%",
-		right: searchFieldSize.clearInset,
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		width: searchFieldSize.clearSize,
-		height: searchFieldSize.clearSize,
-		transform: "translateY(-50%)",
-		zIndex: 2,
-		border: "none",
-		borderRadius: "50%",
-		background: "transparent",
-		color: colors.gray[9],
-		padding: 0,
-	},
-	"& button svg": {
-		width: iconSizeValues.sm,
-		height: iconSizeValues.sm,
-	},
-	"& button:hover": {
-		color: colors.gray[12],
-	},
-})
-
-/** `root` on a wrapper around the input and clear button; it styles its descendant `input` and `button` (the clear button), so it needs that markup; `input` on RAC `Input` (same states as `textFieldStyles.input`); `keyboardHint` on a Maui `Kbd variant="quiet"` inside `root`. */
+/** Static StyleX parts for `SearchField`. Pass to `stylex.props(...)`. */
 export const searchFieldStyles = {
-	root: searchFieldClass,
-	input: inputClass,
-	keyboardHint: keyboardHintClass,
+	root: styles.searchRoot,
+	input: [
+		textSansStyles.root,
+		textSizeStyleMap.sm,
+		styles.input,
+		styles.searchInput,
+	] as const,
+	clear: styles.searchClear,
+	keyboardHint: styles.keyboardHint,
 } as const
 
 export function SearchField(props: SearchFieldProps) {
 	const {
 		keyboardHint,
 		"aria-keyshortcuts": ariaKeyShortcuts,
+		style,
 		...fieldProps
 	} = props
 	const ref = useRef<HTMLInputElement>(null)
 	const state = useSearchFieldState(fieldProps)
 	const { inputProps } = useSearchField(fieldProps, state, ref)
 	const { isFocused, focusProps } = useKeyboardHint()
-	const inputClassName = useStyles(searchFieldStyles.input)
-	const searchClassName = useStyles(searchFieldStyles.root)
 
 	return (
-		<div className={searchClassName}>
+		<div {...stylex.props(styles.searchRoot, style)}>
 			<input
-				className={inputClassName}
-				ref={ref}
 				{...mergeProps(inputProps, focusProps)}
+				ref={ref}
 				aria-keyshortcuts={ariaKeyShortcuts}
+				{...stylex.props(
+					textSansStyles.root,
+					textSizeStyleMap.sm,
+					styles.input,
+					styles.searchInput,
+				)}
 			/>
 			{keyboardHint && !isFocused && state.value === "" ? (
 				<KeyboardHint>{keyboardHint}</KeyboardHint>
@@ -310,104 +431,41 @@ export function SearchField(props: SearchFieldProps) {
 					type="button"
 					onMouseDown={(event) => event.preventDefault()}
 					onClick={() => state.setValue("")}
+					{...stylex.props(styles.searchClear)}
 				>
-					<CircleX />
+					<CircleX size="sm" />
 				</button>
 			)}
 		</div>
 	)
 }
 
-const numberFieldSize = defineVars({
-	stepperWidth: { default: "24px", [LARGE_SCALE]: "40px" },
-})
-
-const numberFieldClass = style(
-	focusRing("&:has(:focus-visible)", shadowVars.control),
-	radius.sm,
-	shadow.control,
-	{
-		display: "flex",
-		alignItems: "center",
-		width: "100%",
-		height: controlSize.height,
-		overflow: "hidden",
-		color: colors.gray[12],
-		background: backgroundColor.element,
-		"&:has(input:disabled)": {
-			color: colors.gray[8],
-			background: colors.gray[2],
-		},
-		"&:has(input[aria-invalid='true']):not(:has(:focus-visible))": {
-			boxShadow: `0 0 0 1px light-dark(#ce2c31, #e5484d), ${shadowVars.control}`,
-		},
-		"& .number-stepper": {
-			display: "flex",
-			alignSelf: "stretch",
-		},
-		"& button": {
-			display: "flex",
-			placeItems: "center",
-			justifyContent: "center",
-			width: numberFieldSize.stepperWidth,
-			border: "none",
-			borderLeft: `1px solid ${numberFieldDivider}`,
-			background: "transparent",
-			color: colors.gray[11],
-			padding: 0,
-		},
-		"& button:first-child": {
-			borderRadius: 0,
-		},
-		"& button:last-child": {
-			borderTopRightRadius: "4px",
-			borderBottomRightRadius: "4px",
-		},
-		"& button svg": {
-			width: iconSizeValues.xs,
-			height: iconSizeValues.xs,
-		},
-		"& button:hover:not(:disabled), & button:active:not(:disabled)": {
-			background: backgroundColor.elementHover,
-		},
-		"& button:disabled": {
-			color: colors.gray[8],
-		},
-	},
-)
-
-const numberInputClass = style(
-	text({ size: "sm", fontWeight: 400, color: "highContrast", tabular: true }),
-	spacing.padding({ x: 4, y: 2 }),
-	{
-		flex: "1 1 auto",
-		width: "100%",
-		minWidth: 0,
-		color: "inherit",
-		border: "none",
-		outline: "none",
-		background: "transparent",
-		"&::placeholder": {
-			fontStyle: "italic",
-			color: colors.gray[8],
-		},
-	},
-)
-
-/** `root` on RAC `Group`; keys off `:has(:focus-visible)`, `:has(input:disabled)`, `:has(input[aria-invalid='true'])` and styles descendant `button`s inside a `.number-stepper` wrapper, so it needs that markup; `input` on RAC `Input` (`:hover`, `:disabled`, `::placeholder`). */
+/** Static StyleX parts for `NumberField`. Pass to `stylex.props(...)`. */
 export const numberFieldStyles = {
-	root: numberFieldClass,
-	input: numberInputClass,
+	root: styles.numberRoot,
+	input: [
+		textSansStyles.root,
+		textSizeStyleMap.sm,
+		textStyles.tabular,
+		styles.numberInput,
+	] as const,
+	stepper: styles.numberStepper,
+	stepButton: styles.numberStepButton,
 } as const
 
-export function NumberField(props: AriaNumberFieldProps) {
+export function NumberField({ style, ...props }: NumberFieldProps) {
 	const ref = useRef<HTMLInputElement>(null)
 	const incrementRef = useRef<HTMLButtonElement>(null)
 	const decrementRef = useRef<HTMLButtonElement>(null)
 	const { locale } = useLocale()
 	const state = useNumberFieldState({ ...props, locale })
-	const { inputProps, groupProps, incrementButtonProps, decrementButtonProps } =
-		useNumberField(props, state, ref)
+	const {
+		inputProps,
+		groupProps,
+		incrementButtonProps,
+		decrementButtonProps,
+		isInvalid,
+	} = useNumberField(props, state, ref)
 	const { buttonProps: incrementProps } = useButton(
 		incrementButtonProps,
 		incrementRef,
@@ -416,82 +474,105 @@ export function NumberField(props: AriaNumberFieldProps) {
 		decrementButtonProps,
 		decrementRef,
 	)
-	const inputClassName = useStyles(numberFieldStyles.input)
-	const numberClassName = useStyles(numberFieldStyles.root)
+	const { isFocusVisible, focusProps: ringFocusProps } = useFocusRing({
+		within: true,
+	})
 
 	return (
-		<div className={numberClassName} {...groupProps}>
-			<input className={inputClassName} ref={ref} {...inputProps} />
-			<div className="number-stepper">
-				<button {...decrementProps} ref={decrementRef} type="button">
-					<Minus />
+		<div
+			{...mergeProps(groupProps, ringFocusProps)}
+			{...stylex.props(
+				styles.numberRoot,
+				props.isDisabled && styles.numberRootDisabled,
+				isInvalid && !isFocusVisible && styles.numberRootInvalid,
+				isFocusVisible && styles.numberRootFocusVisible,
+				style,
+			)}
+		>
+			<input
+				ref={ref}
+				{...inputProps}
+				{...stylex.props(
+					textSansStyles.root,
+					textSizeStyleMap.sm,
+					textStyles.tabular,
+					styles.numberInput,
+				)}
+			/>
+			<div {...stylex.props(styles.numberStepper)}>
+				<button
+					{...decrementProps}
+					ref={decrementRef}
+					type="button"
+					{...stylex.props(
+						styles.numberStepButton,
+						styles.numberStepButtonFirst,
+					)}
+				>
+					<Minus size="xs" />
 				</button>
-				<button {...incrementProps} ref={incrementRef} type="button">
-					<Plus />
+				<button
+					{...incrementProps}
+					ref={incrementRef}
+					type="button"
+					{...stylex.props(
+						styles.numberStepButton,
+						styles.numberStepButtonLast,
+					)}
+				>
+					<Plus size="xs" />
 				</button>
 			</div>
 		</div>
 	)
 }
 
-const quietInputClass = style(
-	inputText,
-	focusRing(),
-	radius.sm,
-	spacing.padding({ x: 4, y: 2 }),
-	{
-		width: "100%",
-		minWidth: 0,
-		height: controlSize.height,
-		color: colors.gray[12],
-		background: "transparent",
-		border: "none",
-		"&:hover:not(:disabled)": {
-			background: surfaceWash(colors.gray[12], surfaceMixPercent.hover),
-		},
-		"&:disabled": {
-			color: colors.gray[8],
-			background: colors.gray[2],
-		},
-		"&[aria-invalid='true']:not(:focus-visible)": {
-			boxShadow: "0 0 0 1px light-dark(#ce2c31, #e5484d)",
-		},
-		"&::placeholder": {
-			fontStyle: "italic",
-			color: colors.gray[8],
-		},
-	},
-)
-
-/** `input` on RAC `Input` (`:hover`, `:disabled`, `aria-invalid`, `:focus-visible`, `::placeholder`) and is the root when there is no keyboard hint; `frame` wraps the input when a keyboard hint is shown; `keyboardHint` on a Maui `Kbd variant="quiet"` inside `frame`. */
+/** Static StyleX parts for `QuietTextField`. Pass to `stylex.props(...)`. */
 export const quietTextFieldStyles = {
-	input: memoize(
-		({ keyboardHint }: Pick<BaseTextFieldProps, "keyboardHint"> = {}) =>
-			style(quietInputClass, keyboardHint ? inputWithHintClass : undefined),
-	),
-	frame: inputFrameClass,
-	keyboardHint: keyboardHintClass,
+	input: ({
+		keyboardHint,
+		isInvalid,
+	}: Pick<BaseTextFieldProps, "keyboardHint"> & {
+		isInvalid?: boolean
+	} = {}) =>
+		[
+			textSansStyles.root,
+			textSizeStyleMap.sm,
+			styles.quietInput,
+			isInvalid && styles.quietInputInvalid,
+			Boolean(keyboardHint) && styles.inputWithHint,
+		] as const,
+	frame: styles.frame,
+	keyboardHint: styles.keyboardHint,
 } as const
 
-export function QuietTextField(props: BaseTextFieldProps) {
-	const { keyboardHint, ...fieldProps } = props
+export function QuietTextField({
+	keyboardHint,
+	style,
+	...fieldProps
+}: BaseTextFieldProps) {
 	const ref = useRef<HTMLInputElement>(null)
-	const { inputProps } = useTextField(fieldProps, ref)
+	const { inputProps, isInvalid } = useTextField(fieldProps, ref)
 	const { isFocused, focusProps } = useKeyboardHint()
-	const frameClassName = useStyles(quietTextFieldStyles.frame)
-	const className = useStyles(quietTextFieldStyles.input({ keyboardHint }))
 	const input = (
 		<input
-			className={className}
-			ref={ref}
 			{...mergeProps(inputProps, focusProps)}
+			ref={ref}
+			{...stylex.props(
+				textSansStyles.root,
+				textSizeStyleMap.sm,
+				styles.quietInput,
+				isInvalid && styles.quietInputInvalid,
+				Boolean(keyboardHint) && styles.inputWithHint,
+				!keyboardHint && style,
+			)}
 		/>
 	)
 
 	if (!keyboardHint) return input
 
 	return (
-		<div className={frameClassName}>
+		<div {...stylex.props(styles.frame, style)}>
 			{input}
 			{!isFocused ? <KeyboardHint>{keyboardHint}</KeyboardHint> : null}
 		</div>

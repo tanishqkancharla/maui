@@ -1,8 +1,8 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { useEffect, useRef } from "react"
-import { style, useStyles } from "purse-styles"
-import { colors } from "../tokens/colors"
-import { iconSizeValues, type IconSize } from "../tokens/sizing"
-import { cls } from "../utils/cls"
+import type { IconSize } from "../icons/createIcon"
+import { colors, iconSize } from "../tokens/tokens.stylex"
 
 // Geometry is in a 24×24 viewBox. Spokes end this far from the center.
 const VIEWBOX_CENTER = 12
@@ -31,8 +31,45 @@ export type ActivityIndicatorProps = {
 	/** Icon t-shirt size, or a custom CSS length. Defaults to 1em. */
 	size?: IconSize | (string & {})
 	variant?: ActivityIndicatorVariant
-	className?: string
+	style?: StyleXStyles
 	"aria-label"?: string
+}
+
+const styles = stylex.create({
+	root: {
+		display: "inline-flex",
+		verticalAlign: "-0.125em",
+		flexShrink: 0,
+	},
+	customSize: (dimension: string) => ({
+		width: dimension,
+		height: dimension,
+	}),
+})
+
+const variantStyles = stylex.create({
+	primary: {
+		color: "currentColor",
+	},
+	accent: {
+		color: colors.accent10,
+	},
+	muted: {
+		color: colors.gray11,
+	},
+})
+
+const sizeStyles = stylex.create({
+	"2xs": { width: iconSize["2xs"], height: iconSize["2xs"] },
+	xs: { width: iconSize.xs, height: iconSize.xs },
+	sm: { width: iconSize.sm, height: iconSize.sm },
+	md: { width: iconSize.md, height: iconSize.md },
+	lg: { width: iconSize.lg, height: iconSize.lg },
+	xl: { width: iconSize.xl, height: iconSize.xl },
+})
+
+function isIconSize(value: string): value is IconSize {
+	return Object.hasOwn(sizeStyles, value)
 }
 
 /**
@@ -43,14 +80,10 @@ export type ActivityIndicatorProps = {
 export function ActivityIndicator({
 	size = "1em",
 	variant = "accent",
-	className,
+	style,
 	"aria-label": ariaLabel = "Loading",
 }: ActivityIndicatorProps) {
 	const svgRef = useRef<SVGSVGElement>(null)
-	const rootClassName = useStyles(rootClass, variantStyles[variant])
-	const dimension = Object.hasOwn(iconSizeValues, size)
-		? iconSizeValues[size as IconSize]
-		: size
 
 	useEffect(() => {
 		const animation = svgRef.current?.animate(
@@ -68,8 +101,12 @@ export function ActivityIndicator({
 		<span
 			role="status"
 			aria-label={ariaLabel}
-			className={cls(rootClassName, className)}
-			style={{ width: dimension, height: dimension }}
+			{...stylex.props(
+				styles.root,
+				variantStyles[variant],
+				isIconSize(size) ? sizeStyles[size] : styles.customSize(size),
+				style,
+			)}
 		>
 			<svg
 				ref={svgRef}
@@ -97,21 +134,3 @@ export function ActivityIndicator({
 		</span>
 	)
 }
-
-const variantStyles = {
-	primary: style({
-		color: "currentColor",
-	}),
-	accent: style({
-		color: colors.accent[10],
-	}),
-	muted: style({
-		color: colors.gray[11],
-	}),
-} as const
-
-const rootClass = style({
-	display: "inline-flex",
-	verticalAlign: "-0.125em",
-	flexShrink: 0,
-})

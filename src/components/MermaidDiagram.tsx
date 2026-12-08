@@ -1,12 +1,16 @@
+/// <reference path="../css-modules.d.ts" />
+import "../styles/prose.css"
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { renderMermaidSVG, type RenderOptions } from "beautiful-mermaid"
 import { useMemo, useState, type ComponentPropsWithoutRef } from "react"
-import { style, useStyles } from "purse-styles"
 import { Close, Copy, Fullscreen, LinkIcon } from "../icons/root"
-import { backgroundColor } from "../tokens/background"
-import { colors } from "../tokens/colors"
-import { radius } from "../tokens/radius"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
+import {
+	textColorStyleMap,
+	textSizeStyleMap,
+	textStyles,
+} from "../styles/presets"
+import { colors, radius, space } from "../tokens/tokens.stylex"
 import { cls } from "../utils/cls"
 import { Button } from "./Button"
 import { Dialog } from "./Dialog"
@@ -14,19 +18,20 @@ import { Tooltip } from "./Tooltip"
 
 export type MermaidDiagramProps = Omit<
 	ComponentPropsWithoutRef<"div">,
-	"children"
+	"children" | "className" | "style"
 > & {
 	source: string
+	style?: StyleXStyles
 }
 
 const mauiMermaidTheme = {
-	bg: backgroundColor.app,
-	fg: colors.gray[12],
-	line: colors.gray[8],
-	accent: colors.accent[9],
-	muted: colors.gray[11],
-	surface: backgroundColor.element,
-	border: colors.gray[7],
+	bg: "var(--maui-bg-app)",
+	fg: "var(--maui-gray12)",
+	line: "var(--maui-gray8)",
+	accent: "var(--maui-accent9)",
+	muted: "var(--maui-gray11)",
+	surface: "var(--maui-bg-element)",
+	border: "var(--maui-gray7)",
 	font: "system-ui",
 	transparent: true,
 } satisfies RenderOptions
@@ -43,59 +48,46 @@ export function beautifulMermaidEditorUrl(source: string): string {
 	return `${beautifulMermaidEditor}#${btoa(binary)}`
 }
 
-const containerClass = style({
-	position: "relative",
-	maxWidth: "100%",
-})
-
-const diagramClass = style({
-	maxWidth: "100%",
-	overflowX: "auto",
-	"& svg": {
-		display: "block",
-		height: "auto",
+const styles = stylex.create({
+	container: {
+		position: "relative",
 		maxWidth: "100%",
-		minWidth: "720px",
 	},
-})
-
-const actionsClass = style({
-	position: "absolute",
-	top: spacing.value(3),
-	right: spacing.value(3),
-	zIndex: 1,
-	display: "flex",
-	gap: spacing.value(2),
-})
-
-const dialogContentClass = style({
-	position: "relative",
-	minWidth: 0,
-	paddingTop: spacing.value(16),
-})
-
-const errorClass = style(
-	text({ size: "xs", color: "lowContrast", monospace: true }),
-	spacing.padding({ all: 6 }),
-	radius.sm,
-	{
-		backgroundColor: colors.gray[3],
+	diagram: {
+		maxWidth: "100%",
+		overflowX: "auto",
+	},
+	actions: {
+		position: "absolute",
+		top: space.s3,
+		right: space.s3,
+		zIndex: 1,
+		display: "flex",
+		gap: space.s2,
+	},
+	dialogContent: {
+		position: "relative",
+		minWidth: 0,
+		paddingTop: space.s16,
+	},
+	error: {
+		paddingTop: space.s6,
+		paddingRight: space.s6,
+		paddingBottom: space.s6,
+		paddingLeft: space.s6,
+		borderRadius: radius.sm,
+		backgroundColor: colors.gray3,
 		whiteSpace: "pre-wrap",
 	},
-)
+})
 
 export function MermaidDiagram({
 	source,
-	className,
+	style,
 	"aria-label": ariaLabel = "Mermaid diagram",
 	...props
 }: MermaidDiagramProps) {
 	const [dialogOpen, setDialogOpen] = useState(false)
-	const containerClassName = useStyles(containerClass)
-	const diagramClassName = useStyles(diagramClass)
-	const actionsClassName = useStyles(actionsClass)
-	const dialogContentClassName = useStyles(dialogContentClass)
-	const errorClassName = useStyles(errorClass)
 	const result = useMemo(() => {
 		try {
 			return { svg: renderMermaidSVG(source, mauiMermaidTheme), error: null }
@@ -107,13 +99,17 @@ export function MermaidDiagram({
 		}
 	}, [source])
 
+	const containerSx = stylex.props(styles.container, style)
+	const diagramSx = stylex.props(styles.diagram)
+
 	return (
 		<>
 			<div
 				{...props}
-				className={cls("maui-mermaid-diagram", containerClassName, className)}
+				className={cls("maui-mermaid-diagram", containerSx.className)}
+				style={containerSx.style}
 			>
-				<div className={actionsClassName}>
+				<div {...stylex.props(styles.actions)}>
 					<Tooltip content="Open in Beautiful Mermaid" placement="top">
 						<Button
 							aria-label="Open in Beautiful Mermaid"
@@ -151,13 +147,21 @@ export function MermaidDiagram({
 					</Tooltip>
 				</div>
 				{result.error ? (
-					<div className={errorClassName} role="alert">
+					<div
+						{...stylex.props(
+							textStyles.mono,
+							textSizeStyleMap.xs,
+							textColorStyleMap.lowContrast,
+							styles.error,
+						)}
+						role="alert"
+					>
 						{result.error}
 					</div>
 				) : (
 					<div
 						aria-label={ariaLabel}
-						className={diagramClassName}
+						{...diagramSx}
 						role="img"
 						dangerouslySetInnerHTML={{ __html: result.svg ?? "" }}
 					/>
@@ -169,8 +173,13 @@ export function MermaidDiagram({
 				onOpenChange={setDialogOpen}
 				size="lg"
 			>
-				<div className={dialogContentClassName}>
-					<div className={actionsClassName}>
+				<div
+					className={cls(
+						"maui-mermaid-diagram",
+						stylex.props(styles.dialogContent).className,
+					)}
+				>
+					<div {...stylex.props(styles.actions)}>
 						<Tooltip content="Close" placement="top">
 							<Button
 								aria-label="Close fullscreen dialog"
@@ -182,13 +191,21 @@ export function MermaidDiagram({
 						</Tooltip>
 					</div>
 					{result.error ? (
-						<div className={errorClassName} role="alert">
+						<div
+							{...stylex.props(
+								textStyles.mono,
+								textSizeStyleMap.xs,
+								textColorStyleMap.lowContrast,
+								styles.error,
+							)}
+							role="alert"
+						>
 							{result.error}
 						</div>
 					) : (
 						<div
 							aria-label={`${ariaLabel} fullscreen`}
-							className={diagramClassName}
+							{...diagramSx}
 							role="img"
 							dangerouslySetInnerHTML={{ __html: result.svg ?? "" }}
 						/>

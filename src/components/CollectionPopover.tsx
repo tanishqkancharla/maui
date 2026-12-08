@@ -1,42 +1,41 @@
-import {
-	Popover,
-	type PopoverProps,
-} from "react-aria-components"
-import { style, useStyles } from "purse-styles"
-import { backgroundColor } from "../tokens/background"
-import { radius } from "../tokens/radius"
-import { shadow } from "../tokens/shadow"
-import { spacing } from "../tokens/spacing"
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
+import { Popover, type PopoverProps } from "react-aria-components"
+import { colors, radius, shadows, space } from "../tokens/tokens.stylex"
 
-const root = style(
-	radius.sm,
-	shadow.strong,
-	spacing.padding({ y: 1 }),
-	{
+const styles = stylex.create({
+	root: {
+		borderRadius: radius.sm,
+		boxShadow: shadows.strong,
+		paddingBlock: space.s1,
 		minWidth: "var(--trigger-width)",
-		maxHeight: "280px",
+		maxHeight: 280,
 		overflow: "hidden",
-		background: backgroundColor.element,
+		backgroundColor: colors.bgElement,
 	},
-)
+})
 
-/** `root` goes on RAC `Popover`; sizes from RAC's `--trigger-width` variable. */
-export const collectionPopoverStyles = { root } as const
+/** Static StyleX styles for `CollectionPopover`. Pass to `stylex.props(...)`. */
+export const collectionPopoverStyles = { root: styles.root } as const
 
 export interface CollectionPopoverProps
-	extends Omit<PopoverProps, "className"> {}
+	extends Omit<PopoverProps, "className" | "style"> {
+	style?: StyleXStyles
+}
 
 export function CollectionPopover({
 	placement = "bottom start",
 	offset = 6,
+	style,
 	...props
 }: CollectionPopoverProps) {
-	const className = useStyles(collectionPopoverStyles.root)
+	const sx = stylex.props(styles.root, style)
 
 	return (
 		<Popover
 			{...props}
-			className={className}
+			className={sx.className ?? ""}
+			style={sx.style}
 			placement={placement}
 			offset={offset}
 		/>

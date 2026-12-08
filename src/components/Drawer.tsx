@@ -1,3 +1,5 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import {
 	useCallback,
 	useEffect,
@@ -13,7 +15,6 @@ import {
 	ModalOverlay,
 } from "react-aria-components"
 import { useLocale } from "react-aria"
-import { style, useStyles } from "purse-styles"
 import {
 	animate,
 	motion,
@@ -22,11 +23,10 @@ import {
 	useReducedMotion,
 	useTransform,
 } from "motion/react"
-import { background } from "../tokens/background"
-import { borderColor } from "../tokens/borders"
-import { visuallyHidden } from "../tokens/visuallyHidden"
-import { dragSpring, motionTransition } from "../tokens/motion"
-import { cls } from "../utils/cls"
+import { dragSpring, motionTransition } from "../styles/motion"
+import { visuallyHiddenStyles } from "../styles/presets"
+import { colors } from "../tokens/tokens.stylex"
+import { drawerDialogMarker } from "./markers.stylex"
 
 export type DrawerSide = "start" | "end"
 
@@ -41,7 +41,7 @@ export type DrawerProps = {
 	isDismissable?: boolean
 	"aria-label"?: string
 	"aria-labelledby"?: string
-	className?: string
+	style?: StyleXStyles
 }
 
 const PANEL_WIDTH_PX = 240
@@ -52,9 +52,7 @@ const DISMISS_VELOCITY = 500
 const AXIS_INTENT_PX = 10
 
 const MotionModalOverlay = motion.create(ModalOverlay)
-
 const panelSpring = dragSpring
-
 const reducedMotionTransition = motionTransition("fast", "out")
 
 const snapBackTransition = {
@@ -71,80 +69,74 @@ function measurePanelWidth() {
 	return Math.min(PANEL_WIDTH_PX, (window.innerWidth * PANEL_MAX_VW) / 100)
 }
 
-const overlay = style({
-	position: "fixed",
-	inset: 0,
-	zIndex: 1100,
-	overflow: "hidden",
-	overscrollBehavior: "none",
-})
-
-const reducedMotionScrim = style({
-	backgroundColor: `rgb(0 0 0 / ${SCRIM_ALPHA})`,
-})
-
-const modal = style({
-	position: "absolute",
-	top: 0,
-	bottom: 0,
-	width: `min(${PANEL_WIDTH_PX}px, ${PANEL_MAX_VW}vw)`,
-	maxWidth: `${PANEL_MAX_VW}vw`,
-	height: "100%",
-	margin: 0,
-	outline: "none",
-	overflow: "visible",
-	background: "transparent",
-	boxShadow: "none",
-	"&[data-side='start']": {
+const styles = stylex.create({
+	overlay: {
+		position: "fixed",
+		inset: 0,
+		zIndex: 1100,
+		overflow: "hidden",
+		overscrollBehavior: "none",
+	},
+	reducedMotionScrim: {
+		backgroundColor: "rgb(0 0 0 / 0.32)",
+	},
+	modal: {
+		position: "absolute",
+		top: 0,
+		bottom: 0,
+		width: "min(240px, 85vw)",
+		maxWidth: "85vw",
+		height: "100%",
+		marginTop: 0,
+		marginRight: 0,
+		marginBottom: 0,
+		marginLeft: 0,
+		outline: "none",
+		overflow: "visible",
+		backgroundColor: "transparent",
+		boxShadow: "none",
+	},
+	modalStart: {
 		insetInlineStart: 0,
 	},
-	"&[data-side='end']": {
+	modalEnd: {
 		insetInlineEnd: 0,
 	},
-})
-
-const panel = style(background.element, {
-	width: "100%",
-	height: "100%",
-	display: "flex",
-	flexDirection: "column",
-	overflow: "hidden",
-	borderRadius: 0,
-	willChange: "transform",
-	touchAction: "pan-y",
-	userSelect: "none",
-	boxShadow: `0 0 0 1px ${borderColor.outline}`,
-	"& [role='dialog'] > nav": {
+	panel: {
+		backgroundColor: colors.bgElement,
 		width: "100%",
-		minWidth: 0,
-		height: "auto",
-		minHeight: "100%",
-		overflow: "visible",
-		boxShadow: "none",
+		height: "100%",
+		display: "flex",
+		flexDirection: "column",
+		overflow: "hidden",
 		borderRadius: 0,
-		backgroundColor: "transparent",
+		willChange: "transform",
+		touchAction: "pan-y",
+		userSelect: "none",
+		boxShadow: `0 0 0 1px ${colors.outline}`,
+	},
+	dialog: {
+		height: "100%",
+		minHeight: 0,
+		overflowY: "auto",
+		overscrollBehavior: "contain",
+		touchAction: "pan-y",
+		outline: "none",
+		display: "flex",
+		flexDirection: "column",
 	},
 })
 
-const dialog = style({
-	height: "100%",
-	minHeight: 0,
-	overflowY: "auto",
-	overscrollBehavior: "contain",
-	touchAction: "pan-y",
-	outline: "none",
-	display: "flex",
-	flexDirection: "column",
-})
-
-/** Drawer parts: `overlay` RAC `ModalOverlay` (scrim color is animated inline; add `reducedMotionScrim` with it under reduced motion), `modal` RAC `Modal` (keys off `[data-side='start'|'end']`, which RAC does not set: pass `data-side` yourself), `panel` the sliding element inside the modal (restyles a `nav` that is a direct child of `[role='dialog']`), `dialog` RAC `Dialog`, `title` visually hidden RAC `Heading slot="title"`. */
+/** Static StyleX parts for `Drawer`. Pass to `stylex.props(...)`. */
 export const drawerStyles = {
-	overlay,
-	reducedMotionScrim,
-	modal,
-	panel,
-	dialog,
-	title: visuallyHidden,
+	overlay: styles.overlay,
+	reducedMotionScrim: styles.reducedMotionScrim,
+	modal: styles.modal,
+	modalStart: styles.modalStart,
+	modalEnd: styles.modalEnd,
+	panel: styles.panel,
+	dialog: [styles.dialog, drawerDialogMarker] as const,
+	title: visuallyHiddenStyles.root,
 } as const
 
 export function Drawer({
@@ -156,7 +148,7 @@ export function Drawer({
 	isDismissable = true,
 	"aria-label": ariaLabel,
 	"aria-labelledby": ariaLabelledby,
-	className,
+	style,
 }: DrawerProps) {
 	const isControlled = isOpenProp !== undefined
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen)
@@ -182,7 +174,7 @@ export function Drawer({
 			isDismissable={isDismissable}
 			ariaLabel={ariaLabel}
 			ariaLabelledby={ariaLabelledby}
-			className={className}
+			style={style}
 			onOpenChange={setOpen}
 		>
 			{children}
@@ -196,7 +188,7 @@ function DrawerLayer({
 	isDismissable,
 	ariaLabel,
 	ariaLabelledby,
-	className,
+	style,
 	onOpenChange,
 }: {
 	children: ReactNode
@@ -204,19 +196,23 @@ function DrawerLayer({
 	isDismissable: boolean
 	ariaLabel?: string
 	ariaLabelledby?: string
-	className?: string
+	style?: StyleXStyles
 	onOpenChange: (isOpen: boolean) => void
 }) {
 	const { direction } = useLocale()
 	const reduceMotion = Boolean(useReducedMotion())
-	const overlayClassName = useStyles(
-		drawerStyles.overlay,
-		...(reduceMotion ? [drawerStyles.reducedMotionScrim] : []),
+	const overlaySx = stylex.props(
+		styles.overlay,
+		reduceMotion && styles.reducedMotionScrim,
 	)
-	const shellClassName = useStyles(drawerStyles.modal)
-	const panelClassName = useStyles(drawerStyles.panel)
-	const dialogClassName = useStyles(drawerStyles.dialog)
-	const titleClassName = useStyles(drawerStyles.title)
+	const modalSx = stylex.props(
+		styles.modal,
+		side === "end" ? styles.modalEnd : styles.modalStart,
+	)
+	const panelSx = stylex.props(styles.panel, style)
+	const dialogSx = stylex.props(styles.dialog, drawerDialogMarker)
+	const titleSx = stylex.props(visuallyHiddenStyles.root)
+
 	const closing = useRef(false)
 	const panelRef = useRef<HTMLDivElement | null>(null)
 	const suppressClick = useRef(false)
@@ -431,22 +427,26 @@ function DrawerLayer({
 			isOpen
 			onOpenChange={requestOpenChange}
 			isDismissable={isDismissable}
-			className={overlayClassName}
+			className={overlaySx.className ?? ""}
 			style={
 				reduceMotion
 					? { opacity: overlayOpacity }
 					: { backgroundColor: scrimBackground }
 			}
 		>
-			<Modal className={shellClassName} data-side={side}>
+			<Modal className={modalSx.className ?? ""} data-side={side}>
 				<motion.div
 					ref={panelRef}
-					className={cls(panelClassName, className)}
+					className={panelSx.className}
 					data-side={side}
 					style={
 						reduceMotion
-							? undefined
-							: { x, touchAction: canDrag ? "pan-y" : "auto" }
+							? panelSx.style
+							: {
+									...panelSx.style,
+									x,
+									touchAction: canDrag ? "pan-y" : "auto",
+								}
 					}
 					initial={reduceMotion ? false : { x: closedX }}
 					onPointerDownCapture={onPointerDown}
@@ -460,12 +460,12 @@ function DrawerLayer({
 					}}
 				>
 					<AriaDialog
-						className={dialogClassName}
+						className={dialogSx.className ?? ""}
 						aria-label={ariaLabel}
 						aria-labelledby={ariaLabelledby}
 					>
 						{ariaLabel && !ariaLabelledby ? (
-							<Heading slot="title" className={titleClassName}>
+							<Heading slot="title" className={titleSx.className ?? ""}>
 								{ariaLabel}
 							</Heading>
 						) : null}

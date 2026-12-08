@@ -1,120 +1,160 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
+import type React from "react"
 import {
 	Label as RACLabel,
 	Radio as RACRadio,
 	RadioGroup as RACRadioGroup,
 	type RadioGroupProps as RACRadioGroupProps,
 } from "react-aria-components"
-import { style, useStyles } from "purse-styles"
+import { textStyles } from "../styles/presets"
 import {
-	backgroundColor,
-	surfaceMixPercent,
-	surfaceWash,
-} from "../tokens/background"
-import { colors } from "../tokens/colors"
-import { focusRing } from "../tokens/focusRing"
-import { flex } from "../tokens/layout"
-import { motion } from "../tokens/motion"
-import { radius } from "../tokens/radius"
-import { shadow, shadowVars } from "../tokens/shadow"
-import { labelText } from "./labelPurseShim"
+	colors,
+	motion,
+	radiusStatic,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
 import { P } from "./Typography"
 
-type RadioOptionGroupProps = Omit<
+export type RadioOptionGroupProps = Omit<
 	RACRadioGroupProps,
 	"children" | "className" | "style"
 > & {
 	label: string
 	children: React.ReactNode
+	style?: StyleXStyles
 }
 
-const circle = style(radius.circle, shadow.control, {
-	pointerEvents: "none",
-	position: "relative",
-	width: "14px",
-	height: "14px",
-	backgroundColor: backgroundColor.element,
-})
-
-const dot = style(radius.circle, motion.fast("transform"), {
-	position: "absolute",
-	top: "4px",
-	left: "4px",
-	width: "6px",
-	height: "6px",
-	backgroundColor: "white",
-	transform: "scale(0)",
-})
-
-const root = style(
-	flex({ alignItems: "center", gap: 3 }),
-	focusRing(`&[data-focus-visible] ${circle}`, shadowVars.control),
-	focusRing(
-		`&[data-selected][data-focus-visible] ${circle}`,
-		shadowVars.selectedControl,
-	),
-	{
+const styles = stylex.create({
+	group: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s3,
+	},
+	root: {
+		display: "flex",
+		alignItems: "center",
+		gap: space.s3,
 		position: "relative",
 		width: "fit-content",
-		[`&[data-hovered] ${circle}`]: {
-			backgroundColor: backgroundColor.elementHover,
-		},
-		[`&[data-selected] ${circle}`]: {
-			backgroundColor: colors.accent[9],
-			boxShadow: shadowVars.selectedControl,
-		},
-		[`&[data-selected][data-hovered] ${circle}`]: {
-			backgroundColor: surfaceWash(
-				colors.gray[12],
-				surfaceMixPercent.hover,
-				colors.accent[9],
-			),
-		},
-		[`&[data-selected] ${dot}`]: {
-			transform: "scale(1)",
-		},
+		outline: "none",
 	},
-)
+	circle: {
+		borderRadius: radiusStatic.circle,
+		boxShadow: shadows.control,
+		pointerEvents: "none",
+		position: "relative",
+		width: 14,
+		height: 14,
+		backgroundColor: colors.bgElement,
+	},
+	circleHovered: {
+		backgroundColor: colors.bgElementHover,
+	},
+	circleSelected: {
+		backgroundColor: colors.accent9,
+		boxShadow: shadows.selectedControl,
+	},
+	circleSelectedHovered: {
+		backgroundColor: colors.accentHoverWash,
+	},
+	circleFocusVisible: {
+		boxShadow: shadows.focusRingControl,
+	},
+	circleSelectedFocusVisible: {
+		boxShadow: shadows.focusRingSelectedControl,
+	},
+	dot: {
+		borderRadius: radiusStatic.circle,
+		position: "absolute",
+		top: 4,
+		left: 4,
+		width: 6,
+		height: 6,
+		backgroundColor: "white",
+		transform: "scale(0)",
+		transitionProperty: "transform",
+		transitionDuration: motion.fast,
+		transitionTimingFunction: motion.easeOut,
+	},
+	dotSelected: {
+		transform: "scale(1)",
+	},
+})
 
-const group = style(flex({ direction: "column", gap: 3 }))
-
-/** Radio parts: `group` RAC `RadioGroup`, `groupLabel` RAC `Label` inside it, `root` RAC `Radio` (`[data-hovered]`, `[data-selected]`, `[data-focus-visible]`; restyles `circle` and `dot` by their own classes), `circle` the circle span, `dot` the inner dot span. */
+/** Static StyleX parts for `RadioOptionGroup` / `RadioOption`. Pass to `stylex.props(...)`. */
 export const radioStyles = {
-	group,
-	groupLabel: labelText,
-	root,
-	circle,
-	dot,
+	group: styles.group,
+	groupLabel: textStyles.label,
+	root: styles.root,
+	circle: styles.circle,
+	circleHovered: styles.circleHovered,
+	circleSelected: styles.circleSelected,
+	circleSelectedHovered: styles.circleSelectedHovered,
+	circleFocusVisible: styles.circleFocusVisible,
+	circleSelectedFocusVisible: styles.circleSelectedFocusVisible,
+	dot: styles.dot,
+	dotSelected: styles.dotSelected,
 } as const
 
-export function RadioOptionGroup(props: RadioOptionGroupProps) {
-	const { label, children, ...radioGroupProps } = props
-	const className = useStyles(radioStyles.group)
-	const labelClassName = useStyles(radioStyles.groupLabel)
+export function RadioOptionGroup({
+	label,
+	children,
+	style,
+	...radioGroupProps
+}: RadioOptionGroupProps) {
+	const groupSx = stylex.props(styles.group, style)
+	const labelSx = stylex.props(textStyles.label)
 
 	return (
-		<RACRadioGroup {...radioGroupProps} className={className}>
-			<RACLabel className={labelClassName}>{label}</RACLabel>
+		<RACRadioGroup
+			{...radioGroupProps}
+			className={groupSx.className ?? ""}
+			style={groupSx.style}
+		>
+			<RACLabel className={labelSx.className ?? ""}>{label}</RACLabel>
 			{children}
 		</RACRadioGroup>
 	)
 }
 
-type RadioOptionProps = {
+export type RadioOptionProps = {
 	value: string
 	children: React.ReactNode
+	style?: StyleXStyles
 }
 
-export function RadioOption(props: RadioOptionProps) {
-	const className = useStyles(radioStyles.root)
-	const circleClassName = useStyles(radioStyles.circle)
-	const dotClassName = useStyles(radioStyles.dot)
+export function RadioOption({ value, children, style }: RadioOptionProps) {
+	const rootSx = stylex.props(styles.root, style)
 
 	return (
-		<RACRadio value={props.value} className={className}>
-			<span className={circleClassName}>
-				<span className={dotClassName} />
-			</span>
-			<P>{props.children}</P>
+		<RACRadio
+			value={value}
+			className={rootSx.className ?? ""}
+			style={rootSx.style}
+		>
+			{({ isSelected, isHovered, isFocusVisible }) => (
+				<>
+					<span
+						{...stylex.props(
+							styles.circle,
+							isHovered && !isSelected && styles.circleHovered,
+							isSelected && styles.circleSelected,
+							isSelected && isHovered && styles.circleSelectedHovered,
+							isFocusVisible &&
+								(isSelected
+									? styles.circleSelectedFocusVisible
+									: styles.circleFocusVisible),
+						)}
+					>
+						<span
+							{...stylex.props(styles.dot, isSelected && styles.dotSelected)}
+						/>
+					</span>
+					<P>{children}</P>
+				</>
+			)}
 		</RACRadio>
 	)
 }

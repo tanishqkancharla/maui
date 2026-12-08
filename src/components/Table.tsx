@@ -1,3 +1,5 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import type { ReactNode } from "react"
 import {
 	Cell as AriaCell,
@@ -18,210 +20,187 @@ import {
 	type TableHeaderProps as AriaTableHeaderProps,
 	type TableProps as AriaTableProps,
 } from "react-aria-components"
-import { style, useStyles } from "purse-styles"
 import {
-	backgroundColor,
-	surfaceMixPercent,
-	surfaceWash,
-} from "../tokens/background"
-import { border, borderColor } from "../tokens/borders"
-import { colors } from "../tokens/colors"
-import { focusRing } from "../tokens/focusRing"
-import { flex } from "../tokens/layout"
-import { radius } from "../tokens/radius"
-import { shadow, shadowVars } from "../tokens/shadow"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
-import { memoize } from "../utils/memoize"
+	textColorStyleMap,
+	textSansStyles,
+	textSizeStyleMap,
+	textStyles,
+	textWeightStyleMap,
+} from "../styles/presets"
+import {
+	colors,
+	radius,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
+import { tableFooterMarker, tableRowMarker } from "./markers.stylex"
 
 export type TableAlign = "start" | "center" | "end"
 
-const root = style({
-	width: "100%",
-	overflowX: "auto",
-})
-
-const table = style(focusRing("&[data-focus-visible]"), {
-	borderCollapse: "collapse",
-	borderSpacing: 0,
-	width: "100%",
-	outline: "none",
-})
-
-const header = style({
-	outline: "none",
-})
-
-const head = memoize(({ align = "start" }: { align?: TableAlign } = {}) =>
-	style(
-		text({ size: "xs", fontWeight: 500, color: "lowContrast", tabular: true }),
-		spacing.padding({ x: 4, y: 3 }),
-		border(["bottom"], "border"),
-		focusRing("&[data-focus-visible]"),
-		{
-			textAlign: align,
-			verticalAlign: "middle",
-			whiteSpace: "nowrap",
-			outline: "none",
-			fontWeight: 500,
-			"&:first-child": {
-				paddingLeft: 0,
-			},
-			"&:last-child": {
-				paddingRight: 0,
-			},
-		},
-	),
-)
-
-const body = style({
-	outline: "none",
-	"& tr:last-child td": {
-		borderBottom: "none",
+const styles = stylex.create({
+	root: {
+		width: "100%",
+		overflowX: "auto",
 	},
-	"&[data-empty]": {
+	table: {
+		borderCollapse: "collapse",
+		borderSpacing: 0,
+		width: "100%",
+		outline: "none",
+	},
+	focusRing: {
+		boxShadow: shadows.focusRing,
+	},
+	header: {
+		outline: "none",
+	},
+	head: {
+		paddingInline: space.s4,
+		paddingBlock: space.s3,
+		borderBottomWidth: 1,
+		borderBottomStyle: "solid",
+		borderBottomColor: colors.border,
+		verticalAlign: "middle",
+		whiteSpace: "nowrap",
+		outline: "none",
+		fontWeight: 500,
+		paddingLeft: {
+			default: space.s4,
+			":first-child": 0,
+		},
+		paddingRight: {
+			default: space.s4,
+			":last-child": 0,
+		},
+	},
+	headSelection: {
+		width: 32,
+		minWidth: 32,
+	},
+	alignStart: { textAlign: "start" },
+	alignCenter: { textAlign: "center" },
+	alignEnd: { textAlign: "end" },
+	body: {
+		outline: "none",
+	},
+	bodyEmpty: {
 		textAlign: "center",
 	},
-})
-
-const footer = style(
-	text({ size: "sm", fontWeight: 500, color: "highContrast" }),
-	{
-		backgroundColor: colors.gray[2],
-		"& td": {
-			borderBottom: "none",
-			fontWeight: 500,
-			backgroundColor: colors.gray[2],
+	footer: {
+		backgroundColor: colors.gray2,
+	},
+	row: {
+		outline: "none",
+		cursor: "default",
+	},
+	cell: {
+		paddingInline: space.s4,
+		paddingBlock: space.s3,
+		borderBottomWidth: {
+			default: 1,
+			[stylex.when.ancestor(":last-child", tableRowMarker)]: 0,
+			[stylex.when.ancestor(":where(*)", tableFooterMarker)]: 0,
 		},
-		"& tr:first-child td": {
-			borderTop: `1px solid ${borderColor.border}`,
+		borderBottomStyle: "solid",
+		borderBottomColor: colors.border,
+		borderTopWidth: {
+			default: 0,
+			[stylex.when.ancestor(":first-child", tableRowMarker)]: null,
 		},
-		"& tr[data-hovered] td, & tr[data-selected] td": {
-			backgroundColor: colors.gray[2],
+		verticalAlign: "middle",
+		outline: "none",
+		paddingLeft: {
+			default: space.s4,
+			":first-child": 0,
+		},
+		paddingRight: {
+			default: space.s4,
+			":last-child": 0,
+		},
+		fontWeight: {
+			default: 400,
+			[stylex.when.ancestor(":where(*)", tableFooterMarker)]: 500,
+		},
+		backgroundColor: {
+			default: null,
+			[stylex.when.ancestor("[data-selection-mode][data-hovered]", tableRowMarker)]:
+				colors.bgElementHover,
+			[stylex.when.ancestor("[data-selection-mode][data-selected]", tableRowMarker)]:
+				colors.accent3,
+			[stylex.when.ancestor(":where(*)", tableFooterMarker)]: colors.gray2,
+		},
+		color: {
+			default: colors.gray12,
+			[stylex.when.ancestor("[data-disabled]", tableRowMarker)]: colors.gray8,
 		},
 	},
-)
-
-const row = style({
-	outline: "none",
-	cursor: "default",
-	"&[data-selection-mode][data-hovered] td": {
-		backgroundColor: backgroundColor.elementHover,
+	caption: {
+		marginTop: space.s4,
+		marginRight: 0,
+		marginBottom: 0,
+		marginLeft: 0,
 	},
-	"&[data-selection-mode][data-selected] td": {
-		backgroundColor: colors.accent[3],
-	},
-	"&[data-disabled] td": {
-		color: colors.gray[8],
-	},
-})
-
-const cell = memoize(({ align = "start" }: { align?: TableAlign } = {}) =>
-	style(
-		text({ size: "sm", fontWeight: 400, color: "highContrast", tabular: true }),
-		spacing.padding({ x: 4, y: 3 }),
-		border(["bottom"], "border"),
-		focusRing("&[data-focus-visible]"),
-		{
-			textAlign: align,
-			verticalAlign: "middle",
-			outline: "none",
-			"&:first-child": {
-				paddingLeft: 0,
-			},
-			"&:last-child": {
-				paddingRight: 0,
-			},
-			'&[role="rowheader"]': {
-				fontWeight: 500,
-			},
-		},
-	),
-)
-
-const caption = style(
-	text({ size: "xs", fontWeight: 400, color: "lowContrast" }),
-	{
-		margin: 0,
-		marginTop: spacing.value(4),
-	},
-)
-
-const empty = style(
-	text({ size: "sm", fontWeight: 400, color: "lowContrast" }),
-	spacing.padding({ x: 4, y: 8 }),
-	{
+	empty: {
+		paddingInline: space.s4,
+		paddingBlock: space.s8,
 		textAlign: "center",
 	},
-)
-
-const selectionBox = style(
-	flex({ alignItems: "center", justifyContent: "center" }),
-	radius["2xs"],
-	shadow.control,
-	{
-		pointerEvents: "none",
-		width: "14px",
-		height: "14px",
-		backgroundColor: backgroundColor.element,
-	},
-)
-
-const selectionCheck = style({
-	width: "10px",
-	height: "10px",
-	paddingTop: "0.5px",
-	paddingLeft: "0.5px",
-	fill: "white",
-	opacity: 0,
-	transform: "scale(0)",
-})
-
-const selectionCheckbox = style(
-	flex({ alignItems: "center", justifyContent: "center" }),
-	focusRing(`&[data-focus-visible] ${selectionBox}`, shadowVars.control),
-	focusRing(
-		`&[data-selected][data-focus-visible] ${selectionBox}, &[data-indeterminate][data-focus-visible] ${selectionBox}`,
-		shadowVars.selectedControl,
-	),
-	{
+	selectionCheckbox: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
 		position: "relative",
 		width: "fit-content",
 		cursor: "default",
-		"& input": {
-			position: "absolute",
-			width: "1px",
-			height: "1px",
-			padding: 0,
-			margin: "-1px",
-			overflow: "hidden",
-			clip: "rect(0, 0, 0, 0)",
-			whiteSpace: "nowrap",
-			border: 0,
-		},
-		[`&[data-hovered] ${selectionBox}`]: {
-			backgroundColor: backgroundColor.elementHover,
-		},
-		[`&[data-selected] ${selectionBox}, &[data-indeterminate] ${selectionBox}`]:
-			{
-				backgroundColor: colors.accent[9],
-				boxShadow: shadowVars.selectedControl,
-			},
-		[`&[data-hovered][data-selected] ${selectionBox}, &[data-hovered][data-indeterminate] ${selectionBox}`]:
-			{
-				backgroundColor: surfaceWash(
-					colors.gray[12],
-					surfaceMixPercent.hover,
-					colors.accent[9],
-				),
-			},
-		[`&[data-selected] ${selectionCheck}, &[data-indeterminate] ${selectionCheck}`]:
-			{
-				opacity: 1,
-				transform: "scale(1)",
-			},
+		outline: "none",
 	},
-)
+	selectionBox: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		borderRadius: radius["2xs"],
+		boxShadow: shadows.control,
+		pointerEvents: "none",
+		width: 14,
+		height: 14,
+		backgroundColor: colors.bgElement,
+	},
+	selectionBoxHovered: {
+		backgroundColor: colors.bgElementHover,
+	},
+	selectionBoxSelected: {
+		backgroundColor: colors.accent9,
+		boxShadow: shadows.selectedControl,
+	},
+	selectionBoxSelectedHovered: {
+		backgroundColor: colors.accentHoverWash,
+	},
+	selectionBoxFocusVisible: {
+		boxShadow: shadows.focusRingControl,
+	},
+	selectionBoxSelectedFocusVisible: {
+		boxShadow: shadows.focusRingSelectedControl,
+	},
+	selectionCheck: {
+		width: 10,
+		height: 10,
+		paddingTop: "0.5px",
+		paddingLeft: "0.5px",
+		fill: "white",
+		opacity: 0,
+		transform: "scale(0)",
+	},
+	selectionCheckSelected: {
+		opacity: 1,
+		transform: "scale(1)",
+	},
+})
+
+const alignStyles = {
+	start: styles.alignStart,
+	center: styles.alignCenter,
+	end: styles.alignEnd,
+} as const
 
 function useMultipleSelectionCheckboxes() {
 	const { selectionMode, selectionBehavior } = useTableOptions()
@@ -229,83 +208,142 @@ function useMultipleSelectionCheckboxes() {
 }
 
 function TableSelectionCheckbox() {
-	const className = useStyles(tableStyles.selectionCheckbox)
-	const toggleClassName = useStyles(tableStyles.selectionBox)
-	const iconClassName = useStyles(tableStyles.selectionCheck)
+	const checkboxSx = stylex.props(styles.selectionCheckbox)
 
 	return (
-		<AriaCheckbox slot="selection" className={className}>
-			{({ isIndeterminate }) => (
-				<span className={toggleClassName}>
-					<svg
-						focusable="false"
-						aria-hidden="true"
-						className={iconClassName}
-						viewBox="0 0 11 11"
-					>
-						{isIndeterminate ? (
-							<rect x="2" y="4.75" width="7" height="1.5" rx="0.5" />
-						) : (
-							<path d="M3.788 9A.999.999 0 0 1 3 8.615l-2.288-3a1 1 0 1 1 1.576-1.23l1.5 1.991 3.924-4.991a1 1 0 1 1 1.576 1.23l-4.712 6A.999.999 0 0 1 3.788 9z" />
+		<AriaCheckbox slot="selection" className={checkboxSx.className ?? ""}>
+			{({ isSelected, isIndeterminate, isHovered, isFocusVisible }) => {
+				const active = isSelected || isIndeterminate
+				return (
+					<span
+						{...stylex.props(
+							styles.selectionBox,
+							isHovered && !active && styles.selectionBoxHovered,
+							active && styles.selectionBoxSelected,
+							active && isHovered && styles.selectionBoxSelectedHovered,
+							isFocusVisible &&
+								(active
+									? styles.selectionBoxSelectedFocusVisible
+									: styles.selectionBoxFocusVisible),
 						)}
-					</svg>
-				</span>
-			)}
+					>
+						<svg
+							focusable="false"
+							aria-hidden="true"
+							{...stylex.props(
+								styles.selectionCheck,
+								active && styles.selectionCheckSelected,
+							)}
+							viewBox="0 0 11 11"
+						>
+							{isIndeterminate ? (
+								<rect x="2" y="4.75" width="7" height="1.5" rx="0.5" />
+							) : (
+								<path d="M3.788 9A.999.999 0 0 1 3 8.615l-2.288-3a1 1 0 1 1 1.576-1.23l1.5 1.991 3.924-4.991a1 1 0 1 1 1.576 1.23l-4.712 6A.999.999 0 0 1 3.788 9z" />
+							)}
+						</svg>
+					</span>
+				)
+			}}
 		</AriaCheckbox>
 	)
 }
 
-/** Table parts: `root` wrapper div, `table` RAC `Table`, `header` RAC `TableHeader`, `head` RAC `Column`, `body` RAC `TableBody` (`[data-empty]`), `footer` RAC `TableFooter`, `row` RAC `Row` (`[data-selection-mode]` + `[data-hovered]`/`[data-selected]`, `[data-disabled]`), `cell` RAC `Cell`, `caption` div after the table, `empty` the `renderEmptyState` element; `head`/`cell`/`table` key off `[data-focus-visible]`. `selectionCheckbox` goes on RAC `Checkbox slot="selection"` (`[data-hovered]`/`[data-selected]`/`[data-indeterminate]`/`[data-focus-visible]`) and restyles `selectionBox` (span) and `selectionCheck` (svg) by their own classes. */
+/** Static StyleX parts for `Table`. Pass to `stylex.props(...)`. */
 export const tableStyles = {
-	root,
-	table,
-	header,
-	head,
-	body,
-	footer,
-	row,
-	cell,
-	caption,
-	empty,
-	selectionCheckbox,
-	selectionBox,
-	selectionCheck,
+	root: styles.root,
+	table: styles.table,
+	header: styles.header,
+	head: ({ align = "start" }: { align?: TableAlign } = {}) =>
+		[
+			textSansStyles.root,
+			textSizeStyleMap.xs,
+			textWeightStyleMap[500],
+			textColorStyleMap.lowContrast,
+			textStyles.tabular,
+			styles.head,
+			alignStyles[align],
+		] as const,
+	body: styles.body,
+	footer: [
+		textSansStyles.root,
+		textSizeStyleMap.sm,
+		textWeightStyleMap[500],
+		textColorStyleMap.highContrast,
+		styles.footer,
+		tableFooterMarker,
+	] as const,
+	row: [styles.row, tableRowMarker] as const,
+	cell: ({ align = "start" }: { align?: TableAlign } = {}) =>
+		[
+			textSansStyles.root,
+			textSizeStyleMap.sm,
+			textStyles.tabular,
+			styles.cell,
+			alignStyles[align],
+		] as const,
+	caption: [
+		textSansStyles.root,
+		textSizeStyleMap.xs,
+		textColorStyleMap.lowContrast,
+		styles.caption,
+	] as const,
+	empty: [
+		textSansStyles.root,
+		textSizeStyleMap.sm,
+		textColorStyleMap.lowContrast,
+		styles.empty,
+	] as const,
+	selectionCheckbox: styles.selectionCheckbox,
+	selectionBox: styles.selectionBox,
+	selectionCheck: styles.selectionCheck,
 } as const
 
-export interface TableProps extends Omit<AriaTableProps, "className"> {}
+export interface TableProps
+	extends Omit<AriaTableProps, "className" | "style"> {
+	style?: StyleXStyles
+}
 
-export function Table(props: TableProps) {
-	const containerClassName = useStyles(tableStyles.root)
-	const className = useStyles(tableStyles.table)
-
+export function Table({ style, ...props }: TableProps) {
 	return (
-		<div className={containerClassName}>
-			<AriaTable {...props} className={className} />
+		<div {...stylex.props(styles.root, style)}>
+			<AriaTable
+				{...props}
+				className={({ isFocusVisible }) =>
+					stylex.props(styles.table, isFocusVisible && styles.focusRing)
+						.className ?? ""
+				}
+			/>
 		</div>
 	)
 }
 
-export interface TableHeaderProps<T> extends Omit<
-	AriaTableHeaderProps<T>,
-	"className"
-> {}
+export interface TableHeaderProps<T>
+	extends Omit<AriaTableHeaderProps<T>, "className" | "style"> {
+	style?: StyleXStyles
+}
 
 export function TableHeader<T extends object = object>({
 	children,
 	columns,
+	style,
 	...props
 }: TableHeaderProps<T>) {
-	const className = useStyles(tableStyles.header)
+	const sx = stylex.props(styles.header, style)
 	const showSelectionCheckboxes = useMultipleSelectionCheckboxes()
 
 	return (
-		<AriaTableHeader {...props} className={className}>
+		<AriaTableHeader
+			{...props}
+			className={sx.className ?? ""}
+			style={sx.style}
+		>
 			{showSelectionCheckboxes && (
 				<TableHead
 					align="center"
 					width={32}
 					minWidth={32}
-					style={{ width: 32, minWidth: 32 }}
+					style={styles.headSelection}
 				>
 					<TableSelectionCheckbox />
 				</TableHead>
@@ -319,62 +357,94 @@ export function TableHeader<T extends object = object>({
 	)
 }
 
-export interface TableHeadProps extends Omit<AriaColumnProps, "className"> {
+export interface TableHeadProps
+	extends Omit<AriaColumnProps, "className" | "style"> {
 	align?: TableAlign
+	style?: StyleXStyles
 }
 
-export function TableHead({ align = "start", ...props }: TableHeadProps) {
-	const className = useStyles(tableStyles.head({ align }))
+export function TableHead({
+	align = "start",
+	style,
+	...props
+}: TableHeadProps) {
+	const compile = (state: { isFocusVisible: boolean }) =>
+		stylex.props(
+			...tableStyles.head({ align }),
+			state.isFocusVisible && styles.focusRing,
+			style,
+		)
 
-	return <AriaColumn {...props} className={className} />
+	return (
+		<AriaColumn
+			{...props}
+			className={(s) => compile(s).className ?? ""}
+			style={(s) => compile(s).style ?? {}}
+		/>
+	)
 }
 
-export interface TableBodyProps<T> extends Omit<
-	AriaTableBodyProps<T>,
-	"className"
-> {}
+export interface TableBodyProps<T>
+	extends Omit<AriaTableBodyProps<T>, "className" | "style"> {
+	style?: StyleXStyles
+}
 
-export function TableBody<T extends object = object>(props: TableBodyProps<T>) {
-	const className = useStyles(tableStyles.body)
-	const emptyClassName = useStyles(tableStyles.empty)
+export function TableBody<T extends object = object>({
+	style,
+	...props
+}: TableBodyProps<T>) {
+	const compile = (state: { isEmpty: boolean }) =>
+		stylex.props(styles.body, state.isEmpty && styles.bodyEmpty, style)
 
 	return (
 		<AriaTableBody
 			{...props}
-			className={className}
+			className={(s) => compile(s).className ?? ""}
+			style={(s) => compile(s).style ?? {}}
 			renderEmptyState={
 				props.renderEmptyState ??
-				(() => <div className={emptyClassName}>No results.</div>)
+				(() => <div {...stylex.props(...tableStyles.empty)}>No results.</div>)
 			}
 		/>
 	)
 }
 
-export interface TableFooterProps<T> extends Omit<
-	AriaTableFooterProps<T>,
-	"className"
-> {}
-
-export function TableFooter<T extends object = object>(
-	props: TableFooterProps<T>,
-) {
-	const className = useStyles(tableStyles.footer)
-
-	return <AriaTableFooter {...props} className={className} />
+export interface TableFooterProps<T>
+	extends Omit<AriaTableFooterProps<T>, "className" | "style"> {
+	style?: StyleXStyles
 }
 
-export interface TableRowProps<T> extends Omit<AriaRowProps<T>, "className"> {}
+export function TableFooter<T extends object = object>({
+	style,
+	...props
+}: TableFooterProps<T>) {
+	const sx = stylex.props(...tableStyles.footer, style)
+
+	return (
+		<AriaTableFooter
+			{...props}
+			className={sx.className ?? ""}
+			style={sx.style}
+		/>
+	)
+}
+
+export interface TableRowProps<T>
+	extends Omit<AriaRowProps<T>, "className" | "style"> {
+	style?: StyleXStyles
+}
 
 export function TableRow<T extends object = object>({
 	children,
 	columns,
+	style,
 	...props
 }: TableRowProps<T>) {
-	const className = useStyles(tableStyles.row)
+	const sx = stylex.props(...tableStyles.row, style)
 	const showSelectionCheckboxes = useMultipleSelectionCheckboxes()
 
 	return (
-		<AriaRow {...props} className={className}>
+		<AriaRow {...props} className={sx.className ?? ""} style={sx.style}>
 			{showSelectionCheckboxes && (
 				<TableCell align="center">
 					<TableSelectionCheckbox />
@@ -389,18 +459,39 @@ export function TableRow<T extends object = object>({
 	)
 }
 
-export interface TableCellProps extends Omit<AriaCellProps, "className"> {
+export interface TableCellProps
+	extends Omit<AriaCellProps, "className" | "style"> {
 	align?: TableAlign
+	style?: StyleXStyles
 }
 
-export function TableCell({ align = "start", ...props }: TableCellProps) {
-	const className = useStyles(tableStyles.cell({ align }))
+export function TableCell({
+	align = "start",
+	style,
+	...props
+}: TableCellProps) {
+	const compile = (state: { isFocusVisible: boolean }) =>
+		stylex.props(
+			...tableStyles.cell({ align }),
+			state.isFocusVisible && styles.focusRing,
+			style,
+		)
 
-	return <AriaCell {...props} className={className} />
+	return (
+		<AriaCell
+			{...props}
+			className={(s) => compile(s).className ?? ""}
+			style={(s) => compile(s).style ?? {}}
+		/>
+	)
 }
 
-export function TableCaption(props: { children: ReactNode }) {
-	const className = useStyles(tableStyles.caption)
-
-	return <div className={className}>{props.children}</div>
+export function TableCaption({
+	children,
+	style,
+}: {
+	children: ReactNode
+	style?: StyleXStyles
+}) {
+	return <div {...stylex.props(...tableStyles.caption, style)}>{children}</div>
 }

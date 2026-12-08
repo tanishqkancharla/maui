@@ -1,9 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server"
-import { PurseProvider } from "purse-styles"
 import type { ReactNode } from "react"
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
-import { backgroundColor } from "../tokens/background"
-import { colors } from "../tokens/colors"
+import { describe, expect, it, vi } from "vitest"
 import { beautifulMermaidEditorUrl, MermaidDiagram } from "./MermaidDiagram"
 
 vi.mock("./Button", async () => {
@@ -18,32 +15,22 @@ vi.mock("./Tooltip", () => ({
 	Tooltip: ({ children }: { children?: ReactNode }) => children,
 }))
 
-beforeAll(() => {
-	vi.stubGlobal("document", { createElement: () => ({}) })
-})
-
-afterAll(() => {
-	vi.unstubAllGlobals()
-})
-
 describe("MermaidDiagram", () => {
 	it("renders a themed SVG with an accessible label", () => {
 		const html = renderToStaticMarkup(
-			<PurseProvider>
-				<MermaidDiagram
-					aria-label="Checkout flow"
-					source={`graph LR
+			<MermaidDiagram
+				aria-label="Checkout flow"
+				source={`graph LR
 	Customer --> Checkout
 	Checkout --> Receipt`}
-				/>
-			</PurseProvider>,
+			/>,
 		)
 
 		expect(html).toContain('role="img"')
 		expect(html).toContain('aria-label="Checkout flow"')
 		expect(html).toContain("<svg")
-		expect(html).toContain(`--accent:${colors.accent[9]}`)
-		expect(html).toContain(`--surface:${backgroundColor.element}`)
+		expect(html).toContain("--accent:var(--maui-accent9)")
+		expect(html).toContain("--surface:var(--maui-bg-element)")
 
 		const urlIndex = html.indexOf('aria-label="Open in Beautiful Mermaid"')
 		const copyIndex = html.indexOf('aria-label="Copy Mermaid source"')
@@ -65,9 +52,7 @@ describe("MermaidDiagram", () => {
 
 	it("shows renderer errors instead of crashing", () => {
 		const html = renderToStaticMarkup(
-			<PurseProvider>
-				<MermaidDiagram source="not a diagram" />
-			</PurseProvider>,
+			<MermaidDiagram source="not a diagram" />,
 		)
 
 		expect(html).toContain('role="alert"')

@@ -230,7 +230,6 @@ export {
 	Li,
 	Link,
 } from "./components/Typography"
-export { labelText } from "./components/labelPurseShim"
 export { CodeBlock, codeBlockStyles } from "./components/CodeBlock"
 export {
 	Code,

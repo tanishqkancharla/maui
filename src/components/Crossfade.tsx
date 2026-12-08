@@ -1,4 +1,6 @@
-import { type CSSProperties, type Key, type ReactNode } from "react"
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
+import type { Key, ReactNode } from "react"
 import {
 	AnimatePresence,
 	motion,
@@ -6,9 +8,7 @@ import {
 	type Transition,
 	type Variants,
 } from "motion/react"
-import { style, useStyles } from "purse-styles"
-import { motionTransition } from "../tokens/motion"
-import { cls } from "../utils/cls"
+import { motionTransition } from "../styles/motion"
 
 export type CrossfadeDirection = "up" | "down" | "left" | "right"
 
@@ -26,15 +26,13 @@ export type CrossfadeProps = {
 	 * `Crossfade` itself, which remounts the wrapper and skips the exit.
 	 */
 	contentKey: Key
-	className?: string
-	style?: CSSProperties
+	style?: StyleXStyles
 }
 
 // Animation travel stays fixed across platform scales.
 const OFFSET_PX = 12
 
 const enterTransition: Transition = motionTransition("base", "out")
-
 const exitTransition: Transition = motionTransition("fast", "out")
 
 function shift(
@@ -77,6 +75,19 @@ const fadeVariants: Variants = {
 	exit: { opacity: 0, x: 0, y: 0, transition: exitTransition },
 }
 
+const styles = stylex.create({
+	root: {
+		position: "relative",
+		display: "grid",
+		overflow: "hidden",
+	},
+	layer: {
+		gridRowStart: 1,
+		gridColumnStart: 1,
+		minWidth: 0,
+	},
+})
+
 /**
  * When `contentKey` changes, fade the previous view out and the next in.
  * Omit `direction` for an in-place opacity fade. Pass a direction to slide
@@ -86,25 +97,18 @@ export function Crossfade({
 	children,
 	direction,
 	contentKey,
-	className,
-	style: styleProp,
+	style,
 }: CrossfadeProps) {
 	const reduceMotion = useReducedMotion()
-	const rootClassName = useStyles(rootClass)
-	const layerClassName = useStyles(layerClass)
 	const slide = Boolean(direction) && !reduceMotion
 	const variants = slide ? travelVariants : fadeVariants
 
 	return (
-		<div
-			className={cls(rootClassName, className)}
-			style={styleProp}
-			data-direction={direction}
-		>
+		<div {...stylex.props(styles.root, style)} data-direction={direction}>
 			<AnimatePresence mode="sync" initial={false} custom={direction}>
 				<motion.div
 					key={contentKey}
-					className={layerClassName}
+					{...stylex.props(styles.layer)}
 					custom={direction}
 					variants={variants}
 					initial="initial"
@@ -118,14 +122,3 @@ export function Crossfade({
 		</div>
 	)
 }
-
-const rootClass = style({
-	position: "relative",
-	display: "grid",
-	overflow: "hidden",
-})
-
-const layerClass = style({
-	gridArea: "1 / 1",
-	minWidth: 0,
-})

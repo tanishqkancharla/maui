@@ -185,6 +185,11 @@ export const lightColorTheme = stylex.createTheme(colors, {
 	bgElement: "#ffffff",
 	bgElementHover: "color-mix(in oklch, #202020 3.5%, #ffffff)",
 	bgElementActive: "color-mix(in oklch, #202020 7%, #ffffff)",
+	surfaceHoverWash: "color-mix(in oklch, #202020 3.5%, transparent)",
+	accentHoverWash: "color-mix(in oklch, #202020 3.5%, #12a594)",
+	switchTrackOff: "#f9f9f9",
+	switchTrackOffHover: "color-mix(in oklch, #202020 3.5%, #f9f9f9)",
+	invalidBorder: "#ce2c31",
 	border: "oklch(from #202020 l c h / 0.05)",
 	outline: "oklch(from #202020 l c h / 0.1)",
 	textLowContrast: "#646464",
@@ -372,6 +377,11 @@ export const darkColorTheme = stylex.createTheme(colors, {
 	bgElement: "#222222",
 	bgElementHover: "color-mix(in oklch, #eeeeee 3.5%, #222222)",
 	bgElementActive: "color-mix(in oklch, #eeeeee 7%, #222222)",
+	surfaceHoverWash: "color-mix(in oklch, #eeeeee 3.5%, transparent)",
+	accentHoverWash: "color-mix(in oklch, #eeeeee 3.5%, #6e56cf)",
+	switchTrackOff: "#111111",
+	switchTrackOffHover: "color-mix(in oklch, #eeeeee 3.5%, #111111)",
+	invalidBorder: "#e5484d",
 	border: "oklch(from #eeeeee l c h / 0.05)",
 	outline: "oklch(from #eeeeee l c h / 0.1)",
 	textLowContrast: "#b4b4b4",
@@ -396,6 +406,9 @@ export const lightShadowTheme = stylex.createTheme(shadows, {
 	strong: "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.06) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.06) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.06) 0px 6px 6px -3px, rgba(0, 0, 0, calc(0.06 * 0.67)) 0px 12px 12px -6px, rgba(0, 0, 0, calc(0.06 * 0.67)) 0px 24px 24px -12px",
 	focusRing: "0 0 0 1px #0084e6a1, 0 0 6px #0093ff3d",
 	focusRingControl: "0 0 0 1px #0084e6a1, 0 0 6px #0093ff3d, 0 .5px 1px #00000018, 0 0 4px -1px #0001, 0 0 0 .5px #00000026",
+	focusRingSelectedControl: "0 0 0 1px #0084e6a1, 0 0 6px #0093ff3d, inset 0 .5px transparent, 0 1px 2px oklch(from #12a594 l c h / 0.35), 0 3px 8px -3px oklch(from #12a594 l c h / 0.6), 0 0 0 .5px #00a6855e",
+	invalid: "0 0 0 1px #ce2c31",
+	invalidControl: "0 0 0 1px #ce2c31, 0 .5px 1px #00000018, 0 0 4px -1px #0001, 0 0 0 .5px #00000026",
 })
 
 export const darkShadowTheme = stylex.createTheme(shadows, {
@@ -408,6 +421,9 @@ export const darkShadowTheme = stylex.createTheme(shadows, {
 	strong: "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.12) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.12) 0px 6px 6px -3px, rgba(0, 0, 0, calc(0.12 * 0.67)) 0px 12px 12px -6px, rgba(0, 0, 0, calc(0.12 * 0.67)) 0px 24px 24px -12px",
 	focusRing: "0 0 0 1px #3094feb9, 0 0 6px #0081fd6b",
 	focusRingControl: "0 0 0 1px #3094feb9, 0 0 6px #0081fd6b, inset 0 .5px rgb(255 255 255 / 0.09), 0 1px .5px #00000018, 0 0 3px -1px #0005, 0 0 0 .5px rgb(0 0 0 / 0.8)",
+	focusRingSelectedControl: "0 0 0 1px #3094feb9, 0 0 6px #0081fd6b, inset 0 .5px rgb(255 255 255 / 0.15), 0 1px 2px oklch(from #6e56cf l c h / 0.18), 0 3px 8px -3px oklch(from #6e56cf l c h / 0.3), 0 0 0 .5px oklch(from #6e56cf 0.18 calc(c * 0.5) h)",
+	invalid: "0 0 0 1px #e5484d",
+	invalidControl: "0 0 0 1px #e5484d, inset 0 .5px rgb(255 255 255 / 0.09), 0 1px .5px #00000018, 0 0 3px -1px #0005, 0 0 0 .5px rgb(0 0 0 / 0.8)",
 })
 
 export const lightCssTheme = stylex.createTheme(cssThemeVars, {
@@ -415,10 +431,14 @@ export const lightCssTheme = stylex.createTheme(cssThemeVars, {
 	"--maui-bg-element": "#ffffff",
 	"--maui-gray12": "#202020",
 	"--maui-gray11": "#646464",
+	"--maui-gray8": "#bbbbbb",
+	"--maui-gray7": "#cecece",
 	"--maui-gray6": "#d9d9d9",
 	"--maui-gray3": "#f0f0f0",
 	"--maui-gray2": "#f9f9f9",
 	"--maui-accent11": "#008573",
+	"--maui-accent10": "#0d9b8a",
+	"--maui-accent9": "#12a594",
 	"--maui-border": "oklch(from #202020 l c h / 0.05)",
 	"--maui-outline": "oklch(from #202020 l c h / 0.1)",
 })
@@ -428,10 +448,14 @@ export const darkCssTheme = stylex.createTheme(cssThemeVars, {
 	"--maui-bg-element": "#222222",
 	"--maui-gray12": "#eeeeee",
 	"--maui-gray11": "#b4b4b4",
+	"--maui-gray8": "#606060",
+	"--maui-gray7": "#484848",
 	"--maui-gray6": "#3a3a3a",
 	"--maui-gray3": "#222222",
 	"--maui-gray2": "#191919",
 	"--maui-accent11": "#baa7ff",
+	"--maui-accent10": "#7d66d9",
+	"--maui-accent9": "#6e56cf",
 	"--maui-border": "oklch(from #eeeeee l c h / 0.05)",
 	"--maui-outline": "oklch(from #eeeeee l c h / 0.1)",
 })
@@ -526,12 +550,34 @@ export const mediumControlSizeTheme = stylex.createTheme(controlSize, {
 	height: "28px",
 	smHeight: "24px",
 	minTarget: "0px",
+	checkboxBox: "14px",
+	checkboxCheck: "10px",
+	switchWidth: "24px",
+	switchHeight: "14px",
+	switchThumb: "10px",
+	sliderThumb: "12px",
+	sliderTrack: "18px",
+	searchClearSize: "16px",
+	searchClearInset: "6px",
+	searchPadding: "30px",
+	numberStepperWidth: "24px",
 })
 
 export const largeControlSizeTheme = stylex.createTheme(controlSize, {
 	height: "40px",
 	smHeight: "40px",
 	minTarget: "40px",
+	checkboxBox: "20px",
+	checkboxCheck: "14px",
+	switchWidth: "36px",
+	switchHeight: "22px",
+	switchThumb: "18px",
+	sliderThumb: "20px",
+	sliderTrack: "40px",
+	searchClearSize: "40px",
+	searchClearInset: "0px",
+	searchPadding: "40px",
+	numberStepperWidth: "40px",
 })
 
 export const mediumIconSizeTheme = stylex.createTheme(iconSize, {
