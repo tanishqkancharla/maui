@@ -226,8 +226,7 @@ describe("JSX editor catalog", () => {
 		).toEqual([
 			"app",
 			"element",
-			"elementHover",
-			"elementActive",
+			"panel",
 			"accent",
 			"accentHover",
 		])

@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import type React from "react"
 import { Suspense, useEffect, useState } from "react"
+import { useHover } from "react-aria"
 import {
 	Link as WouterLink,
 	Redirect,
@@ -656,13 +657,17 @@ function HighlightedLabel(props: { label: string; query: string }) {
 
 function NavLink(props: { item: NavItem; query: string }) {
 	const [selected] = useRoute(props.item.path)
+	const { hoverProps, isHovered } = useHover({})
 
 	return (
 		<li>
 			<WouterLink
+				{...hoverProps}
 				{...stylex.props(
 					navigationItemStyles.item,
 					selected && navigationItemStyles.active,
+					isHovered && navigationItemStyles.hovered,
+					selected && isHovered && navigationItemStyles.activeHovered,
 					styles.navLink,
 				)}
 				href={props.item.path}

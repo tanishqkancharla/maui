@@ -1,8 +1,8 @@
 import * as stylex from "@stylexjs/stylex"
 import type { StyleXStyles } from "@stylexjs/stylex"
 import type React from "react"
+import { useHover } from "react-aria"
 import { Button } from "../components/Button"
-import { inboxRowMarker } from "../components/markers.stylex"
 import { Archive, Clock, Envelope, Star, Trash } from "../icons"
 import {
 	colors,
@@ -124,7 +124,17 @@ const styles = stylex.create({
 		gap: 1,
 	},
 	threadRowSelected: {
-		backgroundColor: colors.bgElementActive,
+		backgroundColor: colors.selectedWash,
+	},
+	rowHovered: {
+		backgroundImage: colors.hoverLayer,
+	},
+	timeHidden: {
+		opacity: 0,
+	},
+	toolbarShown: {
+		opacity: 1,
+		pointerEvents: "auto",
 	},
 	threadRow: {
 		fontFamily: fonts.sans,
@@ -140,10 +150,6 @@ const styles = stylex.create({
 		alignItems: "center",
 		minHeight: 40,
 		userSelect: "none",
-		backgroundColor: {
-			default: null,
-			":hover": colors.bgElementHover,
-		},
 	},
 	threadSender: {
 		fontFamily: fonts.sans,
@@ -213,10 +219,6 @@ const styles = stylex.create({
 		fontWeight: 400,
 		color: colors.textLowContrast,
 		justifySelf: "end",
-		opacity: {
-			default: 1,
-			[stylex.when.ancestor(":hover", inboxRowMarker)]: 0,
-		},
 	},
 	threadToolbar: {
 		boxShadow: shadows.subtle,
@@ -233,14 +235,8 @@ const styles = stylex.create({
 		right: 6,
 		zIndex: 1,
 		backgroundColor: colors.bgElement,
-		opacity: {
-			default: 0,
-			[stylex.when.ancestor(":hover", inboxRowMarker)]: 1,
-		},
-		pointerEvents: {
-			default: "none",
-			[stylex.when.ancestor(":hover", inboxRowMarker)]: "auto",
-		},
+		opacity: 0,
+		pointerEvents: "none",
 		transform: "translateY(-50%)",
 	},
 	compactList: {
@@ -257,10 +253,6 @@ const styles = stylex.create({
 		borderRadius: radius.md,
 		position: "relative",
 		userSelect: "none",
-		backgroundColor: {
-			default: null,
-			":hover": colors.bgElementHover,
-		},
 	},
 	compactBody: {
 		flexGrow: 1,
@@ -295,10 +287,6 @@ const styles = stylex.create({
 		fontWeight: 400,
 		color: colors.textLowContrast,
 		flexShrink: 0,
-		opacity: {
-			default: 1,
-			[stylex.when.ancestor(":hover", inboxRowMarker)]: 0,
-		},
 	},
 	compactSnippet: {
 		overflow: "hidden",
@@ -344,12 +332,14 @@ function EmailThreadRow(props: {
 	selected?: boolean
 	onSelect?: (id: string) => void
 }) {
+	const { hoverProps, isHovered } = useHover({})
 	return (
 		<article
+			{...hoverProps}
 			{...stylex.props(
 				styles.threadRow,
-				inboxRowMarker,
 				props.selected && styles.threadRowSelected,
+				isHovered && styles.rowHovered,
 			)}
 			onClick={
 				props.onSelect
@@ -377,16 +367,26 @@ function EmailThreadRow(props: {
 				</span>
 			</div>
 
-			<time {...stylex.props(styles.threadTime)}>{props.thread.time}</time>
+			<time
+				{...stylex.props(styles.threadTime, isHovered && styles.timeHidden)}
+			>
+				{props.thread.time}
+			</time>
 
-			<ThreadHoverActions style={styles.threadToolbar} />
+			<ThreadHoverActions shown={isHovered} />
 		</article>
 	)
 }
 
-function ThreadHoverActions(props: { style?: StyleXStyles }) {
+function ThreadHoverActions(props: { shown: boolean; style?: StyleXStyles }) {
 	return (
-		<div {...stylex.props(styles.threadToolbar, props.style)}>
+		<div
+			{...stylex.props(
+				styles.threadToolbar,
+				props.style,
+				props.shown && styles.toolbarShown,
+			)}
+		>
 			<ThreadAction label="Star thread">
 				<Star size="md" />
 			</ThreadAction>
@@ -461,12 +461,14 @@ function CompactThreadRow(props: {
 	selected?: boolean
 	onSelect?: (id: string) => void
 }) {
+	const { hoverProps, isHovered } = useHover({})
 	return (
 		<article
+			{...hoverProps}
 			{...stylex.props(
 				styles.compactRow,
-				inboxRowMarker,
 				props.selected && styles.threadRowSelected,
+				isHovered && styles.rowHovered,
 			)}
 			onClick={
 				props.onSelect
@@ -486,7 +488,14 @@ function CompactThreadRow(props: {
 						{props.thread.senders}
 					</span>
 
-					<time {...stylex.props(styles.compactTime)}>{props.thread.time}</time>
+					<time
+						{...stylex.props(
+							styles.compactTime,
+							isHovered && styles.timeHidden,
+						)}
+					>
+						{props.thread.time}
+					</time>
 				</div>
 
 				<span {...stylex.props(styles.truncate, styles.threadSubject)}>
@@ -497,7 +506,7 @@ function CompactThreadRow(props: {
 				</span>
 			</div>
 
-			<ThreadHoverActions style={styles.compactToolbar} />
+			<ThreadHoverActions shown={isHovered} style={styles.compactToolbar} />
 		</article>
 	)
 }

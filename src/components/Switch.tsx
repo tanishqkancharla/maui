@@ -38,14 +38,11 @@ const styles = stylex.create({
 		backgroundColor: colors.switchTrackOff,
 	},
 	trackHovered: {
-		backgroundColor: colors.switchTrackOffHover,
+		backgroundImage: colors.hoverLayer,
 	},
 	trackSelected: {
 		backgroundColor: colors.accent9,
 		boxShadow: shadows.selectedControl,
-	},
-	trackSelectedHovered: {
-		backgroundColor: colors.accentHoverWash,
 	},
 	trackFocusVisible: {
 		zIndex: 1,
@@ -79,7 +76,6 @@ export const switchStyles = {
 	track: styles.track,
 	trackHovered: styles.trackHovered,
 	trackSelected: styles.trackSelected,
-	trackSelectedHovered: styles.trackSelectedHovered,
 	trackFocusVisible: styles.trackFocusVisible,
 	trackSelectedFocusVisible: styles.trackSelectedFocusVisible,
 	thumb: styles.thumb,
@@ -102,9 +98,8 @@ export function Switch({ selected, onChange, label, style }: SwitchProps) {
 					<span
 						{...stylex.props(
 							styles.track,
-							isHovered && !isSelected && styles.trackHovered,
+							isHovered && styles.trackHovered,
 							isSelected && styles.trackSelected,
-							isSelected && isHovered && styles.trackSelectedHovered,
 							isFocusVisible &&
 								(isSelected
 									? styles.trackSelectedFocusVisible

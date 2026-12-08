@@ -152,8 +152,7 @@ export function FlexTokenPage() {
 							<Code style={pageStyles.unionCode}>
 								{`"app"
 | "element"
-| "elementHover"
-| "elementActive"
+| "panel"
 | "accent"
 | "accentHover"`}
 							</Code>

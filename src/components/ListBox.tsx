@@ -45,7 +45,7 @@ const styles = stylex.create({
 		userSelect: "none",
 	},
 	itemInteractive: {
-		backgroundColor: colors.bgElementHover,
+		backgroundImage: colors.hoverLayer,
 	},
 	itemSelected: {
 		color: colors.accent11,

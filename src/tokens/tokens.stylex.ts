@@ -197,12 +197,12 @@ export const colors = stylex.defineVars({
 	pink12: { default: "#651249", [DARK]: "#fdd1ea" },
 	bgApp: { default: "#fcfcfc", [DARK]: "#111111" },
 	bgElement: { default: "#ffffff", [DARK]: "#222222" },
-	bgElementHover: { default: "color-mix(in oklch, #202020 3.5%, #ffffff)", [DARK]: "color-mix(in oklch, #eeeeee 3.5%, #222222)" },
-	bgElementActive: { default: "color-mix(in oklch, #202020 7%, #ffffff)", [DARK]: "color-mix(in oklch, #eeeeee 7%, #222222)" },
-	surfaceHoverWash: { default: "color-mix(in oklch, #202020 3.5%, transparent)", [DARK]: "color-mix(in oklch, #eeeeee 3.5%, transparent)" },
-	accentHoverWash: { default: "color-mix(in oklch, #202020 3.5%, #12a594)", [DARK]: "color-mix(in oklch, #eeeeee 3.5%, #6e56cf)" },
+	bgPanel: { default: "#ffffff", [DARK]: "#191919" },
+	/** Hover: gray 12 at 3.5% drawn as a background-image over any fill. Apply from React Aria's isHovered. */
+	hoverLayer: { default: "linear-gradient(color-mix(in oklch, #202020 3.5%, transparent), color-mix(in oklch, #202020 3.5%, transparent))", [DARK]: "linear-gradient(color-mix(in oklch, #eeeeee 3.5%, transparent), color-mix(in oklch, #eeeeee 3.5%, transparent))" },
+	/** Selected row tint over any pane. */
+	selectedWash: { default: "color-mix(in oklch, #202020 12%, transparent)", [DARK]: "color-mix(in oklch, #eeeeee 18%, transparent)" },
 	switchTrackOff: { default: "#f9f9f9", [DARK]: "#111111" },
-	switchTrackOffHover: { default: "color-mix(in oklch, #202020 3.5%, #f9f9f9)", [DARK]: "color-mix(in oklch, #eeeeee 3.5%, #111111)" },
 	invalidBorder: { default: "#ce2c31", [DARK]: "#e5484d" },
 	border: { default: "oklch(from #202020 l c h / 0.05)", [DARK]: "oklch(from #eeeeee l c h / 0.05)" },
 	outline: { default: "oklch(from #202020 l c h / 0.1)", [DARK]: "oklch(from #eeeeee l c h / 0.1)" },

@@ -78,8 +78,7 @@ const justifyValues = ["start", "center", "end", "between", "around", "evenly"]
 const backgroundValues = [
 	"app",
 	"element",
-	"elementHover",
-	"elementActive",
+	"panel",
 	"accent",
 	"accentHover",
 ]

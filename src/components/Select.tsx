@@ -53,7 +53,7 @@ const styles = stylex.create({
 		outline: "none",
 	},
 	triggerActive: {
-		backgroundColor: colors.bgElementHover,
+		backgroundImage: colors.hoverLayer,
 	},
 	triggerDisabled: {
 		color: colors.gray8,
@@ -166,12 +166,12 @@ export function Select<T, M extends "single" | "multiple" = "single">({
 				<>
 					{label && <Label className={labelSx.className ?? ""}>{label}</Label>}
 					<Button
-						className={({ isPressed, isFocusVisible }) =>
+						className={({ isHovered, isFocusVisible }) =>
 							stylex.props(
 								textSansStyles.root,
 								textSizeStyleMap.sm,
 								styles.trigger,
-								(isPressed || isOpen) && !isDisabled && styles.triggerActive,
+								(isHovered || isOpen) && !isDisabled && styles.triggerActive,
 								isDisabled && styles.triggerDisabled,
 								isInvalid && !isFocusVisible && styles.triggerInvalid,
 								isFocusVisible && styles.triggerFocusVisible,

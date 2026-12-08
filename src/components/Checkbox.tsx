@@ -42,14 +42,11 @@ const styles = stylex.create({
 		backgroundColor: colors.bgElement,
 	},
 	boxHovered: {
-		backgroundColor: colors.bgElementHover,
+		backgroundImage: colors.hoverLayer,
 	},
 	boxSelected: {
 		backgroundColor: colors.accent9,
 		boxShadow: shadows.selectedControl,
-	},
-	boxSelectedHovered: {
-		backgroundColor: colors.accentHoverWash,
 	},
 	boxFocusVisible: {
 		zIndex: 1,
@@ -83,7 +80,6 @@ export const checkboxStyles = {
 	box: styles.box,
 	boxHovered: styles.boxHovered,
 	boxSelected: styles.boxSelected,
-	boxSelectedHovered: styles.boxSelectedHovered,
 	boxFocusVisible: styles.boxFocusVisible,
 	boxSelectedFocusVisible: styles.boxSelectedFocusVisible,
 	check: styles.check,
@@ -106,9 +102,8 @@ export function Checkbox({ label, checked, setChecked, style }: CheckboxProps) {
 					<span
 						{...stylex.props(
 							styles.box,
-							isHovered && !isSelected && styles.boxHovered,
+							isHovered && styles.boxHovered,
 							isSelected && styles.boxSelected,
-							isSelected && isHovered && styles.boxSelectedHovered,
 							isFocusVisible &&
 								(isSelected
 									? styles.boxSelectedFocusVisible

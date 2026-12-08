@@ -16,10 +16,7 @@ export const navigationItemStyles = stylex.create({
 		fontSize: fontSize.sm,
 		lineHeight: lineHeight.sm,
 		fontWeight: 400,
-		color: {
-			default: colors.textHighContrast,
-			":hover": colors.textHighContrast,
-		},
+		color: colors.textHighContrast,
 		borderRadius: radius.sm,
 		marginTop: 0,
 		marginRight: 0,
@@ -28,17 +25,17 @@ export const navigationItemStyles = stylex.create({
 		outline: "none",
 		cursor: "default",
 		userSelect: "none",
-		backgroundColor: {
-			default: null,
-			":hover": colors.bgElementHover,
-		},
+	},
+	/** Apply from React Aria's `isHovered` (or `useHover`). */
+	hovered: {
+		backgroundImage: colors.hoverLayer,
 	},
 	active: {
-		color: {
-			default: colors.accent11,
-			":hover": colors.accent12,
-		},
+		color: colors.accent11,
 		fontWeight: 500,
+	},
+	activeHovered: {
+		color: colors.accent12,
 	},
 })
 

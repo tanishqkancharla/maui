@@ -8,6 +8,7 @@ import {
 	type ReactNode,
 	type RefObject,
 } from "react"
+import { mergeProps, useFocusWithin, useHover } from "react-aria"
 import { Avatar } from "../../components/Avatar"
 import { Button } from "../../components/Button"
 import { Kbd } from "../../components/Code"
@@ -596,15 +597,18 @@ function MiniDayButton(props: {
 	today: boolean
 	onSelect: (date: Date) => void
 }) {
+	const { hoverProps, isHovered } = useHover({})
 	return (
 		<button
 			type="button"
+			{...hoverProps}
 			{...stylex.props(
 				focusRingStyles.focusVisible,
 				styles.miniDay,
 				props.outside && styles.miniDayOutside,
 				props.selected && !props.today && styles.miniDaySelected,
 				props.today && styles.miniDayToday,
+				isHovered && styles.miniDayHovered,
 			)}
 			aria-current={props.today ? "date" : undefined}
 			aria-pressed={props.selected}
@@ -625,13 +629,18 @@ function CalendarSourceRow(props: {
 	visible: boolean
 	onToggle: () => void
 }) {
+	const { hoverProps, isHovered } = useHover({})
+	const [isFocusWithin, setFocusWithin] = useState(false)
+	const { focusWithinProps } = useFocusWithin({
+		onFocusWithinChange: setFocusWithin,
+	})
 	return (
 		<li>
 			<div
+				{...mergeProps(hoverProps, focusWithinProps)}
 				{...stylex.props(
 					styles.sourceRow,
 					!props.visible && styles.sourceRowHidden,
-					stylex.defaultMarker(),
 				)}
 			>
 				<span
@@ -647,7 +656,7 @@ function CalendarSourceRow(props: {
 				<Button
 					variant="quiet"
 					style={
-						props.visible
+						props.visible && !isHovered && !isFocusWithin
 							? styles.sourceToggleButton
 							: styles.sourceToggleButtonVisible
 					}
@@ -1062,11 +1071,17 @@ function SearchMatchRow(props: {
 	meta: string
 	onSelect: () => void
 }) {
+	const { hoverProps, isHovered } = useHover({})
 	return (
 		<li>
 			<button
 				type="button"
-				{...stylex.props(focusRingStyles.focusVisible, styles.searchItem)}
+				{...hoverProps}
+				{...stylex.props(
+					focusRingStyles.focusVisible,
+					styles.searchItem,
+					isHovered && styles.searchItemHovered,
+				)}
 				onClick={props.onSelect}
 			>
 				<span {...stylex.props(styles.searchItemTitle)}>{props.title}</span>
@@ -1373,7 +1388,7 @@ const styles = stylex.create({
 		paddingRight: space.s4,
 		paddingBottom: space.s4,
 		paddingLeft: space.s4,
-		backgroundColor: colors.bgElement,
+		backgroundColor: colors.bgPanel,
 		boxShadow: shadows.subtle,
 		minWidth: 0,
 		minHeight: 0,
@@ -1456,28 +1471,22 @@ const styles = stylex.create({
 		lineHeight: 1,
 		textBox: "trim-both cap alphabetic",
 		borderWidth: 0,
-		backgroundColor: {
-			default: "transparent",
-			":hover": colors.bgElementHover,
-		},
+		backgroundColor: "transparent",
 		cursor: "default",
+	},
+	miniDayHovered: {
+		backgroundImage: colors.hoverLayer,
 	},
 	miniDayOutside: {
 		color: colors.gray8,
 	},
 	miniDaySelected: {
-		backgroundColor: {
-			default: colors.grayA4,
-			":hover": colors.bgElementHover,
-		},
+		backgroundColor: colors.grayA4,
 	},
 	miniDayToday: {
 		fontWeight: 600,
 		color: colors.textOnAccent,
-		backgroundColor: {
-			default: colors.accent9,
-			":hover": colors.accent10,
-		},
+		backgroundColor: colors.accent9,
 	},
 	accountList: {
 		display: "flex",
@@ -1526,11 +1535,7 @@ const styles = stylex.create({
 		opacity: 0.45,
 	},
 	sourceToggleButton: {
-		opacity: {
-			default: 0,
-			[stylex.when.ancestor(":hover")]: 1,
-			[stylex.when.ancestor(":focus-within")]: 1,
-		},
+		opacity: 0,
 	},
 	sourceToggleButtonVisible: {
 		opacity: 1,
@@ -1824,7 +1829,7 @@ const styles = stylex.create({
 		paddingRight: space.s8,
 		paddingBottom: space.s8,
 		paddingLeft: space.s8,
-		backgroundColor: colors.bgElement,
+		backgroundColor: colors.bgPanel,
 		boxShadow: shadows.subtle,
 		minWidth: 0,
 		minHeight: 0,
@@ -1857,12 +1862,12 @@ const styles = stylex.create({
 		paddingInlineEnd: space.s3,
 		width: "100%",
 		borderWidth: 0,
-		backgroundColor: {
-			default: "transparent",
-			":hover": colors.bgElementHover,
-		},
+		backgroundColor: "transparent",
 		textAlign: "left",
 		cursor: "default",
+	},
+	searchItemHovered: {
+		backgroundImage: colors.hoverLayer,
 	},
 	searchItemTitle: {
 		fontFamily: fonts.sans,

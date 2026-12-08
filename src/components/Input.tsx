@@ -8,6 +8,7 @@ import {
 	mergeProps,
 	useButton,
 	useFocusRing,
+	useHover,
 	useLocale,
 	useNumberField,
 	useObjectRef,
@@ -128,10 +129,7 @@ const styles = stylex.create({
 		borderStyle: "none",
 		borderRadius: "50%",
 		backgroundColor: "transparent",
-		color: {
-			default: colors.gray9,
-			":hover": colors.gray12,
-		},
+		color: colors.gray9,
 		paddingTop: 0,
 		paddingRight: 0,
 		paddingBottom: 0,
@@ -141,6 +139,9 @@ const styles = stylex.create({
 			default: null,
 			":focus-visible": shadows.focusRing,
 		},
+	},
+	searchClearHovered: {
+		color: colors.gray12,
 	},
 	numberRoot: {
 		borderRadius: radius.sm,
@@ -197,11 +198,7 @@ const styles = stylex.create({
 		borderLeftWidth: 1,
 		borderLeftStyle: "solid",
 		borderLeftColor: colors.border,
-		backgroundColor: {
-			default: "transparent",
-			":hover:not(:disabled)": colors.bgElementHover,
-			":active:not(:disabled)": colors.bgElementHover,
-		},
+		backgroundColor: "transparent",
 		color: {
 			default: colors.gray11,
 			":disabled": colors.gray8,
@@ -211,6 +208,9 @@ const styles = stylex.create({
 		paddingBottom: 0,
 		paddingLeft: 0,
 		outline: "none",
+	},
+	numberStepButtonHovered: {
+		backgroundImage: colors.hoverLayer,
 	},
 	numberStepButtonFirst: {
 		borderRadius: 0,
@@ -232,7 +232,6 @@ const styles = stylex.create({
 		},
 		backgroundColor: {
 			default: "transparent",
-			":hover:not(:disabled)": colors.surfaceHoverWash,
 			":disabled": colors.gray2,
 		},
 		borderWidth: 0,
@@ -254,6 +253,9 @@ const styles = stylex.create({
 			fontStyle: "italic",
 			color: colors.gray8,
 		},
+	},
+	quietInputHovered: {
+		backgroundImage: colors.hoverLayer,
 	},
 	quietInputInvalid: {
 		boxShadow: {
@@ -426,6 +428,7 @@ export function SearchField(props: SearchFieldProps) {
 	const state = useSearchFieldState(fieldProps)
 	const { inputProps } = useSearchField(fieldProps, state, ref)
 	const { isFocused, focusProps } = useKeyboardHint()
+	const { hoverProps: clearHoverProps, isHovered: clearHovered } = useHover({})
 
 	return (
 		<div {...stylex.props(styles.searchRoot, style)}>
@@ -449,7 +452,11 @@ export function SearchField(props: SearchFieldProps) {
 					type="button"
 					onMouseDown={(event) => event.preventDefault()}
 					onClick={() => state.setValue("")}
-					{...stylex.props(styles.searchClear)}
+					{...clearHoverProps}
+					{...stylex.props(
+						styles.searchClear,
+						clearHovered && styles.searchClearHovered,
+					)}
 				>
 					<CircleX size="sm" />
 				</button>
@@ -500,6 +507,11 @@ export function NumberField({ style, ...props }: NumberFieldProps) {
 	const { isFocusVisible, focusProps: ringFocusProps } = useFocusRing({
 		within: true,
 	})
+	const isStepDisabled = props.isDisabled || props.isReadOnly
+	const { hoverProps: decrementHoverProps, isHovered: decrementHovered } =
+		useHover({ isDisabled: isStepDisabled })
+	const { hoverProps: incrementHoverProps, isHovered: incrementHovered } =
+		useHover({ isDisabled: isStepDisabled })
 
 	return (
 		<div
@@ -524,23 +536,25 @@ export function NumberField({ style, ...props }: NumberFieldProps) {
 			/>
 			<div {...stylex.props(styles.numberStepper)}>
 				<button
-					{...decrementProps}
+					{...mergeProps(decrementProps, decrementHoverProps)}
 					ref={decrementRef}
 					type="button"
 					{...stylex.props(
 						styles.numberStepButton,
 						styles.numberStepButtonFirst,
+						decrementHovered && styles.numberStepButtonHovered,
 					)}
 				>
 					<Minus size="xs" />
 				</button>
 				<button
-					{...incrementProps}
+					{...mergeProps(incrementProps, incrementHoverProps)}
 					ref={incrementRef}
 					type="button"
 					{...stylex.props(
 						styles.numberStepButton,
 						styles.numberStepButtonLast,
+						incrementHovered && styles.numberStepButtonHovered,
 					)}
 				>
 					<Plus size="xs" />
@@ -577,14 +591,18 @@ export function QuietTextField({
 	const ref = useRef<HTMLInputElement>(null)
 	const { inputProps, isInvalid } = useTextField(fieldProps, ref)
 	const { isFocused, focusProps } = useKeyboardHint()
+	const { hoverProps, isHovered } = useHover({
+		isDisabled: fieldProps.isDisabled,
+	})
 	const input = (
 		<input
-			{...mergeProps(inputProps, focusProps)}
+			{...mergeProps(inputProps, focusProps, hoverProps)}
 			ref={ref}
 			{...stylex.props(
 				textSansStyles.root,
 				textSizeStyleMap.sm,
 				styles.quietInput,
+				isHovered && styles.quietInputHovered,
 				isInvalid && styles.quietInputInvalid,
 				Boolean(keyboardHint) && styles.inputWithHint,
 				!keyboardHint && style,

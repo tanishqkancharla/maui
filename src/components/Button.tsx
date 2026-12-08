@@ -40,6 +40,8 @@ const pendingTransition = {
 	duration: 0.4,
 	ease: [0.15, 0.55, 0, 1] as const,
 } as const
+// The one allowed custom hover (see eslint.config.js): the shared 3.5% hover
+// layer is invisible on a saturated fill, so primary lightens its top instead.
 const primaryHoverSheen =
 	"linear-gradient(to bottom, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0))"
 
@@ -78,7 +80,7 @@ const styles = stylex.create({
 		backgroundColor: colors.bgElement,
 	},
 	defaultHover: {
-		backgroundColor: colors.bgElementHover,
+		backgroundImage: colors.hoverLayer,
 	},
 	quietVariant: {
 		color: colors.gray11,
@@ -87,7 +89,7 @@ const styles = stylex.create({
 	},
 	quietHover: {
 		color: colors.gray12,
-		backgroundColor: `color-mix(in oklch, ${colors.grayA9} 3.5%, transparent)`,
+		backgroundImage: colors.hoverLayer,
 	},
 	textVariant: {
 		color: colors.gray11,
@@ -132,9 +134,9 @@ const styles = stylex.create({
 		backgroundColor: "transparent",
 		boxShadow: "none",
 	}),
-	quietCustomHover: (hoverColor: string, hoverBg: string) => ({
+	quietCustomHover: (hoverColor: string, hoverLayer: string) => ({
 		color: hoverColor,
-		backgroundColor: hoverBg,
+		backgroundImage: hoverLayer,
 	}),
 	focusRingDefault: {
 		outlineStyle: "none",
@@ -274,6 +276,9 @@ const darkTextOnSolid: ReadonlySet<ColorName> = new Set([
 export type ButtonCssColor = `#${string}` | `rgb(${string}`
 export type ButtonVariantColor = ColorName | ButtonCssColor
 
+/** A palette Button's hover tint as a background-image layer. */
+const hoverLayerOf = (color: string) => `linear-gradient(${color}, ${color})`
+
 export function isCssColor(value: string): value is ButtonCssColor {
 	return value.startsWith("#") || value.startsWith("rgb")
 }
@@ -359,7 +364,8 @@ type CustomPrimaryColors = {
 type CustomQuietColors = {
 	color: string
 	hoverColor: string
-	hoverBg: string
+	/** A background-image layer, so it stacks over any fill. */
+	hoverLayer: string
 }
 
 function resolvePrimaryCustomColors(
@@ -414,10 +420,10 @@ function resolveQuietCustomColors(
 		return {
 			color: fill,
 			hoverColor: darkerFill(fill),
-			hoverBg:
+			hoverLayer:
 				variant === "quiet"
-					? `color-mix(in oklch, ${fill} 3.5%, transparent)`
-					: "transparent",
+					? hoverLayerOf(`color-mix(in oklch, ${fill} 3.5%, transparent)`)
+					: "none",
 		}
 	}
 
@@ -433,10 +439,12 @@ function resolveQuietCustomColors(
 	return {
 		color: `light-dark(${light11}, ${dark11})`,
 		hoverColor: `light-dark(${light12}, ${dark12})`,
-		hoverBg:
+		hoverLayer:
 			variant === "quiet"
-				? `color-mix(in oklch, light-dark(${lightA9}, ${darkA9}) 3.5%, transparent)`
-				: "transparent",
+				? hoverLayerOf(
+						`color-mix(in oklch, light-dark(${lightA9}, ${darkA9}) 3.5%, transparent)`,
+					)
+				: "none",
 	}
 }
 
@@ -761,7 +769,7 @@ export const Button = React.forwardRef(function Button(
 				styles.primaryCustomHover(primaryCustom.hoverGradient),
 			canHover &&
 				quietCustom &&
-				styles.quietCustomHover(quietCustom.hoverColor, quietCustom.hoverBg),
+				styles.quietCustomHover(quietCustom.hoverColor, quietCustom.hoverLayer),
 			// Disabled
 			state.isDisabled &&
 				(isQuietOrText ? styles.disabledQuiet : styles.disabledRaised),

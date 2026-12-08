@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import type { Editor as TiptapEditor } from "@tiptap/react"
 import { useEffect, useRef, useState } from "react"
+import { useHover } from "react-aria"
 import { Button } from "../components/Button"
 import { Drawer } from "../components/Drawer"
 import { MarkdownEditor } from "../components/MarkdownEditor"
@@ -104,15 +105,15 @@ const styles = stylex.create({
 		borderWidth: 0,
 		borderRadius: 4,
 		color: colors.gray12,
-		backgroundColor: {
-			default: "transparent",
-			":hover": colors.bgElementHover,
-		},
+		backgroundColor: "transparent",
 		textAlign: "left",
 		overflowWrap: "anywhere",
 	},
+	navItemHovered: {
+		backgroundImage: colors.hoverLayer,
+	},
 	navItemCurrent: {
-		backgroundColor: colors.bgElementHover,
+		backgroundColor: colors.selectedWash,
 		color: colors.accent11,
 	},
 	navItemTitle: {
@@ -200,6 +201,29 @@ const documents: Record<string, string> = {
 }
 
 /** Standalone, local-only prototype of Halo's mobile workspace. */
+function HaloNavItem(props: {
+	current?: boolean
+	onClick: () => void
+	children: React.ReactNode
+}) {
+	const { hoverProps, isHovered } = useHover({})
+	return (
+		<button
+			{...hoverProps}
+			{...stylex.props(
+				focusRingStyles.focusVisible,
+				styles.navItem,
+				props.current && styles.navItemCurrent,
+				isHovered && styles.navItemHovered,
+			)}
+			aria-current={props.current ? "page" : undefined}
+			onClick={props.onClick}
+		>
+			{props.children}
+		</button>
+	)
+}
+
 export function HaloPage() {
 	const [navOpen, setNavOpen] = useState(false)
 	const [sessions, setSessions] = useState(initialSessions)
@@ -355,9 +379,8 @@ export function HaloPage() {
 								<Text size="sm">Workspace</Text>
 							</Flex>
 							{Object.keys(documents).map((name) => (
-								<button
+								<HaloNavItem
 									key={name}
-									{...stylex.props(focusRingStyles.focusVisible, styles.navItem)}
 									onClick={() => {
 										setDocumentName(name)
 										setNavOpen(false)
@@ -365,7 +388,7 @@ export function HaloPage() {
 								>
 									<FileText size="sm" />
 									{name}
-								</button>
+								</HaloNavItem>
 							))}
 						</Flex>
 						<Flex column gap={2}>
@@ -384,14 +407,9 @@ export function HaloPage() {
 							{sessions.map((session) => {
 								const isCurrent = !documentName && activeId === session.id
 								return (
-									<button
+									<HaloNavItem
 										key={session.id}
-										{...stylex.props(
-											focusRingStyles.focusVisible,
-											styles.navItem,
-											isCurrent && styles.navItemCurrent,
-										)}
-										aria-current={isCurrent ? "page" : undefined}
+										current={isCurrent}
 										onClick={() => {
 											setActiveId(session.id)
 											setDocumentName(null)
@@ -404,7 +422,7 @@ export function HaloPage() {
 											{session.title}
 										</span>
 										{activeId === session.id && <Check size="xs" />}
-									</button>
+									</HaloNavItem>
 								)
 							})}
 						</Flex>

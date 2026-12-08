@@ -101,24 +101,38 @@ export function BackgroundColorTokenPage() {
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>colors.bgElementHover</Code>
+							<Code>colors.bgPanel</Code>
 						</TableCell>
 						<TableCell>
-							<Code>color-mix(in oklch, gray12 3.5%, bgElement)</Code>
+							<Code>#ffffff</Code> / <Code>#191919</Code>
 						</TableCell>
 						<TableCell>
-							3.5% foreground wash mixed into the element surface on hover.
+							Secondary panes beside the canvas: Sidebar, Drawer, Calendar side
+							panes, message cards. One step lighter than the canvas in dark.
 						</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>colors.bgElementActive</Code>
+							<Code>colors.hoverLayer</Code>
 						</TableCell>
 						<TableCell>
-							<Code>color-mix(in oklch, gray12 7%, bgElement)</Code>
+							<Code>gray12 at 3.5%</Code>, as a <Code>backgroundImage</Code>
 						</TableCell>
 						<TableCell>
-							7% foreground wash mixed into the element surface when pressed.
+							The one hover treatment. Drawn over whatever fill the element has,
+							applied from React Aria's <Code>isHovered</Code>.
+						</TableCell>
+					</TableRow>
+					<TableRow>
+						<TableCell>
+							<Code>colors.selectedWash</Code>
+						</TableCell>
+						<TableCell>
+							<Code>gray12 at 12%</Code> / <Code>18%</Code>, transparent
+						</TableCell>
+						<TableCell>
+							Selected row tint, such as the open Inbox thread. Works over any
+							pane.
 						</TableCell>
 					</TableRow>
 					<TableRow>

@@ -36,8 +36,7 @@ export type FlexJustifyContent = JustifyContent
 export type FlexBackground =
 	| "app"
 	| "element"
-	| "elementHover"
-	| "elementActive"
+	| "panel"
 	| "accent"
 	| "accentHover"
 
@@ -178,8 +177,7 @@ const padLeftStyles = stylex.create({
 const bgStyles = stylex.create({
 	app: { backgroundColor: colors.bgApp },
 	element: { backgroundColor: colors.bgElement },
-	elementHover: { backgroundColor: colors.bgElementHover },
-	elementActive: { backgroundColor: colors.bgElementActive },
+	panel: { backgroundColor: colors.bgPanel },
 	accent: { backgroundColor: colors.accent9 },
 	accentHover: { backgroundColor: colors.accent10 },
 })

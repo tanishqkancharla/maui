@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import type { StyleXStyles } from "@stylexjs/stylex"
 import type React from "react"
 import { useId } from "react"
+import { mergeProps, useHover } from "react-aria"
 import type { IconProps } from "../components/Icons"
 import { drawerDialogMarker } from "../components/markers.stylex"
 import { navigationItemStyles } from "../components/navigationItem"
@@ -39,7 +40,7 @@ const styles = stylex.create({
 		paddingBottom: space.s2,
 		paddingLeft: space.s2,
 		backgroundColor: {
-			default: colors.bgElement,
+			default: colors.bgPanel,
 			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "transparent",
 		},
 		width: {
@@ -106,19 +107,8 @@ const styles = stylex.create({
 		height: "auto",
 		textDecoration: "none",
 		textAlign: "left",
-		backgroundColor: {
-			default: "transparent",
-			":hover": colors.bgElementHover,
-		},
+		backgroundColor: "transparent",
 		color: colors.gray12,
-	},
-	itemActive: {
-		color: colors.accent11,
-		fontWeight: 500,
-		backgroundColor: {
-			default: "transparent",
-			":hover": colors.bgElementHover,
-		},
 	},
 	iconWrap: {
 		display: "grid",
@@ -192,17 +182,20 @@ export function SidebarItem({
 	trailing,
 	...props
 }: SidebarItemProps) {
+	const { hoverProps, isHovered } = useHover({ isDisabled: props.disabled })
 	return (
 		<li>
 			<button
-				{...props}
+				{...mergeProps(props, hoverProps)}
 				type="button"
 				aria-current={active ? "page" : undefined}
 				{...stylex.props(
 					navigationItemStyles.item,
 					focusRingStyles.focusVisible,
 					styles.item,
-					active && styles.itemActive,
+					active && navigationItemStyles.active,
+					isHovered && navigationItemStyles.hovered,
+					active && isHovered && navigationItemStyles.activeHovered,
 					style,
 				)}
 			>

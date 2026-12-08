@@ -39,7 +39,7 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		gap: space.s4,
-		backgroundColor: colors.bgElement,
+		backgroundColor: colors.bgPanel,
 		minWidth: 0,
 	},
 	messageHeader: {

@@ -50,14 +50,11 @@ const styles = stylex.create({
 		backgroundColor: colors.bgElement,
 	},
 	circleHovered: {
-		backgroundColor: colors.bgElementHover,
+		backgroundImage: colors.hoverLayer,
 	},
 	circleSelected: {
 		backgroundColor: colors.accent9,
 		boxShadow: shadows.selectedControl,
-	},
-	circleSelectedHovered: {
-		backgroundColor: colors.accentHoverWash,
 	},
 	circleFocusVisible: {
 		zIndex: 1,
@@ -93,7 +90,6 @@ export const radioStyles = {
 	circle: styles.circle,
 	circleHovered: styles.circleHovered,
 	circleSelected: styles.circleSelected,
-	circleSelectedHovered: styles.circleSelectedHovered,
 	circleFocusVisible: styles.circleFocusVisible,
 	circleSelectedFocusVisible: styles.circleSelectedFocusVisible,
 	dot: styles.dot,
@@ -141,9 +137,8 @@ export function RadioOption({ value, children, style }: RadioOptionProps) {
 					<span
 						{...stylex.props(
 							styles.circle,
-							isHovered && !isSelected && styles.circleHovered,
+							isHovered && styles.circleHovered,
 							isSelected && styles.circleSelected,
-							isSelected && isHovered && styles.circleSelectedHovered,
 							isFocusVisible &&
 								(isSelected
 									? styles.circleSelectedFocusVisible

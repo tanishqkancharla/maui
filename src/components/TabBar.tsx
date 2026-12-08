@@ -99,7 +99,7 @@ const styles = stylex.create({
 	},
 	tabButtonQuietHover: {
 		color: colors.gray12,
-		backgroundColor: `color-mix(in oklch, ${colors.grayA9} 3.5%, transparent)`,
+		backgroundImage: colors.hoverLayer,
 	},
 	tabButtonSelectedFocus: {
 		outline: "none",
@@ -134,12 +134,6 @@ const styles = stylex.create({
 	closeHidden: {
 		opacity: 0,
 		pointerEvents: "none",
-	},
-	closeSelectedHover: {
-		backgroundColor: {
-			default: "transparent",
-			":hover": colors.bgElementHover,
-		},
 	},
 	separator: {
 		flexGrow: 0,
@@ -381,7 +375,6 @@ export function TabBar({
 										style={[
 											styles.close,
 											!selected && !hovered && styles.closeHidden,
-											selected && styles.closeSelectedHover,
 										]}
 										onPress={() => closeTab(item.id)}
 									>

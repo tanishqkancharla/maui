@@ -95,6 +95,12 @@ const styles = stylex.create({
 		outline: "none",
 		cursor: "default",
 	},
+	rowSelected: {
+		backgroundColor: colors.accent3,
+	},
+	rowHovered: {
+		backgroundImage: colors.hoverLayer,
+	},
 	cell: {
 		paddingInline: space.s4,
 		paddingBlock: space.s3,
@@ -133,10 +139,6 @@ const styles = stylex.create({
 		},
 		backgroundColor: {
 			default: null,
-			[stylex.when.ancestor("[data-selection-mode][data-hovered]", tableRowMarker)]:
-				colors.bgElementHover,
-			[stylex.when.ancestor("[data-selection-mode][data-selected]", tableRowMarker)]:
-				colors.accent3,
 			[stylex.when.ancestor(":where(*)", tableFooterMarker)]: colors.gray2,
 		},
 		color: {
@@ -176,14 +178,11 @@ const styles = stylex.create({
 		backgroundColor: colors.bgElement,
 	},
 	selectionBoxHovered: {
-		backgroundColor: colors.bgElementHover,
+		backgroundImage: colors.hoverLayer,
 	},
 	selectionBoxSelected: {
 		backgroundColor: colors.accent9,
 		boxShadow: shadows.selectedControl,
-	},
-	selectionBoxSelectedHovered: {
-		backgroundColor: colors.accentHoverWash,
 	},
 	selectionBoxFocusVisible: {
 		boxShadow: shadows.focusRingControl,
@@ -228,9 +227,8 @@ function TableSelectionCheckbox() {
 					<span
 						{...stylex.props(
 							styles.selectionBox,
-							isHovered && !active && styles.selectionBoxHovered,
+							isHovered && styles.selectionBoxHovered,
 							active && styles.selectionBoxSelected,
-							active && isHovered && styles.selectionBoxSelectedHovered,
 							isFocusVisible &&
 								(active
 									? styles.selectionBoxSelectedFocusVisible
@@ -450,11 +448,31 @@ export function TableRow<T extends object = object>({
 	style,
 	...props
 }: TableRowProps<T>) {
-	const sx = stylex.props(...tableStyles.row, style)
 	const showSelectionCheckboxes = useMultipleSelectionCheckboxes()
+	const sx = ({
+		isHovered,
+		isSelected,
+		selectionMode,
+	}: {
+		isHovered: boolean
+		isSelected: boolean
+		selectionMode: string
+	}) => {
+		const selectable = selectionMode !== "none"
+		return stylex.props(
+			...tableStyles.row,
+			selectable && isSelected && styles.rowSelected,
+			selectable && isHovered && styles.rowHovered,
+			style,
+		)
+	}
 
 	return (
-		<AriaRow {...props} className={sx.className ?? ""} style={sx.style}>
+		<AriaRow
+			{...props}
+			className={(state) => sx(state).className ?? ""}
+			style={(state) => sx(state).style}
+		>
 			{showSelectionCheckboxes && (
 				<TableCell align="center">
 					<TableSelectionCheckbox />
