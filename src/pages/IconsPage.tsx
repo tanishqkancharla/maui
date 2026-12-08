@@ -180,7 +180,7 @@ function SizePreview(props: { size: IconSize }) {
 				{textSizeDetails[props.size]}
 			</Code>
 			<div {...stylex.props(styles.sizePreview, previewGapStyles[props.size])}>
-				<Icons.Search size={props.size} {...stylex.props(styles.iconColor)} />
+				<Icons.Search size={props.size} style={styles.iconColor} />
 				<span
 					{...stylex.props(
 						textSansStyles.root,
@@ -203,7 +203,7 @@ function CatalogTile(props: {
 	return (
 		<div {...stylex.props(styles.catalogTile)}>
 			<div {...stylex.props(styles.catalogPreview)}>
-				<props.Icon size="sm" {...stylex.props(styles.iconColor)} />
+				<props.Icon size="sm" style={styles.iconColor} />
 				<span
 					{...stylex.props(
 						textSansStyles.root,

@@ -542,6 +542,9 @@ export const buttonStyles = {
 		] as const
 	},
 	label: styles.label,
+	leadingIcon: styles.withLeadingIcon,
+	trailingIcon: styles.withTrailingIcon,
+	iconOnly: styles.iconOnly,
 	defaultHover: styles.defaultHover,
 	quietHover: styles.quietHover,
 	primaryDefaultHover: styles.primaryDefaultHover,

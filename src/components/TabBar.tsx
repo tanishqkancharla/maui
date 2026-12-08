@@ -350,6 +350,7 @@ export function TabBar({
 											...buttonStyles.root({
 												variant: selected ? "default" : "quiet",
 											}),
+											Boolean(item.icon) && buttonStyles.leadingIcon,
 											selected && styles.tabButtonSelected,
 											styles.tabButton,
 											reserveClose && styles.tabButtonReserveClose,

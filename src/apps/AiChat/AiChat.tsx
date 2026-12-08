@@ -390,15 +390,19 @@ export function AiChat() {
 			if (wasArmed && pendingCompress) {
 				await pendingCompress.finished.catch(() => {})
 			} else {
-				await composer.current!.animate(
-					[{ transform: "scale(1)" }, { transform: "scale(.98)" }],
-					{ duration: 90, fill: "forwards", easing: motionEasing.out },
-				).finished
+				await composer
+					.current!.animate(
+						[{ transform: "scale(1)" }, { transform: "scale(.98)" }],
+						{ duration: 90, fill: "forwards", easing: motionEasing.out },
+					)
+					.finished.catch(() => {})
 			}
-			await source.animate([{ opacity: 1 }, { opacity: 0 }], {
-				duration: 70,
-				fill: "forwards",
-			}).finished
+			await source
+				.animate([{ opacity: 1 }, { opacity: 0 }], {
+					duration: 70,
+					fill: "forwards",
+				})
+				.finished.catch(() => {})
 			source.style.opacity = "0"
 			source.getAnimations().forEach((a) => a.cancel())
 		}
@@ -499,11 +503,13 @@ export function AiChat() {
 				fill: "forwards",
 				easing: motionEasing.out,
 			})
-			await ghost.animate(frames, {
-				duration: motionDuration.base,
-				easing: motionEasing.inOut,
-				fill: "forwards",
-			}).finished
+			await ghost
+				.animate(frames, {
+					duration: motionDuration.base,
+					easing: motionEasing.inOut,
+					fill: "forwards",
+				})
+				.finished.catch(() => {})
 
 			flushSync(() => {
 				setMessages((prev) => [...prev, { id: userId, role: "user", content }])
@@ -517,11 +523,15 @@ export function AiChat() {
 		}
 
 		destination.remove()
-		composer.current!.getAnimations().forEach((a) => a.cancel())
+		if (!composer.current) {
+			sending.current = false
+			return
+		}
+		composer.current.getAnimations().forEach((a) => a.cancel())
 		source.getAnimations().forEach((a) => a.cancel())
 		source.style.opacity = ""
-		const landedH = composer.current!.offsetHeight
-		composer.current!.style.height = ""
+		const landedH = composer.current.offsetHeight
+		composer.current.style.height = ""
 		setStatus("Message sent.")
 		prevComposerH.current = landedH
 		sending.current = false
@@ -533,7 +543,8 @@ export function AiChat() {
 		startAgentReply(reduced)
 	}
 
-	// Detect single-line vs multiline with hysteresis so wrapping near Send never oscillates
+	// Detect single-line vs multiline from actual wrapped line rects so font/scale
+	// height metrics can never disagree between the two branches and oscillate.
 	useLayoutEffect(() => {
 		if (sending.current || !composer.current) return
 		const source = composer.current.querySelector(".tiptap") as HTMLElement | null
@@ -546,18 +557,23 @@ export function AiChat() {
 			source.querySelectorAll("p, li, pre, blockquote").length > 1
 		) {
 			next = true
-		} else if (!multiline) {
-			const firstP = source.querySelector("p")
-			const singleLineMax =
-				(firstP ? parseFloat(getComputedStyle(firstP).lineHeight) : 20) || 20
-			if (source.scrollHeight > singleLineMax + 2) next = true
 		} else {
 			const p = source.querySelector("p")
 			if (p) {
 				const range = document.createRange()
 				range.selectNodeContents(p)
-				const rects = range.getClientRects()
-				if (rects.length <= 1 && (rects[0]?.width ?? 0) < source.clientWidth - 44) {
+				const rects = Array.from(range.getClientRects()).filter(
+					(r) => r.width > 0 && r.height > 0,
+				)
+				const distinctLines = new Set(rects.map((r) => Math.round(r.top / 4)))
+					.size
+				const firstLineWidth = rects[0]?.width ?? 0
+				if (!multiline) {
+					if (distinctLines > 1) next = true
+				} else if (
+					distinctLines <= 1 &&
+					firstLineWidth < source.clientWidth - 44
+				) {
 					next = false
 				}
 			}

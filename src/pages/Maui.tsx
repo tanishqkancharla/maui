@@ -89,7 +89,7 @@ const COMPACT = "@media (max-width: 768px)"
 const styles = stylex.create({
 	mauiShell: {
 		display: "grid",
-		gridTemplateColumns: "220px minmax(0, 1fr)",
+		gridTemplateColumns: "180px minmax(0, 1fr)",
 		alignItems: "start",
 		height: "100%",
 		minHeight: 0,
