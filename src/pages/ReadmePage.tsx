@@ -10,12 +10,9 @@ export function ReadmePage() {
 			<H2>README</H2>
 			<P>
 				Maui is an open-source, TypeScript-first design system styled with{" "}
-				<Link href="https://www.npmjs.com/package/purse-styles">
-					purse-styles
-				</Link>
-				. It is developed as part of{" "}
-				<Link href="https://gethalo.dev">Halo</Link>. This site is a gallery of
-				its tokens, components, patterns, and demo apps.
+				<Link href="https://stylexjs.com">StyleX</Link>. It is developed as part
+				of <Link href="https://gethalo.dev">Halo</Link>. This site is a gallery
+				of its tokens, components, patterns, and demo apps.
 			</P>
 			<Ul>
 				<Li>
@@ -33,31 +30,62 @@ export function ReadmePage() {
 			</Ul>
 
 			<H3>Install</H3>
-			<CodeBlock lang="sh">{`npm install @tanishqkancharla/maui motion`}</CodeBlock>
+			<CodeBlock lang="sh">{`npm install @tanishqkancharla/maui @stylexjs/stylex motion
+npm install -D @stylexjs/unplugin unplugin`}</CodeBlock>
 			<P>
-				<Code>motion</Code> is a required peer dependency, used by components
-				with animated presence and transitions. The package ships compiled
-				JavaScript and type declarations.
+				<Code>@stylexjs/stylex</Code> and <Code>motion</Code> are required peer
+				dependencies. Configure <Code>@stylexjs/unplugin</Code> in Vite so it
+				compiles Maui&apos;s StyleX calls and orders StyleX layers after
+				Maui&apos;s static reset and prose layers.
 			</P>
+			<CodeBlock lang="ts">{`// vite.config.ts
+import react from "@vitejs/plugin-react"
+import stylex from "@stylexjs/unplugin"
+import { defineConfig } from "vite"
+
+export default defineConfig({
+	plugins: [
+		stylex.vite({
+			devMode: "css-only",
+			devPersistToDisk: true,
+			useCSSLayers: { before: ["maui.reset", "maui.prose"], prefix: "stylex" },
+			externalPackages: ["@tanishqkancharla/maui"],
+		}),
+		react(),
+	],
+	experimental: { bundledDev: true },
+	optimizeDeps: { include: ["react-aria-components", "motion/react"] },
+})`}</CodeBlock>
 
 			<H3>Usage</H3>
 			<P>
-				Wrap your app in <Code>MauiProvider</Code>, then import tokens and
-				components:
+				Import <Code>@tanishqkancharla/maui/theme.css</Code>, wrap your app in{" "}
+				<Code>MauiProvider</Code>, and style custom elements with{" "}
+				<Code>@tanishqkancharla/maui/tokens.stylex</Code> and open{" "}
+				<Code>style</Code> props:
 			</P>
-			<CodeBlock lang="tsx">{`import { MauiProvider, Button } from "@tanishqkancharla/maui"
+			<CodeBlock lang="tsx">{`import "@tanishqkancharla/maui/theme.css"
+import * as stylex from "@stylexjs/stylex"
+import { MauiProvider, Button } from "@tanishqkancharla/maui"
+import { space } from "@tanishqkancharla/maui/tokens.stylex"
+
+const styles = stylex.create({
+	cta: { marginTop: space.s4 },
+})
 
 function App() {
 	return (
 		<MauiProvider>
-			<Button>Hello</Button>
+			<Button style={styles.cta}>Hello</Button>
 		</MauiProvider>
 	)
 }`}</CodeBlock>
 			<P>
-				Put the exported <Code>themeFoucScript</Code> in an inline{" "}
-				<Code>{"<script>"}</Code> in <Code>{"<head>"}</Code> so the theme is
-				correct on first paint.
+				Light/dark colors and desktop/touch scale follow{" "}
+				<Code>prefers-color-scheme</Code> and <Code>pointer: coarse</Code>{" "}
+				automatically in CSS. Put <Code>themeFoucScript</Code> in an inline{" "}
+				<Code>{"<script>"}</Code> in <Code>{"<head>"}</Code> only if your app
+				offers manual <Code>localStorage</Code> theme or scale overrides.
 			</P>
 
 			<H3>Develop</H3>

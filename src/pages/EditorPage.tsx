@@ -1,4 +1,4 @@
-import { style, useStyles } from "purse-styles"
+import * as stylex from "@stylexjs/stylex"
 import { useEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import { Button } from "../components/Button"
@@ -9,12 +9,15 @@ import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
 import { pageStyles } from "./pageStyles"
 import { H2, H3, P } from "../components/Typography"
-import { backgroundColor } from "../tokens/background"
-import { focusRing } from "../tokens/focusRing"
-import { radius } from "../tokens/radius"
-import { shadow, shadowVars } from "../tokens/shadow"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
+import {
+	colors,
+	fonts,
+	fontSize,
+	lineHeight,
+	radius,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
 
 const demoMarkdown = `## Draft a reply
 
@@ -25,9 +28,44 @@ Type \`**bold**\` or start a line with \`-\` for a list.
 - Stream the assistant reply
 `
 
+const styles = stylex.create({
+	hint: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.sm,
+		lineHeight: lineHeight.sm,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+		marginTop: 0,
+		marginRight: 0,
+		marginBottom: 12,
+		marginLeft: 0,
+	},
+	demoShell: {
+		borderRadius: radius.lg,
+		paddingInline: space.s4,
+		paddingBlock: space.s3,
+		backgroundColor: colors.bgElement,
+		minWidth: 0,
+		outline: {
+			default: null,
+			":focus-within": "none",
+		},
+		position: {
+			default: null,
+			":focus-within": "relative",
+		},
+		zIndex: {
+			default: null,
+			":focus-within": 1,
+		},
+		boxShadow: {
+			default: shadows.subtle,
+			":focus-within": `${shadows.focusRing}, ${shadows.subtle}`,
+		},
+	},
+})
+
 export function EditorPage() {
-	const hintClassName = useStyles(hintClass)
-	const shellClassName = useStyles(demoShellClass)
 	const editor = useEditor({
 		extensions: [StarterKit.configure({ heading: { levels: [2] } })],
 		content:
@@ -57,19 +95,19 @@ export function EditorPage() {
 				<Button onClick={() => editor?.chain().focus().toggleBold().run()}>
 					Toggle bold
 				</Button>
-				<div className={shellClassName}>
+				<div {...stylex.props(styles.demoShell)}>
 					<Editor editor={editor} />
 				</div>
 			</Panel>
 
 			<H3>Markdown editor</H3>
 			<Panel>
-				<p className={hintClassName}>
+				<p {...stylex.props(styles.hint)}>
 					Try markdown shortcuts: <Code>#</Code> heading, <Code>**</Code> bold,{" "}
 					<Code>-</Code> list, <Code>&gt;</Code> quote. ⌘/Ctrl+Enter submits in
 					the chat app.
 				</p>
-				<div className={shellClassName}>
+				<div {...stylex.props(styles.demoShell)}>
 					<MarkdownEditor
 						initialContent={demoMarkdown}
 						aria-label="Markdown editor demo"
@@ -79,21 +117,3 @@ export function EditorPage() {
 		</Prose>
 	)
 }
-
-const hintClass = style(
-	text({ size: "sm", fontWeight: 400, color: "lowContrast" }),
-	{
-		margin: "0 0 12px",
-	},
-)
-
-const demoShellClass = style(
-	radius.lg,
-	shadow.subtle,
-	spacing.padding({ x: 4, y: 3 }),
-	focusRing("&:focus-within", shadowVars.subtle),
-	{
-		backgroundColor: backgroundColor.element,
-		minWidth: 0,
-	},
-)

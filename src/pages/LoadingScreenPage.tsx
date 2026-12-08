@@ -1,17 +1,15 @@
+import * as stylex from "@stylexjs/stylex"
 import { useEffect, useState, type ReactNode } from "react"
-import { style, useStyles } from "purse-styles"
 import { Button } from "../components/Button"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { LoadingScreen } from "../components/LoadingScreen"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
 import { Text } from "../components/Text"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
-import { border } from "../tokens/borders"
-import { colors } from "../tokens/colors"
-import { radius } from "../tokens/radius"
+import { colors, radius } from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
 
 const EARLY_LABEL_MS = 800
 const LATE_LABEL_MS = 2500
@@ -22,11 +20,25 @@ const statusLabels = [
 	"Preparing a reply",
 ] as const
 
-function DemoFrame(props: { children: ReactNode; label: string }) {
-	const frameClassName = useStyles(demoFrameClass)
+const styles = stylex.create({
+	demoFrame: {
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		borderRadius: radius.lg,
+		backgroundColor: colors.gray1,
+		backgroundImage: `radial-gradient(${colors.grayA3} 1px, transparent 1px)`,
+		backgroundSize: "12px 12px",
+		height: 220,
+		overflow: "hidden",
+		display: "flex",
+		flexDirection: "column",
+	},
+})
 
+function DemoFrame(props: { children: ReactNode; label: string }) {
 	return (
-		<div className={frameClassName} aria-label={props.label}>
+		<div {...stylex.props(styles.demoFrame)} aria-label={props.label}>
 			{props.children}
 		</div>
 	)
@@ -218,18 +230,3 @@ export function LoadingScreenPage() {
 		</Prose>
 	)
 }
-
-const demoFrameClass = style(
-	border([], "outline"),
-	radius.lg,
-	{
-		backgroundColor: colors.gray[1],
-		backgroundImage: `radial-gradient(${colors.grayAlpha[3]} 1px, transparent 1px)`,
-		backgroundSize: "12px 12px",
-		boxSizing: "border-box",
-		height: "220px",
-		overflow: "hidden",
-		display: "flex",
-		flexDirection: "column",
-	},
-)

@@ -1,19 +1,63 @@
-import { useStyles } from "purse-styles"
+import * as stylex from "@stylexjs/stylex"
 import { useMemo, useState } from "react"
-import { Table, TableBody, TableCell, TableHead,
-	TableHeader, TableRow } from "../components/Table"
 import { Code } from "../components/Code"
 import { FuzzyString } from "../components/FuzzyString"
 import { SearchField } from "../components/Input"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "../components/Table"
 import { H2, H3, P } from "../components/Typography"
-import { text } from "../tokens/text"
+import { textStyles } from "../styles/presets"
+import { colors, radius, space } from "../tokens/tokens.stylex"
 import { fuzzyMatch, fuzzyMatchScore } from "../utils/fuzzyMatch"
+import { pageStyles } from "./pageStyles"
+import { Panel } from "./Panel"
 
-import { colors } from "../tokens/colors"
-import { borderColor } from "../tokens/borders"
+const styles = stylex.create({
+	searchWrap: {
+		maxWidth: 280,
+		marginBottom: space.s8,
+	},
+	list: {
+		listStyleType: "none",
+		marginTop: 0,
+		marginRight: 0,
+		marginBottom: 0,
+		marginLeft: 0,
+		paddingTop: 0,
+		paddingRight: 0,
+		paddingBottom: 0,
+		paddingLeft: 0,
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s2,
+	},
+	emptyItem: {
+		color: colors.gray10,
+		paddingTop: 8,
+		paddingRight: 12,
+		paddingBottom: 8,
+		paddingLeft: 12,
+	},
+	resultItem: {
+		paddingTop: 8,
+		paddingRight: 12,
+		paddingBottom: 8,
+		paddingLeft: 12,
+		borderRadius: radius.sm,
+		backgroundColor: colors.gray1,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.border,
+	},
+})
+
 const staticExamples = [
 	{ query: "fz", text: "FuzzyString" },
 	{ query: "em", text: "Email client" },
@@ -45,7 +89,6 @@ const searchableItems = [
 
 export function FuzzyStringPage() {
 	const [query, setQuery] = useState("em")
-	const resultTextClass = useStyles(text({ size: "md", fontWeight: 400, color: "highContrast" }))
 
 	const filteredItems = useMemo(() => {
 		if (!query) {
@@ -102,7 +145,7 @@ export function FuzzyStringPage() {
 
 			<H3>Interactive search</H3>
 			<P>Type a query to filter the list below and see live highlighting.</P>
-			<div style={{ maxWidth: "280px", marginBottom: "16px" }}>
+			<div {...stylex.props(styles.searchWrap)}>
 				<SearchField
 					aria-label="Fuzzy search demo"
 					placeholder="Search items…"
@@ -111,34 +154,16 @@ export function FuzzyStringPage() {
 				/>
 			</div>
 			<Panel>
-				<ul
-					style={{
-						listStyle: "none",
-						margin: 0,
-						padding: 0,
-						display: "flex",
-						flexDirection: "column",
-						gap: "4px",
-					}}
-				>
+				<ul {...stylex.props(styles.list)}>
 					{filteredItems.length === 0 ? (
-						<li
-							className={resultTextClass}
-							style={{ color: colors.gray[10], padding: "8px 12px" }}
-						>
+						<li {...stylex.props(textStyles.base, styles.emptyItem)}>
 							No matches
 						</li>
 					) : (
 						filteredItems.map((item) => (
 							<li
 								key={item.text}
-								className={resultTextClass}
-								style={{
-									padding: "8px 12px",
-									borderRadius: "4px",
-									background: colors.gray[1],
-									border: `1px solid ${borderColor.border}`,
-								}}
+								{...stylex.props(textStyles.base, styles.resultItem)}
 							>
 								{item.match ? (
 									<FuzzyString match={item.match} />

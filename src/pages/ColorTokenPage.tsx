@@ -1,31 +1,88 @@
+import * as radix from "@radix-ui/colors"
 import * as stylex from "@stylexjs/stylex"
 import { useEffect, useState } from "react"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
-
-const colorTokenStyles = stylex.create({
-	semanticRow: { alignItems: "flex-start", flexWrap: "wrap" },
-	anywhere: { overflowWrap: "anywhere" },
-})
 import { Text } from "../components/Text"
 import { H2, H3, H4, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
-import { useTheme } from "../theme/ThemeContext"
-import { borderColor } from "../tokens/borders"
 import {
-	colors,
 	paletteNames,
 	scaleSteps,
-	type ColorScale,
-} from "../tokens/colors"
+	type PaletteName,
+} from "../styles/colorNames"
+import { useTheme } from "../theme/ThemeContext"
+import { colors, radius } from "../tokens/tokens.stylex"
+import { Panel } from "./Panel"
 
-const semanticScales: { name: string; scale: keyof typeof colors }[] = [
-	{ name: "Accent", scale: "accent" },
-	{ name: "Accent alpha", scale: "accentAlpha" },
-	{ name: "Gray", scale: "gray" },
-	{ name: "Gray alpha", scale: "grayAlpha" },
+const styles = stylex.create({
+	panel: {
+		marginTop: 16,
+		marginBottom: 24,
+	},
+	demoBox: {
+		backgroundColor: colors.gray3,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.gray6,
+		borderRadius: radius.md,
+		boxShadow: `0 0 0 1px ${colors.accent8} inset`,
+		color: colors.gray12,
+		paddingTop: 12,
+		paddingRight: 12,
+		paddingBottom: 12,
+		paddingLeft: 12,
+	},
+	semanticRow: {
+		alignItems: "flex-start",
+		flexWrap: "wrap",
+	},
+	group: {
+		minWidth: 260,
+	},
+	anywhere: {
+		overflowWrap: "anywhere",
+	},
+	tokenRow: {
+		display: "grid",
+		gridTemplateColumns: "32px minmax(0, 1fr)",
+		alignItems: "center",
+		gap: 10,
+	},
+	swatch: (bg: string) => ({
+		width: 32,
+		height: 32,
+		borderRadius: 3,
+		boxShadow: `0 0 0 1px ${colors.outline} inset`,
+		backgroundColor: bg,
+	}),
+	tokenMeta: {
+		display: "grid",
+		gap: 2,
+		justifyItems: "start",
+	},
+	scaleBar: {
+		display: "flex",
+		height: 16,
+		marginTop: 4,
+		borderRadius: 4,
+		overflow: "hidden",
+		boxShadow: `0 0 0 1px ${colors.outline} inset`,
+	},
+	scaleCell: (bg: string) => ({
+		flexGrow: 1,
+		backgroundColor: bg,
+	}),
+})
+
+type SemanticPrefix = "accent" | "accentA" | "gray" | "grayA"
+
+const semanticScales: { name: string; prefix: SemanticPrefix }[] = [
+	{ name: "Accent", prefix: "accent" },
+	{ name: "Accent alpha", prefix: "accentA" },
+	{ name: "Gray", prefix: "gray" },
+	{ name: "Gray alpha", prefix: "grayA" },
 ]
 
 export function ColorTokenPage() {
@@ -33,45 +90,42 @@ export function ColorTokenPage() {
 		<Prose>
 			<H2>Color Tokens</H2>
 			<P>
-				<Code>colors.accent</Code> is the brand pair (teal in light, violet in
-				dark). Every Radix palette is also on <Code>colors</Code> as{" "}
-				<Code>colors.blue</Code>, <Code>colors.red</Code>,{" "}
-				<Code>colors.blueAlpha</Code>, and so on. Semantic roles like text,
-				background, border, and focus ring should compose these raw values.
+				<Code>colors</Code> from <Code>@tanishqkancharla/maui/tokens.stylex</Code>{" "}
+				exposes flat StyleX CSS variables for Maui&apos;s semantic scales (
+				<Code>accent1</Code>–<Code>accent12</Code>, <Code>gray1</Code>–
+				<Code>gray12</Code>, plus alpha scales and semantic surface/text roles).
+				Light/dark values switch automatically via{" "}
+				<Code>prefers-color-scheme</Code> and <Code>ThemeProvider</Code>.
 			</P>
 
-			<CodeBlock lang="typescript">{`style({
-	color: colors.gray[12],
-	background: colors.gray[2],
-	border: \`1px solid \${colors.gray[6]}\`,
-	boxShadow: \`0 0 0 1px \${colors.accent[8]} inset\`,
+			<CodeBlock lang="typescript">{`import * as stylex from "@stylexjs/stylex"
+import { colors } from "@tanishqkancharla/maui/tokens.stylex"
+
+const styles = stylex.create({
+	card: {
+		color: colors.gray12,
+		backgroundColor: colors.gray2,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.gray6,
+		boxShadow: \`0 0 0 1px \${colors.accent8} inset\`,
+	},
 })`}</CodeBlock>
 
-			<Panel style={{ marginTop: "16px", marginBottom: "24px" }}>
-				<div
-					style={{
-						background: colors.gray[3],
-						border: `1px solid ${colors.gray[6]}`,
-						borderRadius: "6px",
-						boxShadow: `0 0 0 1px ${colors.accent[8]} inset`,
-						color: colors.gray[12],
-						padding: "12px",
-					}}
-				>
-					Using exported color tokens
-				</div>
+			<Panel style={styles.panel}>
+				<div {...stylex.props(styles.demoBox)}>Using exported color tokens</div>
 			</Panel>
 
 			<H3>Semantic</H3>
-			<Flex row gap={16} style={colorTokenStyles.semanticRow}>
+			<Flex row gap={16} style={styles.semanticRow}>
 				{semanticScales.map((group) => (
-					<div key={group.name} style={{ minWidth: "260px" }}>
+					<div key={group.name} {...stylex.props(styles.group)}>
 						<H4>{group.name}</H4>
 						<Flex column gap={4}>
 							{scaleSteps.map((step) => (
 								<ColorToken
-									key={`${group.scale}-${step}`}
-									scale={group.scale}
+									key={`${group.prefix}${step}`}
+									prefix={group.prefix}
 									step={step}
 								/>
 							))}
@@ -83,9 +137,9 @@ export function ColorTokenPage() {
 			<H3>Palettes</H3>
 			<P>
 				Solid and alpha scales for every Radix color.{" "}
-				<Code>variantColor="blue"</Code> on Button resolves{" "}
-				<Code>colors.blue</Code>. Hex and <Code>rgb()</Code> strings are
-				used as an opaque fill.
+				<Code>variantColor="blue"</Code> on Button resolves the Radix{" "}
+				<Code>blue</Code> scale. Hex and <Code>rgb()</Code> strings are used as
+				an opaque fill.
 			</P>
 			<Flex column gap={6}>
 				{paletteNames.map((name) => (
@@ -96,39 +150,42 @@ export function ColorTokenPage() {
 	)
 }
 
-function PaletteStrip(props: { name: (typeof paletteNames)[number] }) {
-	const solid = colors[props.name]
-	const alpha = colors[`${props.name}Alpha`]
+function getRadixValues(
+	name: PaletteName,
+	dark: boolean,
+	alpha: boolean,
+): string[] {
+	const key = (
+		dark ? (alpha ? `${name}DarkA` : `${name}Dark`) : alpha ? `${name}A` : name
+	) as keyof typeof radix
+	const scale = radix[key] as Record<string, string>
+	const prefix = alpha ? `${name}A` : name
+	return scaleSteps.map((step) => scale[`${prefix}${step}`] ?? "transparent")
+}
+
+function PaletteStrip(props: { name: PaletteName }) {
+	const { resolvedTheme } = useTheme()
+	const dark = resolvedTheme === "dark"
+	const solid = getRadixValues(props.name, dark, false)
+	const alpha = getRadixValues(props.name, dark, true)
 
 	return (
 		<div>
 			<Code>{props.name}</Code>
-			<ScaleBar scale={solid} />
-			<ScaleBar scale={alpha} />
+			<ScaleBar values={solid} />
+			<ScaleBar values={alpha} />
 		</div>
 	)
 }
 
-function ScaleBar(props: { scale: ColorScale }) {
+function ScaleBar(props: { values: string[] }) {
 	return (
-		<div
-			style={{
-				display: "flex",
-				height: "16px",
-				marginTop: "4px",
-				borderRadius: "4px",
-				overflow: "hidden",
-				boxShadow: `0 0 0 1px ${borderColor.outline} inset`,
-			}}
-		>
-			{scaleSteps.map((step) => (
+		<div {...stylex.props(styles.scaleBar)}>
+			{props.values.map((color, i) => (
 				<div
-					key={step}
-					title={`${step}`}
-					style={{
-						flex: 1,
-						background: props.scale[step],
-					}}
+					key={i}
+					title={`${i + 1}`}
+					{...stylex.props(styles.scaleCell(color))}
 				/>
 			))}
 		</div>
@@ -136,33 +193,20 @@ function ScaleBar(props: { scale: ColorScale }) {
 }
 
 function ColorToken(props: {
-	scale: keyof typeof colors
+	prefix: SemanticPrefix
 	step: (typeof scaleSteps)[number]
 }) {
-	const value = colors[props.scale][props.step]
-	const label = `colors.${props.scale}[${props.step}]`
+	const tokenName = `${props.prefix}${props.step}` as const
+	const tokenKey = tokenName as keyof typeof colors
+	const value = colors[tokenKey] as unknown as string
+	const label = `colors.${tokenName}`
 
 	return (
-		<div
-			style={{
-				display: "grid",
-				gridTemplateColumns: "32px minmax(0, 1fr)",
-				alignItems: "center",
-				gap: "10px",
-			}}
-		>
-			<div
-				style={{
-					width: "32px",
-					height: "32px",
-					borderRadius: "3px",
-					boxShadow: `0 0 0 1px ${borderColor.outline} inset`,
-					background: value,
-				}}
-			/>
-			<div style={{ display: "grid", gap: "2px", justifyItems: "start" }}>
+		<div {...stylex.props(styles.tokenRow)}>
+			<div {...stylex.props(styles.swatch(value))} />
+			<div {...stylex.props(styles.tokenMeta)}>
 				<Text monospace>{label}</Text>
-				<Text monospace color="lowContrast" style={colorTokenStyles.anywhere}>
+				<Text monospace color="lowContrast" style={styles.anywhere}>
 					<ResolvedColorValue cssVar={value} />
 				</Text>
 			</div>

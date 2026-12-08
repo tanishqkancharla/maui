@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { Code, Kbd } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
 import { Prose } from "../components/Prose"
@@ -13,21 +14,42 @@ import {
 import { H2, H3, H4, Link, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
 import { useTheme } from "../theme/ThemeContext"
-import { monoFontFamily } from "../tokens/text"
+import { fonts, space } from "../tokens/tokens.stylex"
 import { mauiThemeTokens } from "../utils/mauiShikiTheme"
 
-const typescriptExample = `import { style } from "purse-styles"
-import { border } from "../tokens/borders"
-import { text } from "../tokens/text"
+const styles = stylex.create({
+	sample: (color: string) => ({
+		color,
+		fontFamily: fonts.mono,
+	}),
+	bottomSnippet: {
+		marginTop: space.s8,
+	},
+})
 
-const panel = style(
-	text({ size: "sm", fontWeight: 400, color: "highContrast", monospace: true }),
-	border([], "outline"),
-)`
+const typescriptExample = `import * as stylex from "@stylexjs/stylex"
+import {
+	colors,
+	fonts,
+	fontSize,
+	lineHeight,
+} from "@tanishqkancharla/maui/tokens.stylex"
+
+const styles = stylex.create({
+	panel: {
+		fontFamily: fonts.mono,
+		fontSize: fontSize.sm,
+		lineHeight: lineHeight.sm,
+		color: colors.textHighContrast,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+	},
+})`
 
 const tsxExample = `export function Greeting(props: { name: string }) {
 	return (
-		<p className={labelClass}>
+		<p {...stylex.props(styles.label)}>
 			Hello, {props.name}
 		</p>
 	)
@@ -52,23 +74,24 @@ export function CodePage() {
 			<H2>Code</H2>
 			<P>
 				Inline <Code>Code</Code>, keyboard <Code>Kbd</Code>, and syntax-highlighted{" "}
-				<Code>CodeBlock</Code> snippets. Marks use <Code>colors.gray[3]</Code> and{" "}
+				<Code>CodeBlock</Code> snippets. Marks use <Code>colors.gray3</Code> and{" "}
 				<Code>radius.sm</Code>.
 			</P>
 
 			<H3>Inline code</H3>
 			<P>
 				<Code>Code</Code> is one type size smaller than surrounding text.
-				Import <Code>style</Code> from purse-styles, then compose{" "}
-				<Code>{`text({ size: "sm", fontWeight: 400, color: "highContrast" })`}</Code> with layout tokens.
+				Define styles with <Code>stylex.create</Code>, then pass{" "}
+				<Code>{`style={styles.panel}`}</Code> to Maui components or spread{" "}
+				<Code>stylex.props(...)</Code> on native elements.
 			</P>
-			<CodeBlock lang="tsx">{`<Code>background.element</Code>`}</CodeBlock>
+			<CodeBlock lang="tsx">{`<Code>colors.bgElement</Code>`}</CodeBlock>
 
 			<H3>Keyboard</H3>
 			<P>
-				<Code>Kbd</Code> uses{" "}
-				<Code>{`text({ size: "xs", fontWeight: 400, color: "lowContrast" })`}</Code>{" "}
-				and <Code>3px</Code> inline padding.
+				<Code>Kbd</Code> uses <Code>fontSize.xs</Code>,{" "}
+				<Code>colors.textLowContrast</Code>, and <Code>3px</Code> inline
+				padding.
 			</P>
 			<Flex row alignItems="center" gap={4}>
 				<Kbd>⌘</Kbd>
@@ -130,21 +153,14 @@ export function CodePage() {
 								<Code>{token.color}</Code>
 							</TableCell>
 							<TableCell>
-								<span
-									style={{
-										color: token.color,
-										fontFamily: monoFontFamily,
-									}}
-								>
-									Ag
-								</span>
+								<span {...stylex.props(styles.sample(token.color))}>Ag</span>
 							</TableCell>
 						</TableRow>
 					))}
 				</TableBody>
 			</Table>
 
-			<div style={{ marginTop: "16px" }}>
+			<div {...stylex.props(styles.bottomSnippet)}>
 				<CodeBlock lang="typescript">{typescriptExample}</CodeBlock>
 			</div>
 		</Prose>

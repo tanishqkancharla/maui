@@ -1,32 +1,35 @@
 /** Gallery-only preview frame. Not a `"maui"` package component. */
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import type React from "react"
-import { style, useStyles } from "purse-styles"
-import { border } from "../tokens/borders"
-import { colors } from "../tokens/colors"
-import { radius } from "../tokens/radius"
-import { spacing } from "../tokens/spacing"
+import { colors, radius, space } from "../tokens/tokens.stylex"
 
-type PanelProps = React.ComponentPropsWithoutRef<"div">
+type PanelProps = Omit<
+	React.ComponentPropsWithoutRef<"div">,
+	"className" | "style"
+> & {
+	style?: StyleXStyles
+}
 
-const panelClass = style(
-	spacing.padding({ all: 16 }),
-	border([], "outline"),
-	radius.xl,
-	{
-		backgroundColor: colors.gray[1],
-		backgroundImage: `radial-gradient(${colors.grayAlpha[3]} 1px, transparent 1px)`,
+const styles = stylex.create({
+	panel: {
+		paddingTop: space.s16,
+		paddingRight: space.s16,
+		paddingBottom: space.s16,
+		paddingLeft: space.s16,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		borderRadius: radius.xl,
+		backgroundColor: colors.gray1,
+		backgroundImage: `radial-gradient(${colors.grayA3} 1px, transparent 1px)`,
 		backgroundSize: "12px 12px",
 	},
-)
+})
 
-export function Panel({ className, children, ...props }: PanelProps) {
-	const panelClassName = useStyles(panelClass)
-
+export function Panel({ style, children, ...props }: PanelProps) {
 	return (
-		<div
-			{...props}
-			className={[panelClassName, className].filter(Boolean).join(" ")}
-		>
+		<div {...props} {...stylex.props(styles.panel, style)}>
 			{children}
 		</div>
 	)

@@ -1,18 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
-import { colors as colorTokens } from "../tokens/tokens.stylex"
-
-const textPageStyles = stylex.create({
-	onAccentChip: {
-		backgroundColor: colorTokens.accent9,
-		paddingBlock: 2,
-		paddingInline: 6,
-	},
-})
 import {
 	Table,
 	TableBody,
@@ -24,8 +13,25 @@ import {
 import { Text } from "../components/Text"
 import { H2, H3, H4, Link, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
-import { colors } from "../tokens/colors"
-import { type TextColor, type TextSize, type TextWeight } from "../tokens/text"
+import type {
+	TextColor,
+	TextSize,
+	TextWeight,
+} from "../styles/typographyScale"
+import { colors } from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+import { Panel } from "./Panel"
+
+const textPageStyles = stylex.create({
+	panelTop: {
+		marginTop: 16,
+	},
+	onAccentChip: {
+		backgroundColor: colors.accent9,
+		paddingBlock: 2,
+		paddingInline: 6,
+	},
+})
 
 export function TextPage() {
 	return (
@@ -33,9 +39,9 @@ export function TextPage() {
 			<H2>Text</H2>
 			<P>
 				<Code>Text</Code> is a <Code>span</Code> whose type styles are set as
-				attributes. It applies the{" "}
-				<Code>{`text({ size, fontWeight, color, monospace, tabular })`}</Code>{" "}
-				token — the same scale documented on the Text token page.
+				attributes. It uses Maui&apos;s StyleX typography tokens (
+				<Code>fontSize</Code>, <Code>lineHeight</Code>, <Code>fonts</Code>) —
+				the same scale documented on the Text token page.
 			</P>
 
 			<H3>Attributes</H3>
@@ -111,14 +117,14 @@ export function TextPage() {
 			<H3>Examples</H3>
 			<H4>Default</H4>
 			<CodeBlock lang="tsx">{`<Text>Readable body copy</Text>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
+			<Panel style={textPageStyles.panelTop}>
 				<Text>Readable body copy</Text>
 			</Panel>
 
 			<H4>Sizes</H4>
 			<CodeBlock lang="tsx">{`<Text size="xs">Caption</Text>
 <Text size="lg" fontWeight={600}>Title</Text>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
+			<Panel style={textPageStyles.panelTop}>
 				<Flex column gap={4}>
 					{sizes.map((size) => (
 						<Text key={size} size={size}>
@@ -130,7 +136,7 @@ export function TextPage() {
 
 			<H4>Weight</H4>
 			<CodeBlock lang="tsx">{`<Text fontWeight={600}>Semibold label</Text>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
+			<Panel style={textPageStyles.panelTop}>
 				<Flex column gap={2}>
 					{weights.map((fontWeight) => (
 						<Text key={fontWeight} fontWeight={fontWeight}>
@@ -143,13 +149,15 @@ export function TextPage() {
 			<H4>Color</H4>
 			<CodeBlock lang="tsx">{`<Text color="lowContrast">Secondary</Text>
 <Text color="accent" fontWeight={500}>Selected</Text>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
+			<Panel style={textPageStyles.panelTop}>
 				<Flex column gap={2}>
 					{colorsExamples.map((color) => (
 						<Text
 							key={color}
 							color={color}
-							style={color === "onAccent" ? textPageStyles.onAccentChip : undefined}
+							style={
+								color === "onAccent" ? textPageStyles.onAccentChip : undefined
+							}
 						>
 							{color}
 						</Text>
@@ -160,13 +168,13 @@ export function TextPage() {
 			<H4>Tabular</H4>
 			<P>
 				<Code>tabular</Code> sets{" "}
-				<Code>font-variant-numeric: tabular-nums</Code> so digits keep a
-				fixed advance. NumberField, TableHead, and TableCell turn this on by
-				default. Body copy and Prose stay off.
+				<Code>font-variant-numeric: tabular-nums</Code> so digits keep a fixed
+				advance. NumberField, TableHead, and TableCell turn this on by default.
+				Body copy and Prose stay off.
 			</P>
 			<CodeBlock lang="tsx">{`<Text tabular>111,111.00</Text>
 <Text tabular>888,888.00</Text>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
+			<Panel style={textPageStyles.panelTop}>
 				<Flex row gap={8}>
 					<Flex column gap={1}>
 						<Text size="xs" color="lowContrast">
@@ -189,13 +197,13 @@ export function TextPage() {
 			<P>
 				<Code>monospace</Code> switches to{" "}
 				<Link href="https://commitmono.com/">Commit Mono</Link> with tabular
-				numerals and smart kerning (OpenType <Code>ss05</Code>), the same as{" "}
-				<Code>{`text({ …, monospace: true })`}</Code>.
+				numerals and smart kerning (OpenType <Code>ss05</Code>), matching{" "}
+				<Code>textStyles.mono</Code>.
 			</P>
 			<CodeBlock lang="tsx">{`<Text size="lg" monospace>
 	Commit Mono: Normal programming typeface
 </Text>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
+			<Panel style={textPageStyles.panelTop}>
 				<Flex column gap={4}>
 					<Text size="lg" monospace>
 						Commit Mono: Normal programming typeface
@@ -215,7 +223,7 @@ export function TextPage() {
 	Use <Text fontWeight={600}>semibold</Text> or{" "}
 	<Text color="accent">accent</Text> on a word.
 </P>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
+			<Panel style={textPageStyles.panelTop}>
 				<Text>
 					Use <Text fontWeight={600}>semibold</Text> or{" "}
 					<Text color="accent">accent</Text> on a word without breaking the

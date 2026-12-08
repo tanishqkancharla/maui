@@ -1,34 +1,187 @@
 import { Drawer as BaseDrawer } from "@base-ui/react/drawer"
 import { Sheet as SilkSheet } from "@silk-hq/components"
 import "@silk-hq/components/layered-styles.css"
-import { useEffect, useState } from "react"
-import { style, useStyles } from "purse-styles"
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
+import { useEffect, useState, type HTMLAttributes } from "react"
 import { Badge } from "../components/Badge"
 import { Button } from "../components/Button"
 import { Code } from "../components/Code"
-import { Drawer } from "../components/Drawer"
 import { CodeBlock } from "../components/CodeBlock"
-import { Panel } from "./Panel"
-import * as stylex from "@stylexjs/stylex"
+import { Drawer } from "../components/Drawer"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
-
-const drawerPageStyles = stylex.create({
-	tallList: { minHeight: "140vh" },
-})
-import { proseContainerStyle } from "../tokens/sizing"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
 import { Archive, Envelope, Menu, Pin, Search, Star } from "../icons"
 import { Sidebar, SidebarItem, SidebarSection } from "../patterns/Sidebar"
-import { flex } from "../tokens/layout"
-import { backgroundColor } from "../tokens/background"
-import { radius } from "../tokens/radius"
-import { shadowVars } from "../tokens/shadow"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
-import { colors } from "../tokens/colors"
-import { visuallyHidden } from "../tokens/visuallyHidden"
+import { layoutStyles, visuallyHiddenStyles } from "../styles/presets"
+import {
+	colors,
+	fonts,
+	fontSize,
+	lineHeight,
+	radius,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+import { Panel } from "./Panel"
+
+const styles = stylex.create({
+	tallList: {
+		minHeight: "140vh",
+	},
+	playground: {
+		borderRadius: radius.lg,
+		display: "flex",
+		flexDirection: "column",
+		minHeight: 220,
+		paddingTop: space.s4,
+		paddingRight: space.s4,
+		paddingBottom: space.s4,
+		paddingLeft: space.s4,
+	},
+	playgroundBar: {
+		display: "flex",
+		flexDirection: "row",
+		alignItems: "center",
+		gap: space.s2,
+		minHeight: 36,
+	},
+	playgroundTitle: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.sm,
+		lineHeight: lineHeight.sm,
+		fontWeight: 600,
+		color: colors.textHighContrast,
+	},
+	note: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.md,
+		lineHeight: lineHeight.md,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+	},
+	comparisonActions: {
+		display: "flex",
+		alignItems: "center",
+		flexWrap: "wrap",
+		gap: space.s4,
+	},
+	comparisonBackdrop: {
+		position: "fixed",
+		top: 0,
+		right: 0,
+		bottom: 0,
+		left: 0,
+		zIndex: 80,
+		backgroundColor: "rgb(0 0 0 / 0.34)",
+		opacity: "calc(1 - var(--drawer-swipe-progress, 0))",
+		transitionProperty: "opacity",
+		transitionDuration: "400ms",
+		transitionTimingFunction: "ease-out",
+	},
+	comparisonBackdropHidden: {
+		opacity: 0,
+	},
+	comparisonBackdropSwiping: {
+		transitionDuration: "0ms",
+	},
+	baseViewport: {
+		position: "fixed",
+		top: 0,
+		right: 0,
+		bottom: 0,
+		left: 0,
+		zIndex: 81,
+		pointerEvents: "none",
+		overflow: "hidden",
+	},
+	basePopup: {
+		position: "absolute",
+		top: 0,
+		bottom: 0,
+		left: 0,
+		pointerEvents: "auto",
+		width: "min(240px, 85vw)",
+		height: "100%",
+		backgroundColor: colors.bgElement,
+		boxShadow: shadows.strong,
+		transform: "translateX(var(--drawer-swipe-movement-x, 0px))",
+		transitionProperty: "transform",
+		transitionDuration: "calc(var(--drawer-swipe-strength, 1) * 400ms)",
+		transitionTimingFunction: "ease-out",
+	},
+	basePopupHidden: {
+		transform: "translateX(-100%)",
+	},
+	basePopupSwiping: {
+		transitionDuration: "0ms",
+		userSelect: "none",
+	},
+	comparisonContent: {
+		height: "100%",
+		overflow: "hidden",
+	},
+	comparisonSidebar: {
+		height: "100%",
+		width: "100%",
+		minWidth: 0,
+		borderRadius: 0,
+		boxShadow: "none",
+		overflowY: "auto",
+	},
+	silkView: {
+		zIndex: 90,
+	},
+	silkBackdrop: {
+		backgroundColor: "black",
+	},
+	silkContent: {
+		width: "min(240px, 85vw)",
+		height: "100%",
+		backgroundColor: "transparent",
+		boxShadow: shadows.strong,
+	},
+	silkBackground: {
+		backgroundColor: colors.bgElement,
+	},
+	sidebarBrand: {
+		display: "flex",
+		alignItems: "center",
+		gap: space.s3,
+		paddingTop: space.s6,
+		paddingLeft: space.s4,
+		paddingRight: space.s4,
+	},
+	brandMark: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.sm,
+		lineHeight: lineHeight.sm,
+		fontWeight: 600,
+		color: colors.textOnAccent,
+		borderRadius: radius.md,
+		display: "grid",
+		placeItems: "center",
+		width: 28,
+		height: 28,
+		backgroundColor: colors.accent9,
+	},
+	brandTitle: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.sm,
+		lineHeight: lineHeight.sm,
+		fontWeight: 600,
+		color: colors.textHighContrast,
+	},
+	brandSubtitle: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.xs,
+		lineHeight: lineHeight.xs,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+	},
+})
 
 export function DrawerPage() {
 	const [startOpen, setStartOpen] = useState(false)
@@ -37,11 +190,6 @@ export function DrawerPage() {
 	const [shadcnOpen, setShadcnOpen] = useState(false)
 	const [silkOpen, setSilkOpen] = useState(false)
 	const [selectedItem, setSelectedItem] = useState("overview")
-	const playgroundClassName = useStyles(playgroundClass)
-	const playgroundBarClassName = useStyles(playgroundBarClass)
-	const playgroundTitleClassName = useStyles(playgroundTitleClass)
-	const noteClassName = useStyles(noteClass)
-	const comparisonActionsClassName = useStyles(comparisonActionsClass)
 
 	useEffect(() => {
 		// Base UI's Drawer requires a positioned body to cover a scrolled viewport
@@ -75,8 +223,8 @@ export function DrawerPage() {
 				85vw. Children are the panel — wrap the existing Sidebar recipe, or any
 				nav.
 			</P>
-			<Panel className={playgroundClassName}>
-				<div className={playgroundBarClassName}>
+			<Panel style={styles.playground}>
+				<div {...stylex.props(styles.playgroundBar)}>
 					<Button
 						variant="quiet"
 						aria-label="Open navigation"
@@ -84,7 +232,7 @@ export function DrawerPage() {
 					>
 						<Menu size="sm" />
 					</Button>
-					<span className={playgroundTitleClassName}>Workspace</span>
+					<span {...stylex.props(styles.playgroundTitle)}>Workspace</span>
 				</div>
 				<Drawer
 					isOpen={startOpen}
@@ -133,7 +281,7 @@ export function DrawerPage() {
 				onOpenChange={setScrollOpen}
 				aria-label="Sections"
 			>
-				<Flex column gap={2} p={4} style={drawerPageStyles.tallList}>
+				<Flex column gap={2} p={4} style={styles.tallList}>
 					{longList.map((label) => (
 						<Button
 							key={label}
@@ -153,7 +301,7 @@ export function DrawerPage() {
 				foundation; the Silk example uses Silk Sheet directly. Swipe each panel
 				toward the left edge, tap the scrim, or press Escape.
 			</P>
-			<div className={comparisonActionsClassName}>
+			<div {...stylex.props(styles.comparisonActions)}>
 				<Button onPress={() => setShadcnOpen(true)}>
 					Open shadcn / Base UI
 				</Button>
@@ -171,7 +319,7 @@ export function DrawerPage() {
 				selectedItem={selectedItem}
 				onSelect={(id) => selectAndClose(id, setSilkOpen)}
 			/>
-			<p className={noteClassName}>
+			<p {...stylex.props(styles.note, layoutStyles.contentWidth)}>
 				These are comparison-only gallery dependencies, not additions to Maui’s
 				public component API. Silk is declared as non-commercial for this local
 				open-source evaluation.
@@ -192,7 +340,7 @@ export function DrawerPage() {
 >
   <Sidebar>{/* existing pattern */}</Sidebar>
 </Drawer>`}</CodeBlock>
-			<p className={noteClassName}>
+			<p {...stylex.props(styles.note, layoutStyles.contentWidth)}>
 				Public API is RAC <Code>isOpen</Code> / <Code>defaultOpen</Code> /{" "}
 				<Code>onOpenChange</Code>, <Code>side</Code>, <Code>isDismissable</Code>{" "}
 				(default true), and panel children. Gestures, snap points, cookies,
@@ -211,13 +359,20 @@ type ComparisonDrawerProps = {
 	onSelect: (id: string) => void
 }
 
+function BasePopupBridge(props: {
+	popupProps: HTMLAttributes<HTMLDivElement>
+	swiping: boolean
+	onSwipingChange: (swiping: boolean) => void
+}) {
+	useEffect(() => {
+		props.onSwipingChange(props.swiping)
+	}, [props.swiping, props.onSwipingChange])
+
+	return <div {...props.popupProps} />
+}
+
 function ShadcnDrawerComparison(props: ComparisonDrawerProps) {
-	const backdropClassName = useStyles(comparisonBackdropClass)
-	const viewportClassName = useStyles(baseViewportClass)
-	const popupClassName = useStyles(basePopupClass)
-	const contentClassName = useStyles(comparisonContentClass)
-	const titleClassName = useStyles(visuallyHidden)
-	const sidebarClassName = useStyles(comparisonSidebarClass)
+	const [isSwiping, setIsSwiping] = useState(false)
 
 	return (
 		<BaseDrawer.Root
@@ -226,18 +381,53 @@ function ShadcnDrawerComparison(props: ComparisonDrawerProps) {
 			swipeDirection="left"
 		>
 			<BaseDrawer.Portal>
-				<BaseDrawer.Backdrop className={backdropClassName} />
-				<BaseDrawer.Viewport className={viewportClassName}>
-					<BaseDrawer.Popup className={popupClassName}>
-						<BaseDrawer.Content className={contentClassName}>
-							<BaseDrawer.Title className={titleClassName}>
+				<BaseDrawer.Backdrop
+					className={(state) =>
+						stylex.props(
+							styles.comparisonBackdrop,
+							(state.transitionStatus === "starting" ||
+								state.transitionStatus === "ending") &&
+								styles.comparisonBackdropHidden,
+							isSwiping && styles.comparisonBackdropSwiping,
+						).className
+					}
+				/>
+				<BaseDrawer.Viewport
+					className={stylex.props(styles.baseViewport).className}
+				>
+					<BaseDrawer.Popup
+						className={(state) =>
+							stylex.props(
+								styles.basePopup,
+								(state.transitionStatus === "starting" ||
+									state.transitionStatus === "ending") &&
+									styles.basePopupHidden,
+								state.swiping && styles.basePopupSwiping,
+							).className
+						}
+						render={(popupProps, state) => (
+							<BasePopupBridge
+								popupProps={popupProps}
+								swiping={state.swiping}
+								onSwipingChange={setIsSwiping}
+							/>
+						)}
+					>
+						<BaseDrawer.Content
+							className={stylex.props(styles.comparisonContent).className}
+						>
+							<BaseDrawer.Title
+								className={stylex.props(visuallyHiddenStyles.root).className}
+							>
 								shadcn navigation
 							</BaseDrawer.Title>
-							<BaseDrawer.Description className={titleClassName}>
+							<BaseDrawer.Description
+								className={stylex.props(visuallyHiddenStyles.root).className}
+							>
 								Base UI-powered side drawer comparison
 							</BaseDrawer.Description>
 							<ExampleSidebar
-								className={sidebarClassName}
+								style={styles.comparisonSidebar}
 								selectedItem={props.selectedItem}
 								onSelect={props.onSelect}
 							/>
@@ -250,13 +440,6 @@ function ShadcnDrawerComparison(props: ComparisonDrawerProps) {
 }
 
 function SilkSheetComparison(props: ComparisonDrawerProps) {
-	const viewClassName = useStyles(silkViewClass)
-	const backdropClassName = useStyles(silkBackdropClass)
-	const contentClassName = useStyles(silkContentClass)
-	const backgroundClassName = useStyles(silkBackgroundClass)
-	const titleClassName = useStyles(visuallyHidden)
-	const sidebarClassName = useStyles(comparisonSidebarClass)
-
 	return (
 		<SilkSheet.Root
 			license="non-commercial"
@@ -267,22 +450,32 @@ function SilkSheetComparison(props: ComparisonDrawerProps) {
 		>
 			<SilkSheet.Portal>
 				<SilkSheet.View
-					className={viewClassName}
+					className={stylex.props(styles.silkView).className}
 					contentPlacement="left"
 					tracks="left"
 					nativeEdgeSwipePrevention
 				>
-					<SilkSheet.Backdrop className={backdropClassName} />
-					<SilkSheet.Content className={contentClassName}>
-						<SilkSheet.BleedingBackground className={backgroundClassName} />
-						<SilkSheet.Title className={titleClassName}>
+					<SilkSheet.Backdrop
+						className={stylex.props(styles.silkBackdrop).className}
+					/>
+					<SilkSheet.Content
+						className={stylex.props(styles.silkContent).className}
+					>
+						<SilkSheet.BleedingBackground
+							className={stylex.props(styles.silkBackground).className}
+						/>
+						<SilkSheet.Title
+							className={stylex.props(visuallyHiddenStyles.root).className}
+						>
 							Silk navigation
 						</SilkSheet.Title>
-						<SilkSheet.Description className={titleClassName}>
+						<SilkSheet.Description
+							className={stylex.props(visuallyHiddenStyles.root).className}
+						>
 							Silk Sheet side drawer comparison
 						</SilkSheet.Description>
 						<ExampleSidebar
-							className={sidebarClassName}
+							style={styles.comparisonSidebar}
 							selectedItem={props.selectedItem}
 							onSelect={props.onSelect}
 						/>
@@ -294,22 +487,17 @@ function SilkSheetComparison(props: ComparisonDrawerProps) {
 }
 
 function ExampleSidebar(props: {
-	className?: string
+	style?: StyleXStyles
 	selectedItem: string
 	onSelect: (id: string) => void
 }) {
-	const brandClassName = useStyles(sidebarBrandClass)
-	const markClassName = useStyles(brandMarkClass)
-	const titleClassName = useStyles(brandTitleClass)
-	const subtitleClassName = useStyles(brandSubtitleClass)
-
 	return (
-		<Sidebar className={props.className} aria-label="Project navigation">
-			<div className={brandClassName}>
-				<div className={markClassName}>M</div>
+		<Sidebar style={props.style} aria-label="Project navigation">
+			<div {...stylex.props(styles.sidebarBrand)}>
+				<div {...stylex.props(styles.brandMark)}>M</div>
 				<div>
-					<div className={titleClassName}>Maui Cloud</div>
-					<div className={subtitleClassName}>Production</div>
+					<div {...stylex.props(styles.brandTitle)}>Maui Cloud</div>
+					<div {...stylex.props(styles.brandSubtitle)}>Production</div>
 				</div>
 			</div>
 			<SidebarSection label="Workspace">
@@ -373,135 +561,3 @@ const longList = [
 	"Flagged",
 	"All mail",
 ]
-
-const playgroundClass = style(radius.lg, {
-	display: "flex",
-	flexDirection: "column",
-	minHeight: "220px",
-	padding: spacing.value(4),
-})
-
-const playgroundBarClass = style(
-	flex({ direction: "row", alignItems: "center", gap: 2 }),
-	{
-		minHeight: "36px",
-	},
-)
-
-const playgroundTitleClass = style(
-	text({ size: "sm", fontWeight: 600, color: "highContrast" }),
-)
-
-const noteClass = style(
-	text({ size: "md", fontWeight: 400, color: "lowContrast" }),
-	proseContainerStyle,
-)
-
-const comparisonActionsClass = style({
-	display: "flex",
-	alignItems: "center",
-	flexWrap: "wrap",
-	gap: spacing.value(4),
-})
-
-const comparisonBackdropClass = style({
-	position: "fixed",
-	inset: 0,
-	zIndex: 80,
-	backgroundColor: "rgb(0 0 0 / 0.34)",
-	opacity: "calc(1 - var(--drawer-swipe-progress, 0))",
-	transition: "opacity 400ms ease-out",
-	"&[data-starting-style], &[data-ending-style]": {
-		opacity: 0,
-	},
-	"&[data-swiping]": {
-		transitionDuration: "0ms",
-	},
-})
-
-const baseViewportClass = style({
-	position: "fixed",
-	inset: 0,
-	zIndex: 81,
-	pointerEvents: "none",
-	overflow: "hidden",
-})
-
-const basePopupClass = style({
-	position: "absolute",
-	insetBlock: 0,
-	left: 0,
-	pointerEvents: "auto",
-	width: "min(240px, 85vw)",
-	height: "100%",
-	backgroundColor: backgroundColor.element,
-	boxShadow: shadowVars.strong,
-	transform: "translateX(var(--drawer-swipe-movement-x, 0px))",
-	transition:
-		"transform calc(var(--drawer-swipe-strength, 1) * 400ms) ease-out",
-	"&[data-starting-style], &[data-ending-style]": {
-		transform: "translateX(-100%)",
-	},
-	"&[data-swiping]": {
-		transitionDuration: "0ms",
-		userSelect: "none",
-	},
-})
-
-const comparisonContentClass = style({
-	height: "100%",
-	overflow: "hidden",
-})
-
-const comparisonSidebarClass = style({
-	height: "100%",
-	width: "100%",
-	minWidth: 0,
-	borderRadius: 0,
-	boxShadow: "none",
-	overflowY: "auto",
-})
-
-const silkViewClass = style({
-	zIndex: 90,
-})
-
-const silkBackdropClass = style({
-	backgroundColor: "black",
-})
-
-const silkContentClass = style({
-	width: "min(240px, 85vw)",
-	height: "100%",
-	backgroundColor: "transparent",
-	boxShadow: shadowVars.strong,
-})
-
-const silkBackgroundClass = style({
-	backgroundColor: backgroundColor.element,
-})
-
-const sidebarBrandClass = style(flex({ alignItems: "center", gap: 3 }), {
-	paddingTop: spacing.value(6),
-	paddingInline: spacing.value(4),
-})
-
-const brandMarkClass = style(
-	text({ size: "sm", fontWeight: 600, color: "onAccent" }),
-	radius.md,
-	{
-		display: "grid",
-		placeItems: "center",
-		width: "28px",
-		height: "28px",
-		backgroundColor: colors.accent[9],
-	},
-)
-
-const brandTitleClass = style(
-	text({ size: "sm", fontWeight: 600, color: "highContrast" }),
-)
-
-const brandSubtitleClass = style(
-	text({ size: "xs", fontWeight: 400, color: "lowContrast" }),
-)

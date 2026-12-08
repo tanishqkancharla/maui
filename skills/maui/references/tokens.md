@@ -1,62 +1,76 @@
 # Tokens, theme, and styling
 
-Use this file when choosing color, type, space, motion, or elevation, or when writing custom `purse-styles` around Maui components.
+Use this file when choosing color, type, space, motion, or elevation, or when writing custom StyleX styles around Maui components.
 
-Import tokens from `"maui"`. Import `style` / `useStyles` from `"purse-styles"`. Prefer semantic tokens over one-off CSS variables.
+Import StyleX tokens from `"@tanishqkancharla/maui/tokens.stylex"` (or `"maui/tokens.stylex"` when aliased). Import presets, hooks, and components from `"@tanishqkancharla/maui"`. Prefer semantic tokens over one-off CSS variables.
 
-## Theme
+## Theme & scale
 
-`MauiProvider` wraps `ThemeProvider` + `PurseProvider` + global CSS + the focus UI database.
+`MauiProvider` wraps `ThemeProvider` (managing both color theme and platform scale), `@layer maui.reset`, and the focus UI database.
 
 ```tsx
-import { MauiProvider, themeFoucScript, useTheme } from "maui"
+import { MauiProvider, themeFoucScript, useTheme, useScale } from "@tanishqkancharla/maui"
 
-// In <head>, before React:
+// Optional in <head> when offering manual localStorage overrides:
 // <script>{themeFoucScript}</script>
 
 const { preference, resolvedTheme, setPreference } = useTheme()
 // preference: "system" | "light" | "dark"
 // resolvedTheme: "light" | "dark"
+
+const { preference: scale, resolvedScale, setPreference: setScale } = useScale()
+// preference: "system" | "medium" | "large"
+// resolvedScale: "medium" | "large"
 ```
 
-- Storage key: `themeStorageKey` (`"maui-theme"`).
-- Dark CSS: `DARK_THEME` is `:root[data-theme="dark"]`. `defineVars` dark values use that selector.
-- FOUC: inline `themeFoucScript` in a classic `<script>` in `<head>` so `data-theme` and `color-scheme` exist before first paint.
+- Storage keys: `themeStorageKey` (`"maui-theme"`) and `scaleStorageKey` (`"maui-scale"`).
+- System defaults come straight from `@media (prefers-color-scheme: dark)` and `@media (pointer: coarse)` compiled into `tokens.stylex`. Manual overrides toggle StyleX `createTheme` classes and `data-theme` / `data-scale` on `<html>`.
+- `theme.css` (`@layer maui.reset`) sets `box-sizing: border-box`, zeros `html`/`body` margin, paints `var(--maui-bg-app)`, applies base typography (`md` / 400 / `highContrast`) on `html, body`, and resets heading, paragraph, and list margins.
 
-`MauiProvider` also sets `box-sizing: border-box`, zeros `html`/`body` margin, paints `backgroundColor.app`, applies `baseTextStyle` (md / 400 / highContrast) on `html, body`, and resets heading, paragraph, and list margins.
+## StyleX composition
 
-## purse-styles
-
-Maui styles are `purse-styles` objects. `useStyles(...)` turns one or more of them into a class name.
+Colocate styles with `stylex.create(...)` and apply them with `stylex.props(...)` on plain elements or via the unified `style` prop on Maui components.
 
 ```tsx
-import { style, useStyles } from "purse-styles"
-import { flex, spacing, text, backgroundColor, radius, shadow } from "maui"
+import * as stylex from "@stylexjs/stylex"
+import { Button } from "@tanishqkancharla/maui"
+import { colors, radius, shadows, space } from "@tanishqkancharla/maui/tokens.stylex"
+
+const styles = stylex.create({
+	row: {
+		display: "flex",
+		flexDirection: "row",
+		alignItems: "center",
+		gap: space.s4,
+		borderRadius: radius.sm,
+		boxShadow: shadows.subtle,
+		minWidth: 0,
+		backgroundColor: colors.bgElement,
+	},
+	cta: {
+		marginInlineStart: "auto",
+	},
+})
 
 function Row({ children }: { children: React.ReactNode }) {
-	const className = useStyles(
-		flex({ direction: "row", alignItems: "center", gap: 4 }),
-		radius.sm,
-		shadow.subtle,
-		style({
-			minWidth: 0,
-			backgroundColor: backgroundColor.element,
-		}),
+	return (
+		<div {...stylex.props(styles.row)}>
+			{children}
+			<Button style={styles.cta}>Save</Button>
+		</div>
 	)
-	return <div className={className}>{children}</div>
 }
 ```
 
-- `text({...})`, `shadow.subtle`, `background.element`, `radius.md`, `flex({...})`, `spacing.padding({...})` are already style objects — pass them to `useStyles`.
-- `style({ ... })` is for leftover CSS that tokens do not cover (`minWidth`, grid templates, absolute positioning).
-- Compose several objects in one `useStyles` call. Falsy entries are skipped.
-- For one-off layout, prefer `Flex` (see [layout-utilities.md](components/layout-utilities.md)). For repeated custom chrome, prefer tokens + `useStyles`.
+- Use CSS longhands (`paddingInline`, `paddingBlock`, `borderWidth`, `borderStyle`, `borderColor`, `backgroundColor`) to satisfy StyleX's atomic compiler rules.
+- Reserve StyleX dynamic style functions (`(v: string) => ({ ... })`) for continuous runtime values.
+- For one-off layout, prefer `<Flex>` (see [layout-utilities.md](components/layout-utilities.md)).
 
 ## Color
 
-`colors` is Radix Scales with a brand `accent` (teal in light, violet in dark). Each scale has steps **1–12**. Alpha scales are `colors.grayAlpha`, `colors.accentAlpha`, `colors.blueAlpha`, …
+`colors` from `tokens.stylex` exposes flat Radix scale steps (`accent1`–`accent12`, `accentA1`–`accentA12`, `gray1`–`gray12`, `grayA1`–`grayA12`, `red1`–`12`, `amber1`–`12`, `green1`–`12`, `blue1`–`12`, `orange1`–`12`, `pink1`–`12`) plus semantic roles.
 
-The scale roles below are a starting point, not a contrast guarantee or a state recipe for every component. Use text roles for labels rather than copying a solid fill's step. Check the actual foreground/background pair in light and dark themes, including selected and disabled states; preserve non-color cues for state and status.
+The scale roles below are a starting point, not a contrast guarantee or a state recipe for every component. Check actual foreground/background contrast in light and dark themes, including selected and disabled states.
 
 | Steps | Use |
 | --- | --- |
@@ -67,178 +81,85 @@ The scale roles below are a starting point, not a contrast guarantee or a state 
 | 11–12 | Text (11 secondary, 12 primary) |
 
 ```ts
-import { colors, colorNames, paletteNames } from "maui"
+import { colors } from "@tanishqkancharla/maui/tokens.stylex"
 
-colors.accent[9]   // solid brand fill
-colors.gray[12]    // high-contrast text
-colors.blueAlpha[8]
+colors.accent9          // solid brand fill (teal light, violet dark)
+colors.gray12           // high-contrast text
+colors.blueA8           // focus ring border
+colors.bgApp            // page surface
+colors.bgElement        // raised control / card surface
+colors.bgElementHover   // hovered element surface
+colors.bgElementActive  // active element surface
+colors.border           // subtle 5% hairline
+colors.outline          // stronger 10% edge
+colors.textHighContrast // gray12
+colors.textLowContrast  // gray11
+colors.textAccent       // accent11
+colors.textOnAccent     // #ffffff
 ```
 
-`colorNames` is `"accent"` plus every Radix palette name. `paletteNames` omits `"accent"`. `"blue"` as a `variantColor` is the Radix blue scale, not CSS `blue`.
-
-Brand accent, semantic status, and decorative identity serve different roles. Prefer a component's variant or tone before assembling custom colors; follow the matching component's source when composing similar UI. For example, [Banner](components/banner.md) owns status tones, while [Avatar](components/avatar.md) uses paired decorative colors, not status meanings.
-
-Prefer semantic surfaces over raw scale steps for chrome:
-
-```ts
-import { background, backgroundColor } from "maui"
-
-backgroundColor.app            // page
-backgroundColor.element        // raised control / card
-backgroundColor.elementHover   // hovered element surface
-backgroundColor.elementActive  // active element surface
-background.app                 // style objects of the same values
-background.element
-background.accent              // accent[9]
-```
-
-Alpha washes depend on their backdrop. A quiet control's transparent overlay is not interchangeable with `elementHover`, which is precomposed over the element surface. Reuse the matching component styles rather than recreating its wash. Hover fills snap instantly; see [design conventions](design_conventions.md#composition).
+`colorNames` (`"accent"` plus every Radix palette name) and `paletteNames` remain exported from `"@tanishqkancharla/maui"` for `Button`'s `variantColor`. Hover fills snap instantly; see [design conventions](design_conventions.md#composition).
 
 ## Text
 
-```ts
-import { text, monospace, fontFamily, monoFontFamily } from "maui"
+Use `<Text>` for inline copy, `<Prose>` + `H1`–`H4`/`P` for reading blocks, or `fontSize` / `lineHeight` / `fonts` from `tokens.stylex` + `textStyles` presets in custom `stylex.create`:
 
-text({
-	size: "sm",          // 2xs | xs | sm | md | lg | xl | 2xl | 3xl  (default md)
-	fontWeight: 500,     // 400 | 500 | 600 | 700                      (default 400)
-	color: "lowContrast", // lowContrast | highContrast | accent | onAccent
-	monospace: true,
-	tabular: true,       // font-variant-numeric: tabular-nums
-})
-```
-
-| Size | Font | Line |
+| Size | Desktop (`medium`) | Touch (`large`) |
 | --- | --- | --- |
-| `2xs` | 10px | 14px |
-| `xs` | 12px | 18px |
-| `sm` | 13px | 20px |
-| `md` | 14px | 22px |
-| `lg` | 16px | 26px |
-| `xl` | 22px | 30px |
-| `2xl` | 30px | 36px |
-| `3xl` | 48px | 48px |
+| `2xs` | 10px / 14px | 12px / 18px |
+| `xs` | 12px / 18px | 15px / 22px |
+| `sm` | 13px / 20px | 16px / 24px |
+| `md` | 14px / 22px | 17px / 26px |
+| `lg` | 16px / 26px | 20px / 32px |
+| `xl` | 22px / 30px | 28px / 36px |
+| `2xl` | 30px / 36px | 36px / 43px |
+| `3xl` | 48px / 48px | 58px / 58px |
 
-Sizes step up on the **Large platform scale** (`:root[data-scale="large"]`, driven by `(pointer: coarse)` under the system preference): `md` is 14px/22px on desktop and 17px/26px on coarse pointers. See `useScale` / `ScaleProvider`.
-
-- `lowContrast` → `gray[11]`, `highContrast` → `gray[12]`, `accent` → `accent[11]`, `onAccent` → white. `onAccent` is literal white, not an adaptive foreground for every solid fill.
-- UI sans: `fontFamily` (system ui-sans-serif stack). Mono: Commit Mono with `ss05` smart kerning (`monoFontStyle` / `monospace`).
-- `tabular: true` → `font-variant-numeric: tabular-nums`. NumberField, TableHead, and TableCell turn this on by default. Body copy and Prose stay off.
-- `baseTextStyle` is md / 400 / highContrast — already on `html, body`.
-- `Prose` uses the same `text` scale (`size="md"` matches standalone typography; `sm` shifts -1 step, `lg` shifts +1 step) and adds reading measure and size-scaled vertical rhythm. Do not put app chrome inside `Prose`.
-
-`proseContainerStyle` is the composable column (`maxWidth: proseMaxWidth`, `"80ch"`). `sizing.contentWidth` is that same style. `sizing.fullWidth` is `width: 100%`.
+- Static presets exported from `"@tanishqkancharla/maui"`: `textStyles.base`, `textStyles.mono` (Commit Mono + `ss05`), `textStyles.tabular`, `textStyles.truncate`, `textStyles.label`.
+- `layout.proseMaxWidth` (`"80ch"`) and `layoutStyles.contentWidth` / `layoutStyles.fullWidth` size single-column content.
 
 ## Spacing
 
-Scale steps are **not pixels**:
+Scale steps in `space` from `tokens.stylex` (and numeric steps on `<Flex>` / `<Gap>`) are **not pixels**:
 
-| Step | px |
-| --- | --- |
-| 1 | 2 |
-| 2 | 4 |
-| 3 | 6 |
-| 4 | 9 |
-| 6 | 12 |
-| 8 | 16 |
-| 12 | 24 |
-| 16 | 32 |
-
-```ts
-spacing.padding({ all: 4, x: 6, y: 2, top: 8 })
-spacing.gap[4]           // style { gap: 9px }
-spacing.value(4)         // "9px" — only when gap/padding tokens cannot apply
-```
-
-`Flex` / `Gap` / `flex({ gap })` all take these steps. Put inset on `Flex` with `padding` / `p` / `px` / `py` / `pt` / `pr` / `pb` / `pl`.
-
-## Layout tokens
-
-```ts
-flex({ direction: "row" | "column", alignItems, justifyContent, gap, wrap })
-flexItem({ size: "hug" | "fill" | "auto", alignSelf, order })
-grid({ columns: "one" | "two" | "three" | "autoFit" | "sidebarContent", alignItems, justifyContent, gap })
-gridItem({ area: "sidebar" | "content", span: "full" | 1 | 2 | 3, alignSelf, justifySelf })
-```
-
-- `alignItems` / `alignSelf`: `start` | `center` | `end` | `stretch` | `baseline`
-- `justifyContent`: `start` | `center` | `end` | `between` | `around` | `evenly`
-- `justifySelf` (grid items): `start` | `center` | `end` | `stretch` | `baseline`
-- `gap` on these token helpers also accepts `0`.
-- `sidebarContent` is `180px minmax(0, 1fr)` with areas `"sidebar content"`.
-
-Prefer `<Flex row gap={4}>` for one-off JSX. Use `flex()` / `grid()` when composing with other tokens.
+| Token | Desktop (`medium`) | Touch (`large`) |
+| --- | --- | --- |
+| `space.s0` | 0px | 0px |
+| `space.s1` | 2px | 3px |
+| `space.s2` | 4px | 5px |
+| `space.s3` | 6px | 8px |
+| `space.s4` | 9px | 12px |
+| `space.s6` | 12px | 16px |
+| `space.s8` | 16px | 20px |
+| `space.s12` | 24px | 30px |
+| `space.s16` | 32px | 40px |
 
 ## Radius
 
-`radius.none` | `2xs` (2px) | `xs` (3) | `sm` (4) | `md` (6) | `lg` (8) | `xl` (12) | `pill` | `circle`.
+- Scale-responsive in `radius`: `2xs` (2px), `xs` (3px), `sm` (4px), `md` (6px), `lg` (8px), `xl` (12px).
+- Static in `radiusStatic`: `none` (`"0px"`), `pill` (`"999px"`), `circle` (`"100%"`).
 
-Controls typically use `sm`. Cards / sidebars use `lg`. Avatars use `circle`.
+Controls typically use `radius.sm`. Cards and sidebars use `radius.lg`. Avatars use `radiusStatic.circle`.
 
-## Shadows and rings
+## Shadows, focus rings, and visibility
 
-```ts
-shadow.control                                  // button/form-control style object
-shadow.subtle | shadow.medium | shadow.strong   // elevation style objects
-shadowVars.control | .subtle | .medium | .strong // raw box-shadow strings
-tintedSubtle(color)                             // subtle ring+blur tinted from a fill
-```
+- `shadows` from `tokens.stylex`: `shadows.control`, `shadows.selectedControl`, `shadows.subtle`, `shadows.medium`, `shadows.strong`, `shadows.focusRing`, `shadows.focusRingControl`, `shadows.focusRingSelectedControl`, `shadows.invalid`, `shadows.invalidControl`.
+- Static presets from `"@tanishqkancharla/maui"`: `elevationStyles` (`control`, `selectedControl`, `subtle`, `medium`, `strong`), `focusRingStyles` (`base`, `control`, `focusVisible`, `controlFocusVisible`), and `visuallyHiddenStyles.root`.
 
-For elevation choice, compound control boundaries, and avoiding doubled rings, follow the [shadow conventions](design_conventions.md#shadows).
-
-`border(sides, color)`:
-
-- `sides`: `[]` for all sides, or `"top" | "right" | "bottom" | "left"`
-- `color`: `"border"` (subtle separator) | `"outline"` (stronger edge) | `"accent"` (accent edge)
-
-`borderColor.border` / `borderColor.outline` are the raw color strings (hairlines, `borderBottom`).
-
-`focusRing(selector = "&:focus-visible", existingShadow?)` — Radix blue ring. Pass `shadowVars.control` as the second argument so a form control keeps its surface treatment while focused; use the matching elevation variable for other raised surfaces.
-
-`visuallyHidden` — clip an input and keep the styled sibling visible (Checkbox / Switch / Radio).
+For elevation choice and avoiding doubled rings, follow [design conventions](design_conventions.md#shadows).
 
 ## Motion
 
-```ts
-motionEasing              // { out: "cubic-bezier(0.2, 0.8, 0, 1)", inOut: "cubic-bezier(0.15, 0.55, 0, 1)" }
-motionDuration            // { fast: 160, base: 400, slow: 800 } (soft-close ms)
-motion.fast("opacity")    // 160ms out (appear / disappear)
-motion.base("transform")  // 400ms out (appear / disappear)
-motion.move("fast", "transform") // 160ms inOut (A -> B on-screen move)
-motionTransition("base", "out")  // motion/react transition object
-dragSpring(velocity)      // Drawer drag release only (stiffness 500, damping 45)
-```
+- Static CSS constants in `tokens.stylex`: `motion.fast` (`"160ms"`), `motion.base` (`"400ms"`), `motion.slow` (`"800ms"`), `motion.easeOut`, `motion.easeInOut`.
+- JS helpers exported from `"@tanishqkancharla/maui"` for `motion/react` and Web Animations API: `motionDuration`, `motionEasing`, `motionTransition(speed, ease)`, `dragSpring(velocity)`.
 
-Use `out` when elements appear or disappear (`Tooltip`, `Dialog`, `Crossfade`, `Checkbox`, `Radio`, fades) and `inOut` when visible elements move from A to B (`Switch`, `Select`, `Button` pending, `AiChat`). Do not animate hover fills; see [design conventions](design_conventions.md#composition).
+Use `out` when elements appear or disappear and `inOut` when visible elements move from A to B. Do not animate hover fills.
 
 ## Sizing and icons
 
-`iconSizeValues` pairs t-shirt sizes to icon boxes (slightly above the matching font-size):
-
-| Size | Box |
-| --- | --- |
-| `2xs` | 12px |
-| `xs` | 14px |
-| `sm` | 16px (default) |
-| `md` | 18px |
-| `lg` | 20px |
-| `xl` | 24px (intrinsic SVG) |
-
-Stroke/fill is `currentColor`. Pass `size` on the icon component; optional `width` / `height` override the box.
-
-`controlSize.height` (28px) and `controlSize.smHeight` (24px) are the control heights used by `Button` and `TextField`. Both become 40px at large scale. Use them to size a slot that must line up with a control, such as an icon next to a `TextField size="sm"`.
+- `iconSize` in `tokens.stylex`: `2xs` (12px), `xs` (14px), `sm` (16px, default), `md` (18px), `lg` (20px), `xl` (24px) — each steps up automatically at large scale.
+- `controlSize` in `tokens.stylex`: `height` (28px / 40px), `smHeight` (24px / 40px), `minTarget` (0px / 40px), plus checkbox/switch/slider/input geometry tokens.
 
 ## Avatar tokens
 
-`avatar.green` / `avatar.orange` / `avatar.pink` each provide a paired `background` and `foreground`; keep the pair together when using these decorative tokens. Prefer `Avatar` for identity UI rather than choosing its colors manually.
-
-## Prose tokens
-
-For HTML that is **not** React typography (`Editor` ProseMirror tree, `@pierre/words` output):
-
-- `prose(size)` — style objects for paragraph, h1–h4, link, blockquote, list (`size`: `sm` | `md` | `lg`)
-- `proseRhythm(size)` — margin-top-only rhythm for `Prose` children
-- `proseHtml(size)` — flex-column + gap styles for a markdown HTML tree
-- `proseStreamingMarkers` — fade list markers with `@pierre/words` token fade animation
-
-Prefer `<Prose>` + `H1`/`P`/… for React trees. Use `proseHtml` only when rendering markdown HTML.
+`colors.avatarGreenBg` / `colors.avatarGreenFg`, `colors.avatarOrangeBg` / `colors.avatarOrangeFg`, and `colors.avatarPinkBg` / `colors.avatarPinkFg` provide paired decorative avatar colors. Prefer `<Avatar>` for identity UI.

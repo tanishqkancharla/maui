@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useEffect, useState } from "react"
 import { Button } from "../components/Button"
 import { Code } from "../components/Code"
@@ -8,20 +9,37 @@ import {
 	DialogTitle,
 } from "../components/Dialog"
 import { Overlay } from "../components/Overlay"
-import * as stylex from "@stylexjs/stylex"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
-
-const buttonsPageStyles = stylex.create({
-	wrapTop: { flexWrap: "wrap", marginTop: 12 },
-})
 import { Text } from "../components/Text"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
 import { Archive, DotsHorizontal, Plus, Search } from "../icons"
+import { colorNames } from "../styles/colorNames"
+import { colors, radius } from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
 
-import { colorNames, colors } from "../tokens/colors"
-import { borderColor } from "../tokens/borders"
+const buttonsPageStyles = stylex.create({
+	wrapTop: { flexWrap: "wrap", marginTop: 12 },
+	overlayBackdrop: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		width: "100%",
+		height: "100%",
+		backgroundColor: "rgb(0 0 0 / 45%)",
+	},
+	overlayCard: {
+		backgroundColor: colors.gray2,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		borderRadius: radius.md,
+		paddingTop: 24,
+		paddingRight: 24,
+		paddingBottom: 24,
+		paddingLeft: 24,
+	},
+})
 
 export function ButtonsPage() {
 	const [dialogOpen, setDialogOpen] = useState(false)
@@ -172,12 +190,7 @@ export function ButtonsPage() {
 					Orange
 				</Button>
 			</Flex>
-			<Flex
-				row
-				alignItems="center"
-				gap={4}
-				style={buttonsPageStyles.wrapTop}
-			>
+			<Flex row alignItems="center" gap={4} style={buttonsPageStyles.wrapTop}>
 				<Button variant="primary" variantColor="#6366f1">
 					#6366f1
 				</Button>
@@ -188,12 +201,7 @@ export function ButtonsPage() {
 					rgb(219, 68, 55)
 				</Button>
 			</Flex>
-			<Flex
-				row
-				alignItems="center"
-				gap={3}
-				style={buttonsPageStyles.wrapTop}
-			>
+			<Flex row alignItems="center" gap={3} style={buttonsPageStyles.wrapTop}>
 				{colorNames.map((name) => (
 					<Button key={name} variant="primary" variantColor={name}>
 						{name}
@@ -204,7 +212,7 @@ export function ButtonsPage() {
 			<H3>Quiet</H3>
 			<P>
 				<Code>variant="quiet"</Code> has no fill. <Code>variantColor</Code>{" "}
-				tints the label and icon. Hover mixes <Code>grayAlpha[9]</Code> (or that
+				tints the label and icon. Hover mixes <Code>grayA9</Code> (or that
 				color’s alpha 9) into transparent using the shared 3.5% control wash.
 			</P>
 			<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
@@ -298,24 +306,8 @@ export function ButtonsPage() {
 
 			{overlayOpen && (
 				<Overlay onClickOutside={() => setOverlayOpen(false)}>
-					<div
-						style={{
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "center",
-							width: "100%",
-							height: "100%",
-							background: "rgb(0 0 0 / 45%)",
-						}}
-					>
-						<div
-							style={{
-								background: colors.gray[2],
-								border: `1px solid ${borderColor.outline}`,
-								borderRadius: "6px",
-								padding: "24px",
-							}}
-						>
+					<div {...stylex.props(buttonsPageStyles.overlayBackdrop)}>
+						<div {...stylex.props(buttonsPageStyles.overlayCard)}>
 							<H3>Overlay</H3>
 							<P>Click outside this panel or press the button to dismiss it.</P>
 							<Button onClick={() => setOverlayOpen(false)}>

@@ -1,20 +1,20 @@
-import { style, useStyles } from "purse-styles"
+import * as stylex from "@stylexjs/stylex"
 import { AiChat } from "../apps/AiChat/AiChat"
 
-export function AiChatPage() {
-	const pageClassName = useStyles(pageClass)
+const styles = stylex.create({
+	page: {
+		height: "100%",
+		width: "100%",
+		minHeight: 0,
+		display: "flex",
+		flexDirection: "column",
+	},
+})
 
+export function AiChatPage() {
 	return (
-		<div className={pageClassName}>
+		<div {...stylex.props(styles.page)}>
 			<AiChat />
 		</div>
 	)
 }
-
-const pageClass = style({
-	height: "100%",
-	width: "100%",
-	minHeight: 0,
-	display: "flex",
-	flexDirection: "column",
-})

@@ -60,7 +60,7 @@ function CustomEditor() {
   views use TipTap's normal APIs; Maui does not wrap them.
 - The caller owns the instance and its lifecycle. Mounting or unmounting this
   surface does not create or destroy the caller's editor.
-- `className`, `style`, refs, and other DOM props target the outer wrapper.
+- `style` (a StyleX style object), refs, and other DOM props target the outer wrapper.
   Put editable-element attributes (including `aria-label`) in
   `editorProps.attributes`. Maui does not overwrite those attributes or handlers.
 - TipTap's `content` is initial content, not a React controlled value. Use
@@ -91,7 +91,7 @@ import { MarkdownEditor } from "@tanishqkancharla/maui/markdown-editor"
   `editable` to `true`; `aria-label` to `"Editor"`.
 - StarterKit supplies CommonMark shortcuts (`#`, `**`, `-`, `>`) and headings
   1–4. Links do not open on click. Markdown and Placeholder are also installed.
-- `aria-label` targets the editable element; `className` targets its wrapper.
+- `aria-label` targets the editable element; `style` (StyleX) targets its wrapper.
 - This is an opinionated wrapper, without extension/options overrides. For
   custom schemas or behavior, compose `Editor` with TipTap's `useEditor`.
 - No chrome, no submit button — parent owns those.

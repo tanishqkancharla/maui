@@ -1,29 +1,28 @@
+/// <reference path="../../css-modules.d.ts" />
+import "./ai-chat.css"
 import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import {
-	colors as colorTokens,
-	controlSize as controlSizeTokens,
-	radiusStatic,
-	shadows,
-} from "../../tokens/tokens.stylex"
 import { flushSync } from "react-dom"
 import type { Editor } from "@tiptap/react"
-import { style, useStyles } from "purse-styles"
 import { Button } from "../../components/Button"
 import { MarkdownEditor } from "../../components/MarkdownEditor"
 import { Thinking } from "../../components/Thinking"
 import { ArrowUp } from "../../icons"
 import { AssistantMessage } from "../../patterns/AssistantMessage"
+import { motionDuration, motionEasing } from "../../styles/motion"
+import { visuallyHiddenStyles } from "../../styles/presets"
 import { useTheme } from "../../theme/ThemeContext"
-import { backgroundColor } from "../../tokens/background"
-import { colors } from "../../tokens/colors"
-import { focusRing } from "../../tokens/focusRing"
-import { motionEasing, motionDuration } from "../../tokens/motion"
-import { prose } from "../../tokens/prose"
-import { radius } from "../../tokens/radius"
-import { shadow } from "../../tokens/shadow"
-import { controlSize } from "../../tokens/sizing"
-import { visuallyHidden } from "../../tokens/visuallyHidden"
+import {
+	colors as colorTokens,
+	controlSize as controlSizeTokens,
+	fonts,
+	fontSize,
+	lineHeight,
+	radiusStatic,
+	shadows,
+} from "../../tokens/tokens.stylex"
+import { cls } from "../../utils/cls"
 import { RocketBlueprint } from "./RocketBlueprint"
 
 type ChatMessage =
@@ -147,10 +146,10 @@ function BubbleTail({
  * whenever newly streamed lines push it to a lower Y coordinate.
  */
 function SmoothThinking({
-	className,
+	style,
 	contentLength,
 }: {
-	className: string
+	style?: StyleXStyles
 	contentLength: number
 }) {
 	const elRef = useRef<HTMLSpanElement | null>(null)
@@ -194,7 +193,7 @@ function SmoothThinking({
 	return (
 		<span
 			ref={elRef}
-			className={className}
+			{...stylex.props(style)}
 			role="status"
 			aria-label="Thinking"
 			data-thinking-indicator
@@ -238,23 +237,12 @@ export function AiChat() {
 	const sendRef = useRef<() => void>(() => {})
 	const cancelRef = useRef<() => void>(() => {})
 
-	const c = {
-		shell: useStyles(shellStyle),
-		frame: useStyles(frameStyle),
-		feed: useStyles(feedStyle),
-		empty: useStyles(emptyStyle),
-		bubble: useStyles(bubbleStyle),
-		tail: useStyles(tailStyle),
-		assistantRow: useStyles(assistantRowStyle),
-		assistantMessage: useStyles(assistantMessageStyle),
-		thinking: useStyles(thinkingStyle),
-		composer: useStyles(composerStyle, multiline ? composerStackedStyle : undefined),
-		editorWrap: useStyles(
-			editorWrapStyle,
-			multiline ? editorWrapStackedStyle : undefined,
-		),
-		status: useStyles(visuallyHidden),
-	}
+	const bubbleSx = stylex.props(aiChatSx.bubble)
+	const tailSx = stylex.props(aiChatSx.tail)
+	const composerSx = stylex.props(
+		aiChatSx.composer,
+		multiline && aiChatSx.composerStacked,
+	)
 
 	function flushPendingReply() {
 		const pending = activeReply.current
@@ -388,7 +376,7 @@ export function AiChat() {
 		const reduced = isReducedMotion()
 
 		const destination = document.createElement("div")
-		destination.className = c.bubble
+		destination.className = bubbleSx.className ?? ""
 		destination.textContent = content
 		destination.style.visibility = "hidden"
 		destination.dataset.landing = "true"
@@ -426,7 +414,7 @@ export function AiChat() {
 		if (!reduced) {
 			const ghost = document.createElement("div")
 			ghost.textContent = content
-			ghost.className = c.bubble
+			ghost.className = bubbleSx.className ?? ""
 			ghost.dataset.flight = "true"
 			ghost.setAttribute("aria-hidden", "true")
 			const x1 = end.left - host.left - frameRef.current!.clientLeft
@@ -457,7 +445,7 @@ export function AiChat() {
 				"http://www.w3.org/2000/svg",
 				"svg",
 			)
-			ghostTail.setAttribute("class", c.tail)
+			ghostTail.setAttribute("class", tailSx.className ?? "")
 			ghostTail.setAttribute("viewBox", "0 0 18 14")
 			ghostTail.setAttribute("aria-hidden", "true")
 			const ghostTailPath = document.createElementNS(
@@ -648,20 +636,25 @@ export function AiChat() {
 	}
 
 	return (
-		<div className={c.shell}>
-			<div className={c.frame} ref={frameRef}>
-				<div className={c.feed} ref={feed} role="log" aria-label="Conversation">
+		<div {...stylex.props(aiChatSx.shell)}>
+			<div {...stylex.props(aiChatSx.frame)} ref={frameRef}>
+				<div
+					{...stylex.props(aiChatSx.feed)}
+					ref={feed}
+					role="log"
+					aria-label="Conversation"
+				>
 					{messages.length === 0 && !busy ? (
-						<div className={c.empty} data-empty>
+						<div {...stylex.props(aiChatSx.empty)} data-empty>
 							<RocketBlueprint theme={resolvedTheme} />
 						</div>
 					) : null}
 					{messages.map((m, i) =>
 						m.role === "user" ? (
-							<div className={c.bubble} key={m.id}>
+							<div {...stylex.props(aiChatSx.bubble)} key={m.id}>
 								{m.content}
 								<BubbleTail
-									className={c.tail}
+									className={tailSx.className ?? ""}
 									active={
 										messages[i + 1]?.role !== "user" &&
 										!(retractingTail && i === messages.length - 1)
@@ -670,11 +663,15 @@ export function AiChat() {
 								/>
 							</div>
 						) : (
-							<div className={c.assistantRow} key={m.id} data-assistant-message>
+							<div
+								{...stylex.props(aiChatSx.assistantRow)}
+								key={m.id}
+								data-assistant-message
+							>
 								{m.content ? (
 									<AssistantMessage
 										size="sm"
-										className={c.assistantMessage}
+										style={aiChatSx.assistantMessage}
 										isAnimating={Boolean(m.streaming)}
 										animated={chatWordsAnimate}
 									>
@@ -683,7 +680,7 @@ export function AiChat() {
 								) : null}
 								{m.streaming ? (
 									<SmoothThinking
-										className={c.thinking}
+										style={aiChatSx.thinking}
 										contentLength={m.content.length}
 									/>
 								) : null}
@@ -693,7 +690,8 @@ export function AiChat() {
 				</div>
 
 				<div
-					className={c.composer}
+					className={cls("maui-aichat-composer", composerSx.className)}
+					style={composerSx.style}
 					data-composer
 					data-multiline={multiline ? "true" : undefined}
 					ref={composer}
@@ -723,7 +721,13 @@ export function AiChat() {
 						if (!e.repeat) armComposer("enter")
 					}}
 				>
-					<div className={c.editorWrap} inert={busy}>
+					<div
+						{...stylex.props(
+							aiChatSx.editorWrap,
+							multiline && aiChatSx.editorWrapStacked,
+						)}
+						inert={busy}
+					>
 						<MarkdownEditor
 							ref={editor}
 							onChange={setDraft}
@@ -754,7 +758,7 @@ export function AiChat() {
 					</Button>
 				</div>
 			</div>
-			<span role="status" className={c.status}>
+			<span role="status" {...stylex.props(visuallyHiddenStyles.root)}>
 				{status}
 			</span>
 		</div>
@@ -767,148 +771,140 @@ const composerRadius = composerMinH / 2
 const bubblePad = 12
 const bubbleRadius = composerRadius
 
-// Matches Maui's primary Button diagonal gradient (`primaryButtonGradient(colors.accent[9])`).
-const primaryAccentCorner = `oklch(from ${colors.accent[9]} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8))`
-const primaryAccentGradient = `linear-gradient(to top left, ${primaryAccentCorner}, ${colors.accent[9]})`
-
-const shellStyle = style({
-	height: "100%",
-	width: "100%",
-	minHeight: 0,
-	display: "flex",
-	flexDirection: "column",
-	alignItems: "center",
-	overflow: "hidden",
-})
-
-const frameStyle = style({
-	position: "relative",
-	flex: 1,
-	minHeight: 0,
-	width: "100%",
-	maxWidth: "740px",
-	display: "flex",
-	flexDirection: "column",
-	overflow: "hidden",
-})
-
-const feedStyle = style({
-	flex: 1,
-	minHeight: 0,
-	overflowY: "auto",
-	padding: "28px 20px 20px",
-	display: "flex",
-	flexDirection: "column",
-	gap: "10px",
-})
-
-const emptyStyle = style({
-	flex: 1,
-	display: "flex",
-	flexDirection: "column",
-	alignItems: "center",
-	justifyContent: "center",
-	textAlign: "center",
-	padding: "24px",
-})
-
-const bubbleStyle = style(prose("sm").paragraph, {
-	position: "relative",
-	backgroundColor: colors.accent[9],
-	backgroundImage: primaryAccentGradient,
-	color: "white",
-	padding: `${bubblePad}px`,
-	borderRadius: `${bubbleRadius}px`,
-	textBox: "trim-both cap alphabetic",
-	maxWidth: "80%",
-	alignSelf: "flex-end",
-	whiteSpace: "pre-wrap",
-	overflowWrap: "anywhere",
-})
-
-const tailStyle = style({
-	position: "absolute",
-	right: "2px",
-	bottom: "-5.5px",
-	width: "18px",
-	height: "14px",
-	// Matches the bottom-right corner stop of `primaryAccentGradient`.
-	color: primaryAccentCorner,
-	pointerEvents: "none",
-	overflow: "visible",
-	transformOrigin: "6px 3px",
-})
-
-const assistantRowStyle = style({
-	width: "100%",
-	alignSelf: "stretch",
-	display: "flex",
-	flexDirection: "column",
-	gap: "8px",
-	padding: "4px 0 8px",
-})
-
-const assistantMessageStyle = style({
-	maxWidth: "none",
-	width: "100%",
-	lineHeight: 1.55,
-})
-
-const thinkingStyle = style({
-	display: "inline-flex",
-	alignItems: "center",
-	alignSelf: "flex-start",
-	paddingTop: "2px",
-})
-
-const composerStyle = style(shadow.subtle, {
-	position: "relative",
-	zIndex: 2,
-	display: "flex",
-	alignItems: "center",
-	minHeight: `${composerMinH}px`,
-	boxSizing: "border-box",
-	backgroundColor: backgroundColor.element,
-	borderRadius: `${composerRadius}px`,
-	padding: `${composerPad}px`,
-	margin: "0 20px 24px",
-	overflow: "hidden",
-	cursor: "text",
-	caretColor: colors.accent[9],
-	transformOrigin: "center bottom",
-	"& .ProseMirror": { minHeight: "auto", caretColor: colors.accent[9] },
-	"& .tiptap > p": {
-		position: "relative",
-		textBox: "trim-both cap alphabetic",
-	},
-	"& .tiptap > p.is-editor-empty:first-child::before": {
-		float: "none",
-		position: "absolute",
-		top: 0,
-		left: 0,
-		height: "auto",
-		textBox: "trim-both cap alphabetic",
-	},
-})
-
-const composerStackedStyle = style({
-	alignItems: "flex-start",
-	padding: `${composerPad}px ${composerPad}px 44px ${composerPad}px`,
-})
-
-const editorWrapStyle = style({
-	flex: 1,
-	minWidth: 0,
-	paddingRight: "32px",
-})
-
-const editorWrapStackedStyle = style({
-	flex: 1,
-	minWidth: 0,
-	paddingRight: 0,
-})
-
 const aiChatSx = stylex.create({
+	shell: {
+		height: "100%",
+		width: "100%",
+		minHeight: 0,
+		display: "flex",
+		flexDirection: "column",
+		alignItems: "center",
+		overflow: "hidden",
+	},
+	frame: {
+		position: "relative",
+		flexGrow: 1,
+		minHeight: 0,
+		width: "100%",
+		maxWidth: 740,
+		display: "flex",
+		flexDirection: "column",
+		overflow: "hidden",
+	},
+	feed: {
+		flexGrow: 1,
+		minHeight: 0,
+		overflowY: "auto",
+		paddingTop: 28,
+		paddingRight: 20,
+		paddingBottom: 20,
+		paddingLeft: 20,
+		display: "flex",
+		flexDirection: "column",
+		gap: 10,
+	},
+	empty: {
+		flexGrow: 1,
+		display: "flex",
+		flexDirection: "column",
+		alignItems: "center",
+		justifyContent: "center",
+		textAlign: "center",
+		paddingTop: 24,
+		paddingRight: 24,
+		paddingBottom: 24,
+		paddingLeft: 24,
+	},
+	bubble: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.sm,
+		lineHeight: lineHeight.sm,
+		fontWeight: 400,
+		position: "relative",
+		backgroundColor: colorTokens.accent9,
+		backgroundImage: `linear-gradient(to top left, oklch(from ${colorTokens.accent9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8)), ${colorTokens.accent9})`,
+		color: "white",
+		paddingTop: bubblePad,
+		paddingRight: bubblePad,
+		paddingBottom: bubblePad,
+		paddingLeft: bubblePad,
+		borderRadius: bubbleRadius,
+		textBox: "trim-both cap alphabetic",
+		maxWidth: "80%",
+		alignSelf: "flex-end",
+		whiteSpace: "pre-wrap",
+		overflowWrap: "anywhere",
+	},
+	tail: {
+		position: "absolute",
+		right: 2,
+		bottom: -5.5,
+		width: 18,
+		height: 14,
+		color: `oklch(from ${colorTokens.accent9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8))`,
+		pointerEvents: "none",
+		overflow: "visible",
+		transformOrigin: "6px 3px",
+	},
+	assistantRow: {
+		width: "100%",
+		alignSelf: "stretch",
+		display: "flex",
+		flexDirection: "column",
+		gap: 8,
+		paddingTop: 4,
+		paddingRight: 0,
+		paddingBottom: 8,
+		paddingLeft: 0,
+	},
+	assistantMessage: {
+		maxWidth: "none",
+		width: "100%",
+		lineHeight: 1.55,
+	},
+	thinking: {
+		display: "inline-flex",
+		alignItems: "center",
+		alignSelf: "flex-start",
+		paddingTop: 2,
+	},
+	composer: {
+		boxShadow: shadows.subtle,
+		position: "relative",
+		zIndex: 2,
+		display: "flex",
+		alignItems: "center",
+		minHeight: composerMinH,
+		backgroundColor: colorTokens.bgElement,
+		borderRadius: composerRadius,
+		paddingTop: composerPad,
+		paddingRight: composerPad,
+		paddingBottom: composerPad,
+		paddingLeft: composerPad,
+		marginTop: 0,
+		marginRight: 20,
+		marginBottom: 24,
+		marginLeft: 20,
+		overflow: "hidden",
+		cursor: "text",
+		caretColor: colorTokens.accent9,
+		transformOrigin: "center bottom",
+	},
+	composerStacked: {
+		alignItems: "flex-start",
+		paddingTop: composerPad,
+		paddingRight: composerPad,
+		paddingBottom: 44,
+		paddingLeft: composerPad,
+	},
+	editorWrap: {
+		flexGrow: 1,
+		minWidth: 0,
+		paddingRight: 32,
+	},
+	editorWrapStacked: {
+		paddingRight: 0,
+	},
 	send: {
 		borderRadius: radiusStatic.circle,
 		position: "absolute",

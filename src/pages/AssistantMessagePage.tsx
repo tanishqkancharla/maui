@@ -1,5 +1,5 @@
+import * as stylex from "@stylexjs/stylex"
 import { useEffect, useState } from "react"
-import { style, useStyles } from "purse-styles"
 import { Button } from "../components/Button"
 import { Code } from "../components/Code"
 import { Panel } from "./Panel"
@@ -10,7 +10,7 @@ import {
 	AssistantMessage,
 	AssistantMessageDemo,
 } from "../patterns/AssistantMessage"
-import { flex } from "../tokens/layout"
+import { space } from "../tokens/tokens.stylex"
 
 const streamingSample = `## Streaming demo
 
@@ -27,8 +27,16 @@ export function sum(a: number, b: number) {
 \`\`\`
 `
 
+const styles = stylex.create({
+	actions: {
+		display: "flex",
+		alignItems: "center",
+		gap: space.s4,
+		marginBottom: 16,
+	},
+})
+
 export function AssistantMessagePage() {
-	const actionsClassName = useStyles(actionsClass)
 	const [streamed, setStreamed] = useState("")
 	const [isAnimating, setIsAnimating] = useState(false)
 
@@ -53,10 +61,10 @@ export function AssistantMessagePage() {
 		<Prose style={pageStyles.proseWide}>
 			<H2>Assistant message</H2>
 			<P>
-				Renders assistant markdown with{" "}
-				<Code>@pierre/words</Code> — built for incremental streaming tokens —
-				and Maui prose styles so replies match the editor&apos;s reading type.
-				Code fences use Maui&apos;s <Code>CodeBlock</Code>.
+				Renders assistant markdown with <Code>@pierre/words</Code> — built for
+				incremental streaming tokens — and Maui prose styles so replies match
+				the editor&apos;s reading type. Code fences use Maui&apos;s{" "}
+				<Code>CodeBlock</Code>.
 			</P>
 
 			<H3>Static reply</H3>
@@ -71,16 +79,15 @@ export function AssistantMessagePage() {
 				arrives.
 			</P>
 			<Panel>
-				<div className={actionsClassName}>
-					<Button
-						onClick={() => setIsAnimating(true)}
-						isDisabled={isAnimating}
-					>
+				<div {...stylex.props(styles.actions)}>
+					<Button onClick={() => setIsAnimating(true)} isDisabled={isAnimating}>
 						{isAnimating ? "Streaming…" : "Replay stream"}
 					</Button>
 				</div>
 				{streamed ? (
-					<AssistantMessage isAnimating={isAnimating}>{streamed}</AssistantMessage>
+					<AssistantMessage isAnimating={isAnimating}>
+						{streamed}
+					</AssistantMessage>
 				) : (
 					<P>Press replay to stream a sample reply.</P>
 				)}
@@ -88,7 +95,3 @@ export function AssistantMessagePage() {
 		</Prose>
 	)
 }
-
-const actionsClass = style(flex({ alignItems: "center", gap: 4 }), {
-	marginBottom: "16px",
-})

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import type React from "react"
 import { Suspense, useEffect, useState } from "react"
 import {
@@ -9,23 +10,25 @@ import {
 	useLocation,
 	useRoute,
 } from "wouter"
-import { defineVars, style, useStyles } from "purse-styles"
 import { Button } from "../components/Button"
 import { Drawer } from "../components/Drawer"
 import { FuzzyString } from "../components/FuzzyString"
 import { SearchField } from "../components/Input"
 import { Select, SelectItem } from "../components/Select"
 import { H3, Label } from "../components/Typography"
-import { navigationItem } from "../components/navigationItem"
+import { drawerDialogMarker } from "../components/markers.stylex"
+import { navigationItemStyles } from "../components/navigationItem"
 import { Menu } from "../icons"
-import { borderColor } from "../tokens/borders"
-import { colors } from "../tokens/colors"
-import { flex, grid } from "../tokens/layout"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
+import {
+	colors,
+	fonts,
+	fontSize,
+	lineHeight,
+	radiusStatic,
+	space,
+} from "../tokens/tokens.stylex"
 import { type ThemePreference, useTheme } from "../theme/ThemeContext"
 import { isScalePreference, useScale } from "../theme/ScaleContext"
-import { LARGE_SCALE } from "../theme/dataScale"
 import { fuzzyMatch } from "../utils/fuzzyMatch"
 import { galleryCompactMedia } from "./galleryCompact"
 import { ReadmePage } from "./ReadmePage"
@@ -76,6 +79,154 @@ import { TextTokenPage } from "./TextTokenPage"
 import { TablePage } from "./TablePage"
 import { TabBarPage } from "./TabBarPage"
 import { TooltipPage } from "./TooltipPage"
+
+const COMPACT = "@media (max-width: 768px)"
+
+const styles = stylex.create({
+	mauiShell: {
+		display: "grid",
+		gridTemplateColumns: "220px minmax(0, 1fr)",
+		alignItems: "start",
+		height: "100%",
+		minHeight: 0,
+	},
+	compactShell: {
+		display: "flex",
+		flexDirection: "column",
+		height: "100%",
+		minHeight: 0,
+	},
+	compactHeader: {
+		display: "flex",
+		flexDirection: "row",
+		alignItems: "center",
+		gap: space.s2,
+		flexShrink: 0,
+		minHeight: 36,
+		paddingInline: space.s2,
+		paddingBlock: space.s1,
+	},
+	content: {
+		paddingInline: { default: space.s16, [COMPACT]: space.s4 },
+		height: "100%",
+		minHeight: 0,
+		overflowY: "auto",
+		flexGrow: 1,
+	},
+	nav: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s8,
+		paddingTop: 4,
+		paddingRight: 4,
+		paddingBottom: 4,
+		paddingLeft: 4,
+		height: {
+			default: "100%",
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "auto",
+		},
+		minHeight: {
+			default: 0,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "100%",
+		},
+		width: {
+			default: null,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "100%",
+		},
+		minWidth: {
+			default: null,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: 0,
+		},
+		overflowY: {
+			default: "auto",
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "visible",
+		},
+	},
+	navLarge: {
+		paddingTop: 12,
+		paddingRight: 12,
+		paddingBottom: 12,
+		paddingLeft: 12,
+	},
+	navBrand: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s12,
+		paddingTop: space.s6,
+		paddingInline: space.s4,
+	},
+	navMark: {
+		width: 10,
+		height: 10,
+		borderRadius: radiusStatic.pill,
+		backgroundColor: colors.accent9,
+	},
+	navList: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s0,
+		listStyleType: "none",
+		paddingTop: 0,
+		paddingRight: 0,
+		paddingBottom: 0,
+		paddingLeft: 0,
+		marginTop: 0,
+		marginRight: 0,
+		marginBottom: 0,
+		marginLeft: 0,
+	},
+	navEmpty: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.xs,
+		lineHeight: lineHeight.xs,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+		paddingInline: space.s4,
+		paddingBlock: space.s6,
+	},
+	navGroup: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s2,
+		marginTop: 0,
+		marginRight: 0,
+		marginBottom: 0,
+		marginLeft: 0,
+	},
+	navGroupLabel: {
+		marginTop: space.s8,
+		marginBottom: space.s2,
+		paddingInline: space.s4,
+	},
+	navControl: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s6,
+	},
+	navDivider: {
+		height: 1,
+		marginInline: space.s4,
+		backgroundColor: colors.border,
+	},
+	navChildren: {
+		display: "flex",
+		flexDirection: "column",
+		listStyleType: "none",
+		marginTop: 0,
+		marginRight: 0,
+		marginBottom: 0,
+		marginLeft: 0,
+		paddingTop: 0,
+		paddingRight: 0,
+		paddingBottom: 0,
+		paddingLeft: 0,
+		gap: 1,
+	},
+	navLink: {
+		display: "block",
+		textDecoration: "none",
+	},
+})
 
 export function Maui() {
 	return (
@@ -273,11 +424,6 @@ function MauiContent() {
 	const isCompact = useGalleryCompact()
 	const [navOpen, setNavOpen] = useState(false)
 	const [location] = useLocation()
-	const shellClassName = useStyles(
-		isCompact ? compactShellClass : mauiShellClass,
-	)
-	const contentClassName = useStyles(contentClass)
-	const compactHeaderClassName = useStyles(compactHeaderClass)
 
 	useEffect(() => {
 		setNavOpen(false)
@@ -290,9 +436,11 @@ function MauiContent() {
 	}, [isCompact])
 
 	return (
-		<div className={shellClassName}>
+		<div
+			{...stylex.props(isCompact ? styles.compactShell : styles.mauiShell)}
+		>
 			{isCompact ? (
-				<header className={compactHeaderClassName}>
+				<header {...stylex.props(styles.compactHeader)}>
 					<Button
 						variant="quiet"
 						aria-label="Open navigation"
@@ -317,7 +465,7 @@ function MauiContent() {
 				</Drawer>
 			) : null}
 
-			<div className={contentClassName}>
+			<div {...stylex.props(styles.content)}>
 				<Suspense fallback={null}>
 					<WouterSwitch>
 						{navItems(navigation).map((item) => (
@@ -361,17 +509,12 @@ function isThemePreference(value: unknown): value is ThemePreference {
 
 function MauiNavigation() {
 	const [query, setQuery] = useState("")
-	const navClassName = useStyles(navClass)
-	const navListClassName = useStyles(navListClass)
-	const groupClassName = useStyles(navGroupClass)
-	const childrenClassName = useStyles(navChildrenClass)
-	const brandClassName = useStyles(navBrandClass)
-	const markClassName = useStyles(navMarkClass)
-	const controlClassName = useStyles(navControlClass)
-	const dividerClassName = useStyles(navDividerClass)
-	const emptyClassName = useStyles(navEmptyClass)
 	const { preference, setPreference } = useTheme()
-	const { preference: scale, setPreference: setScale } = useScale()
+	const {
+		preference: scale,
+		resolvedScale,
+		setPreference: setScale,
+	} = useScale()
 	const normalizedQuery = query.trim()
 	const matches = (label: string) =>
 		fuzzyMatch(normalizedQuery, label) !== undefined
@@ -420,12 +563,15 @@ function MauiNavigation() {
 	}, [])
 
 	return (
-		<nav className={navClassName} aria-label="Maui sections">
-			<div className={brandClassName}>
-				<span className={markClassName} aria-hidden="true" />
+		<nav
+			{...stylex.props(styles.nav, resolvedScale === "large" && styles.navLarge)}
+			aria-label="Maui sections"
+		>
+			<div {...stylex.props(styles.navBrand)}>
+				<span {...stylex.props(styles.navMark)} aria-hidden="true" />
 				<H3>Maui</H3>
 			</div>
-			<div className={controlClassName}>
+			<div {...stylex.props(styles.navControl)}>
 				<Select
 					label="Theme"
 					aria-label="Theme"
@@ -461,16 +607,16 @@ function MauiNavigation() {
 					value={query}
 					onChange={setQuery}
 				/>
-				<div className={dividerClassName} aria-hidden="true" />
+				<div {...stylex.props(styles.navDivider)} aria-hidden="true" />
 			</div>
-			<ul className={navListClassName}>
+			<ul {...stylex.props(styles.navList)}>
 				{filteredNavigation.map((entry) =>
 					isNavGroup(entry) ? (
-						<li className={groupClassName} key={entry.label}>
-							<Label>
+						<li {...stylex.props(styles.navGroup)} key={entry.label}>
+							<Label style={styles.navGroupLabel}>
 								<HighlightedLabel label={entry.label} query={normalizedQuery} />
 							</Label>
-							<ul className={childrenClassName}>
+							<ul {...stylex.props(styles.navChildren)}>
 								{entry.children.map((item) => (
 									<NavLink
 										key={item.path}
@@ -485,7 +631,7 @@ function MauiNavigation() {
 					),
 				)}
 				{filteredNavigation.length === 0 ? (
-					<li className={emptyClassName} aria-live="polite">
+					<li {...stylex.props(styles.navEmpty)} aria-live="polite">
 						No pages found.
 					</li>
 				) : null}
@@ -500,13 +646,16 @@ function HighlightedLabel(props: { label: string; query: string }) {
 }
 
 function NavLink(props: { item: NavItem; query: string }) {
-	const className = useStyles(navLinkClass)
 	const [selected] = useRoute(props.item.path)
 
 	return (
 		<li>
 			<WouterLink
-				className={className}
+				{...stylex.props(
+					navigationItemStyles.item,
+					selected && navigationItemStyles.active,
+					styles.navLink,
+				)}
 				href={props.item.path}
 				aria-current={selected ? "page" : undefined}
 			>
@@ -515,103 +664,3 @@ function NavLink(props: { item: NavItem; query: string }) {
 		</li>
 	)
 }
-
-const mauiShellClass = style(
-	grid({ columns: "sidebarContent", alignItems: "start" }),
-	{
-		height: "100%",
-		minHeight: 0,
-	},
-)
-
-const compactShellClass = style(flex({ direction: "column" }), {
-	height: "100%",
-	minHeight: 0,
-})
-
-const compactHeaderClass = style(
-	flex({ direction: "row", alignItems: "center", gap: 2 }),
-	{
-		flexShrink: 0,
-		minHeight: "36px",
-		paddingInline: spacing.value(2),
-		paddingBlock: spacing.value(1),
-	},
-)
-
-const contentClass = style(spacing.padding({ x: 16 }), {
-	height: "100%",
-	minHeight: 0,
-	overflowY: "auto",
-	flex: 1,
-	[`@media ${galleryCompactMedia}`]: {
-		paddingInline: spacing.value(4),
-	},
-})
-
-const navInsets = defineVars({
-	padding: { default: "4px", [LARGE_SCALE]: "12px" },
-})
-
-const navClass = style(flex({ direction: "column", gap: 8 }), {
-	padding: navInsets.padding,
-	height: "100%",
-	minHeight: 0,
-	overflowY: "auto",
-})
-
-const navBrandClass = style(flex({ direction: "column", gap: 12 }), {
-	paddingTop: spacing.value(6),
-	paddingInline: spacing.value(4),
-})
-
-const navMarkClass = style({
-	width: "10px",
-	height: "10px",
-	borderRadius: "999px",
-	backgroundColor: colors.accent[9],
-})
-
-const navListClass = style(flex({ direction: "column", gap: 0 }), {
-	listStyleType: "none",
-	padding: 0,
-	margin: 0,
-})
-
-const navEmptyClass = style(
-	text({ size: "xs", fontWeight: 400, color: "lowContrast" }),
-	spacing.padding({ x: 4, y: 6 }),
-)
-
-const navGroupClass = style(flex({ direction: "column", gap: 2 }), {
-	margin: 0,
-	"& > label": {
-		marginTop: spacing.value(8),
-		marginBottom: spacing.value(2),
-		paddingInline: spacing.value(4),
-	},
-})
-
-const navControlClass = style(flex({ direction: "column", gap: 6 }), {
-	"& > * > span:first-child": {
-		paddingInline: spacing.value(4),
-	},
-})
-
-const navDividerClass = style({
-	height: "1px",
-	marginInline: spacing.value(4),
-	backgroundColor: borderColor.border,
-})
-
-const navChildrenClass = style(flex({ direction: "column" }), {
-	listStyleType: "none",
-	margin: 0,
-	padding: 0,
-	gap: "1px",
-})
-
-const navLinkClass = style(navigationItem, {
-	display: "block",
-	textDecoration: "none",
-})

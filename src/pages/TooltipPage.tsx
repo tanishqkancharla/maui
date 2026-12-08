@@ -1,8 +1,7 @@
-import React from "react"
-import { style, useStyles } from "purse-styles"
+import * as stylex from "@stylexjs/stylex"
+import type React from "react"
 import { Button } from "../components/Button"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
 import { Tooltip } from "../components/Tooltip"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
@@ -16,12 +15,31 @@ import {
 	Star,
 	Trash,
 } from "../icons"
-import { background } from "../tokens/background"
-import { colors } from "../tokens/colors"
-import { flex } from "../tokens/layout"
-import { radius } from "../tokens/radius"
-import { shadow } from "../tokens/shadow"
-import { spacing } from "../tokens/spacing"
+import { elevationStyles } from "../styles/presets"
+import { colors, radius, space } from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+
+const styles = stylex.create({
+	toolbar: {
+		borderRadius: radius.sm,
+		display: "flex",
+		alignItems: "center",
+		gap: space.s1,
+		paddingTop: space.s1,
+		paddingRight: space.s1,
+		paddingBottom: space.s1,
+		paddingLeft: space.s1,
+		backgroundColor: colors.bgElement,
+		width: "fit-content",
+	},
+	toolbarDivider: {
+		width: 1,
+		height: 18,
+		marginLeft: 4,
+		marginRight: 4,
+		backgroundColor: colors.gray6,
+	},
+})
 
 export function TooltipPage() {
 	return (
@@ -86,19 +104,16 @@ const utilityActions: ToolbarAction[] = [
 ]
 
 function Toolbar() {
-	const toolbarClassName = useStyles(toolbarClass)
-	const dividerClassName = useStyles(toolbarDividerClass)
-
 	return (
 		<div
 			role="toolbar"
 			aria-label="Thread actions"
-			className={toolbarClassName}
+			{...stylex.props(elevationStyles.subtle, styles.toolbar)}
 		>
 			{messageActions.map((action) => (
 				<ToolbarButton key={action.label} action={action} />
 			))}
-			<span className={dividerClassName} aria-hidden="true" />
+			<span {...stylex.props(styles.toolbarDivider)} aria-hidden="true" />
 			{utilityActions.map((action) => (
 				<ToolbarButton key={action.label} action={action} />
 			))}
@@ -117,21 +132,3 @@ function ToolbarButton(props: { action: ToolbarAction }) {
 		</Tooltip>
 	)
 }
-
-const toolbarClass = style(
-	shadow.subtle,
-	radius.sm,
-	flex({ alignItems: "center", gap: 1 }),
-	spacing.padding({ all: 1 }),
-	background.element,
-	{
-		width: "fit-content",
-	},
-)
-
-const toolbarDividerClass = style({
-	width: "1px",
-	height: "18px",
-	marginInline: "4px",
-	background: colors.gray[6],
-})

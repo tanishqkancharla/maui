@@ -1,20 +1,53 @@
 import * as stylex from "@stylexjs/stylex"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
-
-const flexTokenStyles = stylex.create({
-	centerBox: { height: 112 },
-})
-import { Table, TableBody, TableCell, TableHead,
-	TableHeader, TableRow } from "../components/Table"
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "../components/Table"
 import { H2, H3, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
+import { colors, radius, radiusStatic } from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+import { Panel } from "./Panel"
 
-import { colors } from "../tokens/colors"
-import { borderColor } from "../tokens/borders"
+const styles = stylex.create({
+	centerBox: { height: 112 },
+	panelTop: { marginTop: 16 },
+	actionText: { color: colors.accent11 },
+	pill: {
+		backgroundColor: colors.gray4,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		borderRadius: radiusStatic.pill,
+		paddingBlock: 4,
+		paddingInline: 8,
+	},
+	exampleCard: {
+		backgroundColor: colors.gray3,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		borderRadius: radius.md,
+		paddingTop: 12,
+		paddingRight: 12,
+		paddingBottom: 12,
+		paddingLeft: 12,
+	},
+	sampleTitle: {
+		color: colors.gray12,
+		fontWeight: 600,
+		marginTop: 20,
+		marginBottom: 8,
+	},
+})
+
 export function FlexTokenPage() {
 	return (
 		<Prose style={pageStyles.prose}>
@@ -24,14 +57,14 @@ export function FlexTokenPage() {
 				Pass <Code>row</Code> or <Code>column</Code>, and use scale steps for{" "}
 				<Code>gap</Code> and padding (<Code>padding</Code> / <Code>p</Code>,{" "}
 				<Code>px</Code>, <Code>py</Code>, <Code>pt</Code>, <Code>pr</Code>,{" "}
-				<Code>pb</Code>, <Code>pl</Code>) (not raw pixels).
-				Optional{" "}
-				<Code>justifyContent</Code>, <Code>background</Code>, <Code>border</Code>,{" "}
-				<Code>shadow</Code>, and <Code>radius</Code> turn it into a layout
-				surface. <Code>justifyContent</Code> uses the same tokens as{" "}
-				<Code>flex()</Code>. Shadows already include a 1px ring, so{" "}
+				<Code>pb</Code>, <Code>pl</Code>) (not raw pixels). Optional{" "}
+				<Code>justifyContent</Code>, <Code>background</Code>,{" "}
+				<Code>border</Code>, <Code>shadow</Code>, and <Code>radius</Code> turn
+				it into a layout surface. Shadows already include a 1px ring, so{" "}
 				<Code>border</Code> is ignored when <Code>shadow</Code> is set. For
-				style-object composition, prefer <Code>flex()</Code> from layout tokens.
+				custom layouts, colocate <Code>stylex.create</Code> with{" "}
+				<Code>space</Code> from <Code>@tanishqkancharla/maui/tokens.stylex</Code>
+				.
 			</P>
 
 			<H3>Values</H3>
@@ -93,10 +126,7 @@ export function FlexTokenPage() {
 | "baseline"`}
 							</Code>
 						</TableCell>
-						<TableCell>
-							Cross-axis alignment. Same tokens as <Code>flex()</Code>{" "}
-							<Code>alignItems</Code>.
-						</TableCell>
+						<TableCell>Cross-axis alignment.</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
@@ -112,10 +142,7 @@ export function FlexTokenPage() {
 | "evenly"`}
 							</Code>
 						</TableCell>
-						<TableCell>
-							Main-axis alignment. Same tokens as <Code>flex()</Code>{" "}
-							<Code>justifyContent</Code>.
-						</TableCell>
+						<TableCell>Main-axis alignment.</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
@@ -131,9 +158,7 @@ export function FlexTokenPage() {
 | "accentHover"`}
 							</Code>
 						</TableCell>
-						<TableCell>
-							Surface token from <Code>background</Code>.
-						</TableCell>
+						<TableCell>Semantic surface background.</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
@@ -155,8 +180,8 @@ export function FlexTokenPage() {
 						</TableCell>
 						<TableCell>
 							Padding from the spacing scale. <Code>padding</Code> is an alias
-							of <Code>p</Code>. More specific axes win (
-							<Code>pt</Code> over <Code>py</Code> over <Code>p</Code>).
+							of <Code>p</Code>. More specific axes win (<Code>pt</Code> over{" "}
+							<Code>py</Code> over <Code>p</Code>).
 						</TableCell>
 					</TableRow>
 					<TableRow>
@@ -214,12 +239,12 @@ export function FlexTokenPage() {
 			</Table>
 
 			<H3>Examples</H3>
-			<div style={sampleTitleStyle}>Row</div>
-			<CodeBlock lang="typescript">{`<Flex row alignItems="center" gap={4}>
+			<div {...stylex.props(styles.sampleTitle)}>Row</div>
+			<CodeBlock lang="tsx">{`<Flex row alignItems="center" gap={4}>
 	…
 </Flex>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
-				<div style={exampleCardStyle}>
+			<Panel style={styles.panelTop}>
+				<div {...stylex.props(styles.exampleCard)}>
 					<Flex row alignItems="center" gap={4}>
 						<Pill>One</Pill>
 						<Pill>Two</Pill>
@@ -228,12 +253,12 @@ export function FlexTokenPage() {
 				</div>
 			</Panel>
 
-			<div style={sampleTitleStyle}>Column</div>
-			<CodeBlock lang="typescript">{`<Flex column gap={4}>
+			<div {...stylex.props(styles.sampleTitle)}>Column</div>
+			<CodeBlock lang="tsx">{`<Flex column gap={4}>
 	…
 </Flex>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
-				<div style={exampleCardStyle}>
+			<Panel style={styles.panelTop}>
+				<div {...stylex.props(styles.exampleCard)}>
 					<Flex column gap={4}>
 						<Pill>First</Pill>
 						<Pill>Second</Pill>
@@ -242,28 +267,32 @@ export function FlexTokenPage() {
 				</div>
 			</Panel>
 
-			<div style={sampleTitleStyle}>Centered</div>
-			<CodeBlock lang="typescript">{`<Flex row alignItems="center" justifyContent="center" style={{ height: 112 }}>
+			<div {...stylex.props(styles.sampleTitle)}>Centered</div>
+			<CodeBlock lang="tsx">{`const styles = stylex.create({
+	centerBox: { height: 112 },
+})
+
+<Flex row alignItems="center" justifyContent="center" style={styles.centerBox}>
 	…
 </Flex>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
-				<div style={exampleCardStyle}>
+			<Panel style={styles.panelTop}>
+				<div {...stylex.props(styles.exampleCard)}>
 					<Flex
 						row
 						alignItems="center"
 						justifyContent="center"
-						style={flexTokenStyles.centerBox}
+						style={styles.centerBox}
 					>
 						<Pill>center</Pill>
 					</Flex>
 				</div>
 			</Panel>
 
-			<div style={sampleTitleStyle}>Surface</div>
+			<div {...stylex.props(styles.sampleTitle)}>Surface</div>
 			<CodeBlock lang="tsx">{`<Flex column gap={4} p={6} background="element" shadow="subtle" radius="lg">
 	…
 </Flex>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
+			<Panel style={styles.panelTop}>
 				<Flex
 					column
 					gap={4}
@@ -277,11 +306,11 @@ export function FlexTokenPage() {
 				</Flex>
 			</Panel>
 
-			<div style={sampleTitleStyle}>Border</div>
+			<div {...stylex.props(styles.sampleTitle)}>Border</div>
 			<CodeBlock lang="tsx">{`<Flex row alignItems="center" gap={4} px={4} py={3} border="outline" radius="md">
 	…
 </Flex>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
+			<Panel style={styles.panelTop}>
 				<Flex
 					row
 					alignItems="center"
@@ -296,16 +325,16 @@ export function FlexTokenPage() {
 				</Flex>
 			</Panel>
 
-			<div style={sampleTitleStyle}>Between</div>
-			<CodeBlock lang="typescript">{`<Flex row alignItems="center" justifyContent="between">
+			<div {...stylex.props(styles.sampleTitle)}>Between</div>
+			<CodeBlock lang="tsx">{`<Flex row alignItems="center" justifyContent="between">
 	<span>between</span>
 	<span>Action</span>
 </Flex>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
-				<div style={exampleCardStyle}>
+			<Panel style={styles.panelTop}>
+				<div {...stylex.props(styles.exampleCard)}>
 					<Flex row alignItems="center" justifyContent="between">
 						<span>between</span>
-						<span style={{ color: colors.accent[11] }}>Action</span>
+						<span {...stylex.props(styles.actionText)}>Action</span>
 					</Flex>
 				</div>
 			</Panel>
@@ -314,31 +343,5 @@ export function FlexTokenPage() {
 }
 
 function Pill(props: { children: string }) {
-	return (
-		<span
-			style={{
-				background: colors.gray[4],
-				border: `1px solid ${borderColor.outline}`,
-				borderRadius: "999px",
-				padding: "4px 8px",
-			}}
-		>
-			{props.children}
-		</span>
-	)
+	return <span {...stylex.props(styles.pill)}>{props.children}</span>
 }
-
-const exampleCardStyle = {
-	background: colors.gray[3],
-	border: `1px solid ${borderColor.outline}`,
-	borderRadius: "6px",
-	padding: "12px",
-} as const
-
-const sampleTitleStyle = {
-	color: colors.gray[12],
-	fontWeight: 600,
-	marginTop: "20px",
-	marginBottom: "8px",
-} as const
-

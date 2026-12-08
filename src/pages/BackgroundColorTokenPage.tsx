@@ -1,44 +1,71 @@
-import { useStyles } from "purse-styles"
+import * as stylex from "@stylexjs/stylex"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
-import { Table, TableBody, TableCell, TableHead,
-	TableHeader, TableRow } from "../components/Table"
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "../components/Table"
 import { H2, H3, P } from "../components/Typography"
-import { background } from "../tokens/background"
-import { border } from "../tokens/borders"
-import { radius } from "../tokens/radius"
-import { text } from "../tokens/text"
+import {
+	colors,
+	fontSize,
+	lineHeight,
+	radius,
+	space,
+} from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+import { Panel } from "./Panel"
+
+const styles = stylex.create({
+	panel: {
+		marginTop: space.s8,
+		display: "grid",
+		gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+		gap: space.s6,
+	},
+	swatch: {
+		borderRadius: radius.md,
+		paddingTop: space.s6,
+		paddingRight: space.s6,
+		paddingBottom: space.s6,
+		paddingLeft: space.s6,
+	},
+	outlined: {
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+	},
+	app: {
+		backgroundColor: colors.bgApp,
+	},
+	element: {
+		backgroundColor: colors.bgElement,
+	},
+	accent: {
+		backgroundColor: colors.accent9,
+		color: colors.textOnAccent,
+		fontSize: fontSize.sm,
+		lineHeight: lineHeight.sm,
+		fontWeight: 400,
+	},
+})
 
 export function BackgroundColorTokenPage() {
-	const appClassName = useStyles(
-		background.app,
-		border([], "outline"),
-		radius.md,
-		{ padding: "12px" },
-	)
-	const elementClassName = useStyles(
-		background.element,
-		border([], "outline"),
-		radius.md,
-		{ padding: "12px" },
-	)
-	const accentClassName = useStyles(
-		background.accent,
-		radius.md,
-		text({ size: "sm", fontWeight: 400, color: "onAccent" }),
-		{ padding: "12px" },
-	)
-
 	return (
 		<Prose style={pageStyles.prose}>
 			<H2>Background color</H2>
 			<P>
 				Background tokens describe surfaces and states. They should make it
 				clear whether a component is sitting on the app canvas, raised as a
-				control, active as a selected element, or using accent color for solid fills.
+				control, active as a selected element, or using accent color for solid
+				fills. Import <Code>colors</Code> from{" "}
+				<Code>@tanishqkancharla/maui/tokens.stylex</Code> or pass{" "}
+				<Code>background</Code> on <Code>Flex</Code>.
 			</P>
 
 			<H3>Values</H3>
@@ -51,64 +78,64 @@ export function BackgroundColorTokenPage() {
 				<TableBody>
 					<TableRow>
 						<TableCell>
-							<Code>background.app</Code>
+							<Code>colors.bgApp</Code>
 						</TableCell>
 						<TableCell>
-							<Code>#ffffff</Code> / <Code>colors.gray[1]</Code>
-						</TableCell>
-						<TableCell>App/page background (white in light, gray 1 in dark).</TableCell>
-					</TableRow>
-					<TableRow>
-						<TableCell>
-							<Code>background.element</Code>
+							<Code>#fcfcfc</Code> / <Code>#111111</Code> (<Code>colors.gray1</Code>)
 						</TableCell>
 						<TableCell>
-							<Code>#ffffff</Code> / <Code>colors.gray[3]</Code>
-						</TableCell>
-						<TableCell>
-							Inputs and slightly raised controls. Matches app white in
-							light; two steps lighter than the canvas in dark.
+							App/page canvas background (gray 1 in both light and dark themes).
 						</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>background.elementHover</Code>
+							<Code>colors.bgElement</Code>
 						</TableCell>
 						<TableCell>
-							<Code>backgroundColor.elementHover</Code>
+							<Code>#ffffff</Code> / <Code>#222222</Code> (<Code>colors.gray3</Code> in dark)
 						</TableCell>
 						<TableCell>
-							3.5% gray[12] into the element surface.
-						</TableCell>
-					</TableRow>
-					<TableRow>
-						<TableCell>
-							<Code>background.elementActive</Code>
-						</TableCell>
-						<TableCell>
-							<Code>backgroundColor.elementActive</Code>
-						</TableCell>
-						<TableCell>
-							7% gray[12] into the element surface.
+							Inputs and slightly raised controls. Crisp white in light; two
+							steps lighter than the canvas in dark.
 						</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>background.accent</Code>
+							<Code>colors.bgElementHover</Code>
 						</TableCell>
 						<TableCell>
-							<Code>colors.accent[9]</Code>
+							<Code>color-mix(in oklch, gray12 3.5%, bgElement)</Code>
 						</TableCell>
 						<TableCell>
-							Primary fills and selected indicators.
+							3.5% foreground wash mixed into the element surface on hover.
 						</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>background.accentHover</Code>
+							<Code>colors.bgElementActive</Code>
 						</TableCell>
 						<TableCell>
-							<Code>colors.accent[10]</Code>
+							<Code>color-mix(in oklch, gray12 7%, bgElement)</Code>
+						</TableCell>
+						<TableCell>
+							7% foreground wash mixed into the element surface when pressed.
+						</TableCell>
+					</TableRow>
+					<TableRow>
+						<TableCell>
+							<Code>colors.accent9</Code>
+						</TableCell>
+						<TableCell>
+							<Code>#12a594</Code> / <Code>#6e56cf</Code>
+						</TableCell>
+						<TableCell>Primary fills and selected indicators.</TableCell>
+					</TableRow>
+					<TableRow>
+						<TableCell>
+							<Code>colors.accent10</Code>
+						</TableCell>
+						<TableCell>
+							<Code>#0d9b8a</Code> / <Code>#7d66d9</Code>
 						</TableCell>
 						<TableCell>Hovered solid accent background.</TableCell>
 					</TableRow>
@@ -116,20 +143,39 @@ export function BackgroundColorTokenPage() {
 			</Table>
 
 			<H3>Example</H3>
-			<CodeBlock lang="typescript">{`const panel = style(background.element, border([], "outline"), radius.md)
-const primary = style(background.accent, text({ size: "sm", fontWeight: 400, color: "onAccent" }))`}</CodeBlock>
+			<CodeBlock lang="typescript">{`import * as stylex from "@stylexjs/stylex"
+import {
+	colors,
+	fontSize,
+	lineHeight,
+	radius,
+} from "@tanishqkancharla/maui/tokens.stylex"
 
-			<Panel
-				style={{
-					marginTop: "16px",
-					display: "grid",
-					gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-					gap: "12px",
-				}}
-			>
-				<div className={appClassName}>App</div>
-				<div className={elementClassName}>Raised</div>
-				<div className={accentClassName}>Accent</div>
+const styles = stylex.create({
+	panel: {
+		backgroundColor: colors.bgElement,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		borderRadius: radius.md,
+	},
+	primary: {
+		backgroundColor: colors.accent9,
+		color: colors.textOnAccent,
+		fontSize: fontSize.sm,
+		lineHeight: lineHeight.sm,
+		fontWeight: 400,
+	},
+})`}</CodeBlock>
+
+			<Panel style={styles.panel}>
+				<div {...stylex.props(styles.swatch, styles.outlined, styles.app)}>
+					App
+				</div>
+				<div {...stylex.props(styles.swatch, styles.outlined, styles.element)}>
+					Raised
+				</div>
+				<div {...stylex.props(styles.swatch, styles.accent)}>Accent</div>
 			</Panel>
 		</Prose>
 	)

@@ -1,32 +1,85 @@
 import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import type React from "react"
-import { style, useStyles } from "purse-styles"
 import { Avatar } from "../components/Avatar"
 import { Prose } from "../components/Prose"
 import { P } from "../components/Typography"
-import { backgroundColor } from "../tokens/background"
-import { flex } from "../tokens/layout"
-import { radius } from "../tokens/radius"
-import { shadow } from "../tokens/shadow"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
+import {
+	colors,
+	fonts,
+	fontSize,
+	lineHeight,
+	radius,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
 
-type MessageListProps = React.ComponentPropsWithoutRef<"div"> & {
+type MessageListProps = Omit<
+	React.ComponentPropsWithoutRef<"div">,
+	"className" | "style"
+> & {
 	"aria-label"?: string
+	style?: StyleXStyles
 }
 
+const styles = stylex.create({
+	messageList: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s6,
+		maxWidth: 760,
+	},
+	message: {
+		borderRadius: radius.lg,
+		boxShadow: shadows.subtle,
+		paddingTop: space.s8,
+		paddingRight: space.s8,
+		paddingBottom: space.s8,
+		paddingLeft: space.s8,
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s4,
+		backgroundColor: colors.bgElement,
+		minWidth: 0,
+	},
+	messageHeader: {
+		display: "flex",
+		alignItems: "center",
+		gap: space.s2,
+		flexWrap: "wrap",
+	},
+	senderName: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.sm,
+		lineHeight: lineHeight.sm,
+		fontWeight: 500,
+		color: colors.textHighContrast,
+	},
+	messageMeta: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.xs,
+		lineHeight: lineHeight.xs,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+	},
+	editedLabel: {
+		fontStyle: "italic",
+	},
+	body: {
+		minWidth: 0,
+	},
+})
+
 export function MessageList({
-	className,
+	style,
 	children,
 	"aria-label": ariaLabel = "Message thread",
 	...props
 }: MessageListProps) {
-	const listClassName = useStyles(messageListClass)
-
 	return (
 		<div
 			{...props}
-			className={joinClassNames(listClassName, className)}
+			{...stylex.props(styles.messageList, style)}
 			role="feed"
 			aria-label={ariaLabel}
 		>
@@ -40,7 +93,7 @@ type MessageProps = {
 	timestamp: string
 	edited?: boolean
 	children: React.ReactNode
-	className?: string
+	style?: StyleXStyles
 }
 
 export function Message({
@@ -48,26 +101,24 @@ export function Message({
 	timestamp,
 	edited,
 	children,
-	className,
+	style,
 }: MessageProps) {
-	const messageClassName = useStyles(messageClass)
-	const headerClassName = useStyles(messageHeaderClass)
-	const senderClassName = useStyles(senderNameClass)
-	const metaClassName = useStyles(messageMetaClass)
-	const editedClassName = useStyles(editedLabelClass)
-
 	return (
-		<article className={joinClassNames(messageClassName, className)}>
-			<header className={headerClassName}>
+		<article {...stylex.props(styles.message, style)}>
+			<header {...stylex.props(styles.messageHeader)}>
 				<Avatar name={sender} size="sm" />
-				<span className={senderClassName}>{sender}</span>
-				<time className={metaClassName} dateTime={timestamp}>
+				<span {...stylex.props(styles.senderName)}>{sender}</span>
+				<time {...stylex.props(styles.messageMeta)} dateTime={timestamp}>
 					{timestamp}
 				</time>
-				{edited ? <span className={editedClassName}>(edited)</span> : null}
+				{edited ? (
+					<span {...stylex.props(styles.messageMeta, styles.editedLabel)}>
+						(edited)
+					</span>
+				) : null}
 			</header>
 
-			<Prose style={messageBodySx.body}>{children}</Prose>
+			<Prose style={styles.body}>{children}</Prose>
 		</article>
 	)
 }
@@ -149,42 +200,4 @@ export function EmailMessageThread() {
 			))}
 		</MessageList>
 	)
-}
-
-const messageListClass = style(
-	flex({ direction: "column", gap: 6 }),
-	{
-		maxWidth: "760px",
-	}
-)
-
-const messageClass = style(
-	radius.lg,
-	shadow.subtle,
-	spacing.padding({ all: 8 }),
-	flex({ direction: "column", gap: 4 }),
-	{
-		backgroundColor: backgroundColor.element,
-		minWidth: 0,
-	}
-)
-
-const messageHeaderClass = flex({ alignItems: "center", gap: 2, wrap: true })
-
-const senderNameClass = style(text({ size: "sm", fontWeight: 500, color: "highContrast" }))
-
-const messageMetaClass = style(text({ size: "xs", fontWeight: 400, color: "lowContrast" }))
-
-const editedLabelClass = style(text({ size: "xs", fontWeight: 400, color: "lowContrast" }), {
-	fontStyle: "italic",
-})
-
-const messageBodySx = stylex.create({
-	body: {
-		minWidth: 0,
-	},
-})
-
-function joinClassNames(...classNames: Array<string | undefined>) {
-	return classNames.filter(Boolean).join(" ")
 }

@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex"
 import { useRef, useState } from "react"
 import { TabBar, type TabBarItem } from "../components/TabBar"
 import { Code } from "../components/Code"
@@ -43,6 +44,16 @@ const initialTabs: TabBarItem[] = [
 		isDraggable: true,
 	},
 ]
+
+const tabBarPageStyles = stylex.create({
+	panel: {
+		paddingTop: 0,
+		paddingRight: 0,
+		paddingBottom: 0,
+		paddingLeft: 0,
+		overflow: "hidden",
+	},
+})
 
 export function TabBarPage() {
 	const [tabs, setTabs] = useState(initialTabs)
@@ -92,7 +103,7 @@ export function TabBarPage() {
 				by hairlines. Drag a tab to reorder it. Arrow keys, Home, and End move
 				selection. Delete or Backspace closes a selected closable tab.
 			</P>
-			<Panel style={{ padding: 0, overflow: "hidden" }}>
+			<Panel style={tabBarPageStyles.panel}>
 				<TabBar
 					aria-label="Workspace tabs"
 					items={tabs}

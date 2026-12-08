@@ -1,24 +1,86 @@
-import { useMemo, useState } from "react"
+import * as stylex from "@stylexjs/stylex"
 import type React from "react"
-import { useStyles } from "purse-styles"
+import { useMemo, useState } from "react"
 import { Code } from "../components/Code"
-import { Icons, type IconProps } from "../components/Icons"
 import { CodeBlock } from "../components/CodeBlock"
+import { Icons, type IconProps, type IconSize } from "../components/Icons"
 import { SearchField } from "../components/Input"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
+import { H2, H3, H4, P } from "../components/Typography"
 import {
 	textColorStyleMap,
 	textSansStyles,
 	textSizeStyleMap,
 	textWeightStyleMap,
 } from "../styles/presets"
-import { H2, H3, H4, P } from "../components/Typography"
-import { borderColor } from "../tokens/borders"
-import { colors } from "../tokens/colors"
-import { type IconSize } from "../tokens/sizing"
-import { text, type TextSize } from "../tokens/text"
+import { colors, radius, space } from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+import { Panel } from "./Panel"
+
+const styles = stylex.create({
+	sizesPanel: {
+		marginTop: space.s8,
+	},
+	sizesGrid: {
+		display: "grid",
+		gap: space.s6,
+	},
+	catalogGrid: {
+		display: "grid",
+		gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
+		gap: space.s6,
+	},
+	sizeRow: {
+		display: "grid",
+		gap: space.s3,
+	},
+	sizePreview: {
+		display: "flex",
+		alignItems: "center",
+		paddingTop: space.s6,
+		paddingRight: space.s6,
+		paddingBottom: space.s6,
+		paddingLeft: space.s6,
+		borderRadius: radius.md,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		backgroundColor: colors.gray3,
+	},
+	catalogTile: {
+		paddingTop: space.s6,
+		paddingRight: space.s6,
+		paddingBottom: space.s6,
+		paddingLeft: space.s6,
+		borderRadius: radius.md,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		backgroundColor: colors.gray1,
+	},
+	catalogPreview: {
+		display: "flex",
+		alignItems: "center",
+		minWidth: 0,
+		gap: 4,
+	},
+	iconColor: {
+		color: colors.gray12,
+	},
+	tileLabel: {
+		overflowWrap: "anywhere",
+	},
+})
+
+/** Preview-only gap between icon and label — scales with size. */
+const previewGapStyles = stylex.create({
+	"2xs": { gap: 2 },
+	xs: { gap: 2 },
+	sm: { gap: 4 },
+	md: { gap: 4 },
+	lg: { gap: 6 },
+	xl: { gap: 6 },
+})
 
 const iconEntries = Object.entries(Icons) as [
 	keyof typeof Icons,
@@ -26,16 +88,6 @@ const iconEntries = Object.entries(Icons) as [
 ][]
 
 const iconSizes: IconSize[] = ["2xs", "xs", "sm", "md", "lg", "xl"]
-
-/** Preview-only gap between icon and label — scales with size. */
-const previewGap: Record<IconSize, string> = {
-	"2xs": "2px",
-	xs: "2px",
-	sm: "4px",
-	md: "4px",
-	lg: "6px",
-	xl: "6px",
-}
 
 export function IconsPage() {
 	const [query, setQuery] = useState("")
@@ -59,7 +111,7 @@ export function IconsPage() {
 <Plus size="md" />`}</CodeBlock>
 			<P>
 				Artwork is 24×24 and uses <Code>currentColor</Code>. Set{" "}
-				<Code>size</Code> to the same t-shirt scale as <Code>text(...)</Code>.
+				<Code>size</Code> to the same t-shirt scale as <Code>Text</Code>.
 				Default is <Code>sm</Code> (16px medium / 20px large).
 			</P>
 			<P>
@@ -76,9 +128,9 @@ export function IconsPage() {
 				share one scale. Dimensions below show medium / large platform scales.
 			</P>
 			<CodeBlock lang="tsx">{`<Search size="sm" />
-<span className={text({ size: "sm", fontWeight: 400, color: "highContrast" })}>Search mail</span>`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
-				<div style={{ display: "grid", gap: "12px" }}>
+<Text size="sm">Search mail</Text>`}</CodeBlock>
+			<Panel style={styles.sizesPanel}>
+				<div {...stylex.props(styles.sizesGrid)}>
 					{iconSizes.map((size) => (
 						<SizePreview key={size} size={size} />
 					))}
@@ -89,7 +141,7 @@ export function IconsPage() {
 			<H4>Default preview</H4>
 			<P>
 				Catalog tiles use <Code>size="sm"</Code> next to{" "}
-				<Code>{`text({ size: "sm" })`}</Code> labels.
+				<Code>fontSize.sm</Code> labels.
 			</P>
 			<SearchField
 				aria-label="Filter icons"
@@ -103,13 +155,7 @@ export function IconsPage() {
 					: `${filtered.length} of ${iconEntries.length} icons`}
 			</P>
 			<Panel>
-				<div
-					style={{
-						display: "grid",
-						gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
-						gap: "12px",
-					}}
-				>
+				<div {...stylex.props(styles.catalogGrid)}>
 					{filtered.map(([name, Icon]) => (
 						<CatalogTile key={name} name={name} Icon={Icon} />
 					))}
@@ -120,11 +166,8 @@ export function IconsPage() {
 }
 
 function SizePreview(props: { size: IconSize }) {
-	const labelClassName = useStyles(
-		text({ size: props.size as TextSize, fontWeight: 400, color: "highContrast" }),
-	)
 	return (
-		<div style={sizeRowStyle}>
+		<div {...stylex.props(styles.sizeRow)}>
 			<Code
 				style={[
 					textSansStyles.root,
@@ -136,14 +179,18 @@ function SizePreview(props: { size: IconSize }) {
 				{props.size} · icon {iconSizeDetails[props.size]} · text{" "}
 				{textSizeDetails[props.size]}
 			</Code>
-			<div
-				style={{
-					...sizePreviewStyle,
-					gap: previewGap[props.size],
-				}}
-			>
-				<Icons.Search size={props.size} style={{ color: colors.gray[12] }} />
-				<span className={labelClassName}>Search mail</span>
+			<div {...stylex.props(styles.sizePreview, previewGapStyles[props.size])}>
+				<Icons.Search size={props.size} {...stylex.props(styles.iconColor)} />
+				<span
+					{...stylex.props(
+						textSansStyles.root,
+						textSizeStyleMap[props.size],
+						textWeightStyleMap[400],
+						textColorStyleMap.highContrast,
+					)}
+				>
+					Search mail
+				</span>
 			</div>
 		</div>
 	)
@@ -153,18 +200,19 @@ function CatalogTile(props: {
 	name: string
 	Icon: React.ComponentType<IconProps>
 }) {
-	const labelClassName = useStyles(text({ size: "sm", fontWeight: 400, color: "lowContrast" }))
-
 	return (
-		<div style={catalogTileStyle}>
-			<div
-				style={{
-					...catalogPreviewStyle,
-					gap: previewGap.sm,
-				}}
-			>
-				<props.Icon size="sm" style={{ color: colors.gray[12] }} />
-				<span className={labelClassName} style={{ overflowWrap: "anywhere" }}>
+		<div {...stylex.props(styles.catalogTile)}>
+			<div {...stylex.props(styles.catalogPreview)}>
+				<props.Icon size="sm" {...stylex.props(styles.iconColor)} />
+				<span
+					{...stylex.props(
+						textSansStyles.root,
+						textSizeStyleMap.sm,
+						textWeightStyleMap[400],
+						textColorStyleMap.lowContrast,
+						styles.tileLabel,
+					)}
+				>
 					{props.name}
 				</span>
 			</div>
@@ -189,30 +237,3 @@ const iconSizeDetails: Record<IconSize, string> = {
 	lg: "20 / 26px",
 	xl: "24 / 30px",
 }
-
-const sizeRowStyle = {
-	display: "grid",
-	gap: "6px",
-} as const
-
-const sizePreviewStyle = {
-	display: "flex",
-	alignItems: "center",
-	padding: "12px",
-	borderRadius: "6px",
-	border: `1px solid ${borderColor.outline}`,
-	background: colors.gray[3],
-} as const
-
-const catalogTileStyle = {
-	padding: "12px",
-	borderRadius: "6px",
-	border: `1px solid ${borderColor.outline}`,
-	background: colors.gray[1],
-} as const
-
-const catalogPreviewStyle = {
-	display: "flex",
-	alignItems: "center",
-	minWidth: 0,
-} as const

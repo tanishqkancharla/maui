@@ -18,7 +18,7 @@ import {
 import { ActivityIndicator } from "./ActivityIndicator"
 import { useFocus } from "../hooks/useFocus"
 import { useRefCurrent } from "../hooks/useRefCurrent"
-import type { ColorName } from "../tokens/colors"
+import type { ColorName } from "../styles/colorNames"
 import {
 	colors,
 	controlSize,

@@ -1,15 +1,18 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import type React from "react"
-import { style, useStyles } from "purse-styles"
 import { Button } from "../components/Button"
+import { inboxRowMarker } from "../components/markers.stylex"
 import { Archive, Clock, Envelope, Star, Trash } from "../icons"
-import { backgroundColor } from "../tokens/background"
-import { colors } from "../tokens/colors"
-import { flex, flexItem } from "../tokens/layout"
-import { radius } from "../tokens/radius"
-import { shadow } from "../tokens/shadow"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
-import { memoize } from "../utils/memoize"
+import {
+	colors,
+	fonts,
+	fontSize,
+	lineHeight,
+	radius,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
 
 export type EmailThread = {
 	id: string
@@ -24,7 +27,7 @@ type InboxProps = {
 	threads?: EmailThread[]
 	selectedId?: string
 	onSelectThread?: (id: string) => void
-	className?: string
+	style?: StyleXStyles
 }
 
 const defaultEmailThreads: EmailThread[] = [
@@ -108,19 +111,222 @@ const defaultEmailThreads: EmailThread[] = [
 	},
 ]
 
+const styles = stylex.create({
+	truncate: {
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
+	},
+	threadList: {
+		display: "flex",
+		flexDirection: "column",
+		marginTop: 20,
+		gap: 1,
+	},
+	threadRowSelected: {
+		backgroundColor: colors.bgElementActive,
+	},
+	threadRow: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.md,
+		lineHeight: lineHeight.md,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+		paddingInline: space.s3,
+		borderRadius: radius.md,
+		position: "relative",
+		display: "grid",
+		gridTemplateColumns: "minmax(180px, 24%) minmax(0, 1fr) 92px",
+		alignItems: "center",
+		minHeight: 40,
+		userSelect: "none",
+		backgroundColor: {
+			default: null,
+			":hover": colors.bgElementHover,
+		},
+	},
+	threadSender: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.md,
+		lineHeight: lineHeight.md,
+		fontWeight: 400,
+		color: colors.textHighContrast,
+		display: "flex",
+		alignItems: "center",
+		gap: space.s3,
+		minWidth: 0,
+	},
+	threadSenderText: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+		minWidth: 0,
+	},
+	unreadDot: {
+		flexShrink: 0,
+		width: 6,
+		height: 6,
+		borderRadius: "50%",
+		backgroundColor: "transparent",
+	},
+	unreadDotActive: {
+		backgroundColor: colors.accent9,
+	},
+	unreadDotAlignStart: {
+		marginTop: 7,
+	},
+	threadContent: {
+		display: "inline-flex",
+		gap: space.s3,
+		minWidth: 0,
+		width: "100%",
+		maxWidth: "100%",
+		overflow: "hidden",
+		paddingRight: 16,
+	},
+	threadSubject: {
+		flexGrow: 0,
+		flexShrink: 1,
+		flexBasis: "auto",
+		minWidth: 0,
+		fontFamily: fonts.sans,
+		fontSize: fontSize.md,
+		lineHeight: lineHeight.md,
+		fontWeight: 400,
+		color: colors.textHighContrast,
+	},
+	threadSnippet: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+		minWidth: 0,
+		fontFamily: fonts.sans,
+		fontSize: fontSize.md,
+		lineHeight: lineHeight.md,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+	},
+	threadTime: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.md,
+		lineHeight: lineHeight.md,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+		justifySelf: "end",
+		opacity: {
+			default: 1,
+			[stylex.when.ancestor(":hover", inboxRowMarker)]: 0,
+		},
+	},
+	threadToolbar: {
+		boxShadow: shadows.subtle,
+		borderRadius: radius.sm,
+		display: "flex",
+		alignItems: "center",
+		gap: space.s1,
+		paddingTop: space.s1,
+		paddingRight: space.s1,
+		paddingBottom: space.s1,
+		paddingLeft: space.s1,
+		position: "absolute",
+		top: "50%",
+		right: 6,
+		zIndex: 1,
+		backgroundColor: colors.bgElement,
+		opacity: {
+			default: 0,
+			[stylex.when.ancestor(":hover", inboxRowMarker)]: 1,
+		},
+		pointerEvents: {
+			default: "none",
+			[stylex.when.ancestor(":hover", inboxRowMarker)]: "auto",
+		},
+		transform: "translateY(-50%)",
+	},
+	compactList: {
+		display: "flex",
+		flexDirection: "column",
+		marginTop: 20,
+		gap: 1,
+	},
+	compactRow: {
+		paddingBlock: space.s6,
+		paddingInline: space.s4,
+		display: "flex",
+		gap: space.s3,
+		borderRadius: radius.md,
+		position: "relative",
+		userSelect: "none",
+		backgroundColor: {
+			default: null,
+			":hover": colors.bgElementHover,
+		},
+	},
+	compactBody: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+		display: "flex",
+		flexDirection: "column",
+		gap: 4,
+		minWidth: 0,
+	},
+	compactHeader: {
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: space.s6,
+	},
+	compactSender: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+		minWidth: 0,
+		fontFamily: fonts.sans,
+		fontSize: fontSize.md,
+		lineHeight: lineHeight.md,
+		fontWeight: 400,
+		color: colors.textHighContrast,
+	},
+	compactTime: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.md,
+		lineHeight: lineHeight.md,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+		flexShrink: 0,
+		opacity: {
+			default: 1,
+			[stylex.when.ancestor(":hover", inboxRowMarker)]: 0,
+		},
+	},
+	compactSnippet: {
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		fontFamily: fonts.sans,
+		fontSize: fontSize.md,
+		lineHeight: lineHeight.md,
+		fontWeight: 400,
+		color: colors.textLowContrast,
+		display: "-webkit-box",
+		WebkitLineClamp: 2,
+		WebkitBoxOrient: "vertical",
+		whiteSpace: "normal",
+	},
+	compactToolbar: {
+		top: 8,
+		transform: "none",
+	},
+})
+
 export function Inbox({
 	threads = defaultEmailThreads,
 	selectedId,
 	onSelectThread,
-	className,
+	style,
 }: InboxProps = {}) {
-	const listClassName = useStyles(threadListClass)
-
 	return (
-		<div
-			className={joinClassNames(listClassName, className)}
-			aria-label="Email threads"
-		>
+		<div {...stylex.props(styles.threadList, style)} aria-label="Email threads">
 			{threads.map((thread) => (
 				<EmailThreadRow
 					key={thread.id}
@@ -138,21 +344,13 @@ function EmailThreadRow(props: {
 	selected?: boolean
 	onSelect?: (id: string) => void
 }) {
-	const rowClassName = useStyles(
-		threadRowClass,
-		...(props.selected ? [threadRowSelectedClass] : []),
-	)
-	const senderClassName = useStyles(threadSenderClass)
-	const senderTextClassName = useStyles(threadSenderTextClass)
-	const contentClassName = useStyles(threadContentClass)
-	const subjectClassName = useStyles(threadSubjectClass)
-	const snippetClassName = useStyles(threadSnippetClass)
-	const timeClassName = useStyles(threadTimeClass)
-	const toolbarClassName = useStyles(threadToolbarClass)
-
 	return (
 		<article
-			className={rowClassName}
+			{...stylex.props(
+				styles.threadRow,
+				inboxRowMarker,
+				props.selected && styles.threadRowSelected,
+			)}
 			onClick={
 				props.onSelect
 					? () => {
@@ -163,30 +361,32 @@ function EmailThreadRow(props: {
 			data-selected={props.selected ? true : undefined}
 			aria-current={props.selected ? "true" : undefined}
 		>
-			<div className={senderClassName}>
+			<div {...stylex.props(styles.threadSender)}>
 				<UnreadDot unread={props.thread.unread} />
-				<span className={senderTextClassName}>{props.thread.senders}</span>
+				<span {...stylex.props(styles.truncate, styles.threadSenderText)}>
+					{props.thread.senders}
+				</span>
 			</div>
 
-			<div className={contentClassName}>
-				<span className={subjectClassName}>{props.thread.subject}</span>
-				<span className={snippetClassName}>{props.thread.snippet}</span>
+			<div {...stylex.props(styles.threadContent)}>
+				<span {...stylex.props(styles.truncate, styles.threadSubject)}>
+					{props.thread.subject}
+				</span>
+				<span {...stylex.props(styles.truncate, styles.threadSnippet)}>
+					{props.thread.snippet}
+				</span>
 			</div>
 
-			<time className={`${timeClassName} email-thread-row-time`}>
-				{props.thread.time}
-			</time>
+			<time {...stylex.props(styles.threadTime)}>{props.thread.time}</time>
 
-			<ThreadHoverActions
-				className={`${toolbarClassName} email-thread-row-toolbar`}
-			/>
+			<ThreadHoverActions style={styles.threadToolbar} />
 		</article>
 	)
 }
 
-function ThreadHoverActions(props: { className: string }) {
+function ThreadHoverActions(props: { style?: StyleXStyles }) {
 	return (
-		<div className={props.className}>
+		<div {...stylex.props(styles.threadToolbar, props.style)}>
 			<ThreadAction label="Star thread">
 				<Star size="md" />
 			</ThreadAction>
@@ -206,10 +406,7 @@ function ThreadHoverActions(props: { className: string }) {
 	)
 }
 
-function ThreadAction(props: {
-	label: string
-	children: React.ReactNode
-}) {
+function ThreadAction(props: { label: string; children: React.ReactNode }) {
 	return (
 		<Button
 			variant="quiet"
@@ -224,140 +421,27 @@ function ThreadAction(props: {
 }
 
 function UnreadDot(props: { unread?: boolean; align?: "start" }) {
-	const dotClassName = useStyles(
-		unreadDotStyle(!!props.unread),
-		...(props.align === "start" ? [unreadDotAlignStartClass] : []),
+	return (
+		<span
+			{...stylex.props(
+				styles.unreadDot,
+				props.unread && styles.unreadDotActive,
+				props.align === "start" && styles.unreadDotAlignStart,
+			)}
+			aria-hidden="true"
+		/>
 	)
-
-	return <span className={dotClassName} aria-hidden="true" />
 }
-
-const truncate = style({
-	overflow: "hidden",
-	textOverflow: "ellipsis",
-	whiteSpace: "nowrap",
-})
-
-const threadListClass = style(flex({ direction: "column" }), {
-	marginTop: "20px",
-	gap: "1px",
-})
-
-const threadRowSelectedClass = style({
-	backgroundColor: backgroundColor.elementActive,
-})
-
-const threadRowClass = style(
-	text({ size: "md", fontWeight: 400, color: "lowContrast" }),
-	spacing.padding({ x: 3 }),
-	radius.md,
-	{
-		position: "relative",
-		display: "grid",
-		gridTemplateColumns: "minmax(180px, 24%) minmax(0, 1fr) 92px",
-		alignItems: "center",
-		minHeight: "40px",
-		userSelect: "none",
-		"&:hover": {
-			backgroundColor: backgroundColor.elementHover,
-		},
-		"&:hover .email-thread-row-toolbar": {
-			opacity: 1,
-			pointerEvents: "auto",
-			transform: "translateY(-50%)",
-		},
-		"&:hover .email-thread-row-time": {
-			opacity: 0,
-		},
-	},
-)
-
-const threadSenderClass = style(
-	text({ size: "md", fontWeight: 400, color: "highContrast" }),
-	flex({ alignItems: "center", gap: 3 }),
-	{
-		minWidth: 0,
-	},
-)
-
-const threadSenderTextClass = style(truncate, flexItem({ size: "fill" }), {
-	minWidth: 0,
-})
-
-const unreadDotStyle = memoize((unread: boolean) =>
-	style({
-		flexShrink: 0,
-		width: "6px",
-		height: "6px",
-		borderRadius: "50%",
-		backgroundColor: unread ? colors.accent[9] : "transparent",
-	}),
-)
-
-const unreadDotAlignStartClass = style({
-	marginTop: "7px",
-})
-
-const threadContentClass = style(spacing.gap[3], {
-	display: "inline-flex",
-	minWidth: 0,
-	width: "100%",
-	maxWidth: "100%",
-	overflow: "hidden",
-	paddingRight: "16px",
-})
-
-const threadSubjectBaseClass = style(truncate, {
-	flex: "0 1 auto",
-	minWidth: 0,
-})
-
-const threadSubjectClass = style(
-	threadSubjectBaseClass,
-	text({ size: "md", fontWeight: 400, color: "highContrast" }),
-)
-
-const threadSnippetClass = style(
-	truncate,
-	flexItem({ size: "fill" }),
-	text({ size: "md", fontWeight: 400, color: "lowContrast" }),
-	{
-		minWidth: 0,
-	},
-)
-
-const threadTimeClass = style(text({ size: "md", fontWeight: 400, color: "lowContrast" }), {
-	justifySelf: "end",
-})
-
-const threadToolbarClass = style(
-	shadow.subtle,
-	radius.sm,
-	flex({ alignItems: "center", gap: 1 }),
-	spacing.padding({ all: 1 }),
-	{
-		position: "absolute",
-		top: "50%",
-		right: "6px",
-		zIndex: 1,
-		background: backgroundColor.element,
-		opacity: 0,
-		pointerEvents: "none",
-		transform: "translateY(-50%)",
-	},
-)
 
 export function InboxMultiLine({
 	threads = defaultEmailThreads,
 	selectedId,
 	onSelectThread,
-	className,
+	style,
 }: InboxProps = {}) {
-	const listClassName = useStyles(compactListClass)
-
 	return (
 		<div
-			className={joinClassNames(listClassName, className)}
+			{...stylex.props(styles.compactList, style)}
 			aria-label="Email threads (multi-line)"
 		>
 			{threads.map((thread) => (
@@ -377,21 +461,13 @@ function CompactThreadRow(props: {
 	selected?: boolean
 	onSelect?: (id: string) => void
 }) {
-	const rowClassName = useStyles(
-		compactRowClass,
-		props.selected && threadRowSelectedClass,
-	)
-	const bodyClassName = useStyles(compactBodyClass)
-	const headerClassName = useStyles(compactHeaderClass)
-	const senderClassName = useStyles(compactSenderClass)
-	const timeClassName = useStyles(compactTimeClass)
-	const subjectClassName = useStyles(threadSubjectClass)
-	const snippetClassName = useStyles(compactSnippetClass)
-	const toolbarClassName = useStyles(compactToolbarClass)
-
 	return (
 		<article
-			className={rowClassName}
+			{...stylex.props(
+				styles.compactRow,
+				inboxRowMarker,
+				props.selected && styles.threadRowSelected,
+			)}
 			onClick={
 				props.onSelect
 					? () => {
@@ -404,85 +480,24 @@ function CompactThreadRow(props: {
 		>
 			<UnreadDot unread={props.thread.unread} align="start" />
 
-			<div className={bodyClassName}>
-				<div className={headerClassName}>
-					<span className={senderClassName}>{props.thread.senders}</span>
+			<div {...stylex.props(styles.compactBody)}>
+				<div {...stylex.props(styles.compactHeader)}>
+					<span {...stylex.props(styles.truncate, styles.compactSender)}>
+						{props.thread.senders}
+					</span>
 
-					<time className={`${timeClassName} email-thread-row-time`}>
-						{props.thread.time}
-					</time>
+					<time {...stylex.props(styles.compactTime)}>{props.thread.time}</time>
 				</div>
 
-				<span className={subjectClassName}>{props.thread.subject}</span>
-				<span className={snippetClassName}>{props.thread.snippet}</span>
+				<span {...stylex.props(styles.truncate, styles.threadSubject)}>
+					{props.thread.subject}
+				</span>
+				<span {...stylex.props(styles.compactSnippet)}>
+					{props.thread.snippet}
+				</span>
 			</div>
 
-			<ThreadHoverActions
-				className={`${toolbarClassName} email-thread-row-toolbar`}
-			/>
+			<ThreadHoverActions style={styles.compactToolbar} />
 		</article>
 	)
-}
-
-const compactListClass = style(flex({ direction: "column" }), {
-	marginTop: "20px",
-	gap: "1px",
-})
-
-const compactRowClass = style(
-	spacing.padding({ y: 6, x: 4 }),
-	flex({ gap: 3 }),
-	radius.md,
-	{
-		position: "relative",
-		userSelect: "none",
-		"&:hover": {
-			backgroundColor: backgroundColor.elementHover,
-		},
-		"&:hover .email-thread-row-toolbar": {
-			opacity: 1,
-			pointerEvents: "auto",
-		},
-		"&:hover .email-thread-row-time": {
-			opacity: 0,
-		},
-	},
-)
-
-const compactBodyClass = style(flexItem({ size: "fill" }), {
-	display: "flex",
-	flexDirection: "column",
-	gap: "4px",
-	minWidth: 0,
-})
-
-const compactHeaderClass = flex({ alignItems: "center", justifyContent: "between", gap: 6 })
-
-const compactSenderClass = style(
-	truncate,
-	flexItem({ size: "fill" }),
-	text({ size: "md", fontWeight: 400, color: "highContrast" }),
-	{
-		minWidth: 0,
-	},
-)
-
-const compactTimeClass = style(text({ size: "md", fontWeight: 400, color: "lowContrast" }), {
-	flexShrink: 0,
-})
-
-const compactSnippetClass = style(truncate, text({ size: "md", fontWeight: 400, color: "lowContrast" }), {
-	display: "-webkit-box",
-	WebkitLineClamp: 2,
-	WebkitBoxOrient: "vertical",
-	whiteSpace: "normal",
-})
-
-const compactToolbarClass = style(threadToolbarClass, {
-	top: "8px",
-	transform: "none",
-})
-
-function joinClassNames(...classNames: Array<string | undefined>) {
-	return classNames.filter(Boolean).join(" ")
 }

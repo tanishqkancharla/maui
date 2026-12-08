@@ -1,62 +1,116 @@
-import { style, useStyles } from "purse-styles"
-import { Table, TableBody, TableCell, TableHead,
-	TableHeader, TableRow } from "../components/Table"
+import * as stylex from "@stylexjs/stylex"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "../components/Table"
 import { H2, H3, H4, P } from "../components/Typography"
-import { flex, flexItem, grid, gridItem } from "../tokens/layout"
+import { Flex } from "../components/Utils"
+import {
+	colors,
+	layout,
+	radius,
+	radiusStatic,
+	space,
+} from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+import { Panel } from "./Panel"
 
-import { colors } from "../tokens/colors"
-import { borderColor } from "../tokens/borders"
-const flexExampleClass = style(flex({ alignItems: "center", gap: 4 }))
-const flexFillItemClass = style(flexItem({ size: "fill" }))
-const gridExampleClass = style(grid({ columns: "sidebarContent", gap: 8 }))
-const gridSidebarClass = style(gridItem({ area: "sidebar" }))
-const gridContentClass = style(gridItem({ area: "content" }))
-const gridFullClass = style(gridItem({ span: "full" }))
+const styles = stylex.create({
+	panel: {
+		marginTop: space.s8,
+	},
+	flexFillItem: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+	},
+	gridShell: {
+		display: "grid",
+		gridTemplateColumns: "180px minmax(0, 1fr)",
+		gridTemplateAreas: '"sidebar content"',
+		gap: space.s8,
+	},
+	gridSidebar: {
+		gridArea: "sidebar",
+	},
+	gridContent: {
+		gridArea: "content",
+	},
+	gridFull: {
+		gridColumnStart: 1,
+		gridColumnEnd: -1,
+	},
+	pill: {
+		backgroundColor: colors.gray4,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		borderRadius: radiusStatic.pill,
+		paddingTop: space.s2,
+		paddingRight: space.s4,
+		paddingBottom: space.s2,
+		paddingLeft: space.s4,
+	},
+	fillTrack: {
+		height: 1,
+		backgroundColor: colors.gray8,
+	},
+	exampleCard: {
+		backgroundColor: colors.gray3,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		borderRadius: radius.md,
+		paddingTop: space.s6,
+		paddingRight: space.s6,
+		paddingBottom: space.s6,
+		paddingLeft: space.s6,
+	},
+})
 
 export function LayoutTokenPage() {
-	const flexExampleClassName = useStyles(flexExampleClass)
-	const flexFillItemClassName = useStyles(flexFillItemClass)
-	const gridExampleClassName = useStyles(gridExampleClass)
-	const gridSidebarClassName = useStyles(gridSidebarClass)
-	const gridContentClassName = useStyles(gridContentClass)
-	const gridFullClassName = useStyles(gridFullClass)
-
 	return (
 		<Prose style={pageStyles.prose}>
 			<H2>Layout</H2>
 			<P>
-				Layout tokens are semantic style-object builders for structure. Use flex
-				and grid for containers, then flexItem and gridItem for child behavior.
+				Use <Code>Flex</Code> from <Code>@tanishqkancharla/maui</Code> for
+				common rows, columns, toolbars, and stacks on the spacing scale. For
+				custom grids, child placement, or component-local structure, colocate{" "}
+				<Code>stylex.create</Code> rules with <Code>space.s*</Code> and{" "}
+				<Code>layout</Code> tokens from{" "}
+				<Code>@tanishqkancharla/maui/tokens.stylex</Code>.
 			</P>
 
-			<H3>Values</H3>
-			<Table aria-label="Layout tokens">
+			<H3>Primitives</H3>
+			<Table aria-label="Layout primitives">
 				<TableHeader>
-					<TableHead isRowHeader>Name</TableHead>
-					<TableHead>Arguments</TableHead>
+					<TableHead isRowHeader>Primitive</TableHead>
+					<TableHead>API / Properties</TableHead>
 					<TableHead>Use</TableHead>
 				</TableHeader>
 				<TableBody>
 					<TableRow>
 						<TableCell>
-							<Code>flex(options)</Code>
+							<Code>{"<Flex row|column>"}</Code>
 						</TableCell>
 						<TableCell>
-							<Code>direction, alignItems, justifyContent, gap, wrap</Code>
+							<Code>gap, alignItems, justifyContent, p/px/py</Code>
 						</TableCell>
 						<TableCell>Rows, columns, toolbars, and stacks.</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>flexItem(options)</Code>
+							<Code>stylex.create</Code> (flex child)
 						</TableCell>
 						<TableCell>
-							<Code>size, alignSelf, order</Code>
+							<Code>flexGrow, flexShrink, flexBasis, alignSelf</Code>
 						</TableCell>
 						<TableCell>
 							Child sizing and alignment inside a flex container.
@@ -64,10 +118,10 @@ export function LayoutTokenPage() {
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>grid(options)</Code>
+							<Code>stylex.create</Code> (grid)
 						</TableCell>
 						<TableCell>
-							<Code>columns, alignItems, justifyContent, gap</Code>
+							<Code>display: "grid", gridTemplateColumns, gap: space.s*</Code>
 						</TableCell>
 						<TableCell>
 							Equal columns, responsive grids, and sidebar/content shells.
@@ -75,13 +129,25 @@ export function LayoutTokenPage() {
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>gridItem(options)</Code>
+							<Code>stylex.create</Code> (grid child)
 						</TableCell>
 						<TableCell>
-							<Code>area, span, alignSelf, justifySelf</Code>
+							<Code>gridArea, gridColumnStart/End, alignSelf, justifySelf</Code>
 						</TableCell>
 						<TableCell>
 							Named areas, full-width spans, and child placement.
+						</TableCell>
+					</TableRow>
+					<TableRow>
+						<TableCell>
+							<Code>layout.proseMaxWidth</Code>
+						</TableCell>
+						<TableCell>
+							<Code>{layout.proseMaxWidth}</Code>
+						</TableCell>
+						<TableCell>
+							Readable prose and content measure (also exported as{" "}
+							<Code>layoutStyles.contentWidth</Code>).
 						</TableCell>
 					</TableRow>
 				</TableBody>
@@ -89,34 +155,58 @@ export function LayoutTokenPage() {
 
 			<H3>Examples</H3>
 			<H4>Flex container and item</H4>
-			<CodeBlock lang="typescript">{`const toolbar = style(flex({ alignItems: "center", gap: 4 }))
-const flexibleItem = style(flexItem({ size: "fill" }))`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
-				<div style={exampleCardStyle}>
-					<div className={flexExampleClassName}>
+			<CodeBlock lang="tsx">{`import * as stylex from "@stylexjs/stylex"
+import { Flex } from "@tanishqkancharla/maui"
+
+const styles = stylex.create({
+	fill: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+	},
+})
+
+<Flex row alignItems="center" gap={4}>
+	<span>Left</span>
+	<div {...stylex.props(styles.fill)} />
+	<span>Action</span>
+</Flex>`}</CodeBlock>
+			<Panel style={styles.panel}>
+				<div {...stylex.props(styles.exampleCard)}>
+					<Flex row alignItems="center" gap={4}>
 						<Pill>Left</Pill>
-						<div className={flexFillItemClassName}>
-							<div style={fillTrackStyle} />
+						<div {...stylex.props(styles.flexFillItem)}>
+							<div {...stylex.props(styles.fillTrack)} />
 						</div>
 						<Pill>Action</Pill>
-					</div>
+					</Flex>
 				</div>
 			</Panel>
 
 			<H4>Grid container and items</H4>
-			<CodeBlock lang="typescript">{`const shell = style(grid({ columns: "sidebarContent", gap: 8 }))
-const sidebar = style(gridItem({ area: "sidebar" }))
-const content = style(gridItem({ area: "content" }))
-const footer = style(gridItem({ span: "full" }))`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
-				<div className={gridExampleClassName}>
-					<div className={gridSidebarClassName} style={exampleCardStyle}>
+			<CodeBlock lang="tsx">{`import * as stylex from "@stylexjs/stylex"
+import { space } from "@tanishqkancharla/maui/tokens.stylex"
+
+const styles = stylex.create({
+	shell: {
+		display: "grid",
+		gridTemplateColumns: "180px minmax(0, 1fr)",
+		gridTemplateAreas: '"sidebar content"',
+		gap: space.s8,
+	},
+	sidebar: { gridArea: "sidebar" },
+	content: { gridArea: "content" },
+	footer: { gridColumnStart: 1, gridColumnEnd: -1 },
+})`}</CodeBlock>
+			<Panel style={styles.panel}>
+				<div {...stylex.props(styles.gridShell)}>
+					<div {...stylex.props(styles.gridSidebar, styles.exampleCard)}>
 						Sidebar
 					</div>
-					<div className={gridContentClassName} style={exampleCardStyle}>
+					<div {...stylex.props(styles.gridContent, styles.exampleCard)}>
 						Content
 					</div>
-					<div className={gridFullClassName} style={exampleCardStyle}>
+					<div {...stylex.props(styles.gridFull, styles.exampleCard)}>
 						Full-width item
 					</div>
 				</div>
@@ -126,25 +216,5 @@ const footer = style(gridItem({ span: "full" }))`}</CodeBlock>
 }
 
 function Pill(props: { children: string }) {
-	return <span style={pillStyle}>{props.children}</span>
+	return <span {...stylex.props(styles.pill)}>{props.children}</span>
 }
-
-const pillStyle = {
-	background: colors.gray[4],
-	border: `1px solid ${borderColor.outline}`,
-	borderRadius: "999px",
-	padding: "4px 8px",
-} as const
-
-const fillTrackStyle = {
-	height: "1px",
-	background: colors.gray[8],
-} as const
-
-const exampleCardStyle = {
-	background: colors.gray[3],
-	border: `1px solid ${borderColor.outline}`,
-	borderRadius: "6px",
-	padding: "12px",
-} as const
-

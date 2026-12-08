@@ -1,15 +1,132 @@
 import * as stylex from "@stylexjs/stylex"
+import type { Editor as TiptapEditor } from "@tiptap/react"
 import { useEffect, useRef, useState } from "react"
-import { colors as colorTokens, space as spaceTokens } from "../tokens/tokens.stylex"
+import { Button } from "../components/Button"
+import { Drawer } from "../components/Drawer"
+import { MarkdownEditor } from "../components/MarkdownEditor"
+import { Text } from "../components/Text"
+import { Flex, Spacer } from "../components/Utils"
+import {
+	ArrowUp,
+	Check,
+	Close,
+	FileText,
+	Folder,
+	Menu,
+	Paperclip,
+	Plus,
+} from "../icons"
+import { elevationStyles, focusRingStyles } from "../styles/presets"
+import { colors, radiusStatic, space } from "../tokens/tokens.stylex"
 
-const haloSx = stylex.create({
+const styles = stylex.create({
+	shell: {
+		display: "flex",
+		flexDirection: "column",
+		height: "100dvh",
+		backgroundColor: colors.bgApp,
+		overflow: "hidden",
+	},
+	header: {
+		display: "flex",
+		alignItems: "center",
+		gap: space.s2,
+		paddingTop: "max(4px, env(safe-area-inset-top))",
+		paddingRight: 8,
+		paddingBottom: 4,
+		paddingLeft: 8,
+		backgroundColor: colors.bgElement,
+		borderBottomWidth: 1,
+		borderBottomStyle: "solid",
+		borderBottomColor: colors.outline,
+		flexShrink: 0,
+	},
+	column: {
+		width: "100%",
+		maxWidth: "72ch",
+		marginLeft: "auto",
+		marginRight: "auto",
+		paddingLeft: 16,
+		paddingRight: 16,
+	},
+	documentColumn: {
+		overflowY: "auto",
+		paddingTop: 24,
+		paddingBottom: 24,
+	},
+	feedColumn: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+		minHeight: 0,
+		overflowY: "auto",
+		paddingTop: 24,
+		paddingBottom: 24,
+	},
+	composerColumn: {
+		paddingTop: 8,
+		paddingBottom: "max(16px, env(safe-area-inset-bottom))",
+		flexShrink: 0,
+	},
+	composerScroll: {
+		maxHeight: "25dvh",
+		overflowY: "auto",
+		minHeight: 52,
+	},
+	bubble: {
+		alignSelf: "flex-end",
+		maxWidth: "85%",
+		paddingTop: space.s4,
+		paddingRight: space.s4,
+		paddingBottom: space.s4,
+		paddingLeft: space.s4,
+		backgroundColor: colors.gray3,
+		borderRadius: 12,
+	},
+	composer: {
+		backgroundColor: colors.bgElement,
+		borderRadius: 16,
+		paddingTop: 12,
+		paddingRight: 16,
+		paddingBottom: 12,
+		paddingLeft: 16,
+	},
+	navItem: {
+		display: "flex",
+		alignItems: "center",
+		gap: space.s3,
+		minHeight: 44,
+		width: "100%",
+		paddingTop: 8,
+		paddingRight: 8,
+		paddingBottom: 8,
+		paddingLeft: 8,
+		borderWidth: 0,
+		borderRadius: 4,
+		color: colors.gray12,
+		backgroundColor: {
+			default: "transparent",
+			":hover": colors.bgElementHover,
+		},
+		textAlign: "left",
+		overflowWrap: "anywhere",
+	},
+	navItemCurrent: {
+		backgroundColor: colors.bgElementHover,
+		color: colors.accent11,
+	},
+	navItemTitle: {
+		flexGrow: 1,
+		flexShrink: 1,
+		flexBasis: 0,
+	},
 	tabPill: {
 		minWidth: 0,
 		flexGrow: 1,
 		flexShrink: 1,
 		flexBasis: 0,
 		maxWidth: 320,
-		paddingLeft: spaceTokens.s3,
+		paddingLeft: space.s3,
 	},
 	tabTitle: {
 		overflow: "hidden",
@@ -44,8 +161,8 @@ const haloSx = stylex.create({
 		overflowWrap: "anywhere",
 	},
 	sendButton: {
-		borderRadius: "50%",
-		backgroundColor: colorTokens.gray3,
+		borderRadius: radiusStatic.circle,
+		backgroundColor: colors.gray3,
 	},
 	disclaimer: {
 		display: "block",
@@ -53,29 +170,6 @@ const haloSx = stylex.create({
 		marginTop: 8,
 	},
 })
-import type { Editor as TiptapEditor } from "@tiptap/react"
-import { style, useStyles } from "purse-styles"
-import { Button } from "../components/Button"
-import { Drawer } from "../components/Drawer"
-import { MarkdownEditor } from "../components/MarkdownEditor"
-import { Text } from "../components/Text"
-import { Flex, Spacer } from "../components/Utils"
-import {
-	Menu,
-	Plus,
-	Close,
-	Paperclip,
-	ArrowUp,
-	FileText,
-	Folder,
-	Check,
-} from "../icons"
-import { backgroundColor } from "../tokens/background"
-import { borderColor } from "../tokens/borders"
-import { colors } from "../tokens/colors"
-import { focusRing } from "../tokens/focusRing"
-import { shadow } from "../tokens/shadow"
-import { spacing } from "../tokens/spacing"
 
 type Message = { role: "user" | "assistant"; text: string; files?: string[] }
 type Session = { id: number; title: string; messages: Message[] }
@@ -118,12 +212,6 @@ export function HaloPage() {
 	const feed = useRef<HTMLDivElement>(null)
 	const scrollToReply = useRef(false)
 	const nextId = useRef(2)
-	const shell = useStyles(shellStyle)
-	const header = useStyles(headerStyle)
-	const column = useStyles(columnStyle)
-	const bubble = useStyles(bubbleStyle)
-	const navItem = useStyles(navItemStyle)
-	const composer = useStyles(composerStyle)
 	const active = sessions.find((session) => session.id === activeId)!
 	const title = documentName ?? active.title
 
@@ -200,8 +288,8 @@ export function HaloPage() {
 	}
 
 	return (
-		<main className={shell} aria-label="Halo prototype">
-			<header className={header}>
+		<main {...stylex.props(styles.shell)} aria-label="Halo prototype">
+			<header {...stylex.props(styles.header)}>
 				<Button
 					variant="quiet"
 					aria-label="Open sidebar"
@@ -215,9 +303,9 @@ export function HaloPage() {
 					gap={2}
 					background="app"
 					radius="sm"
-					style={haloSx.tabPill}
+					style={styles.tabPill}
 				>
-					<Text size="sm" fontWeight={500} style={haloSx.tabTitle}>
+					<Text size="sm" fontWeight={500} style={styles.tabTitle}>
 						{title}
 					</Text>
 					<Button
@@ -238,7 +326,7 @@ export function HaloPage() {
 				onOpenChange={setNavOpen}
 				aria-label="Workspace navigation"
 			>
-				<Flex column gap={8} p={6} style={haloSx.drawerBody}>
+				<Flex column gap={8} p={6} style={styles.drawerBody}>
 					<Flex row alignItems="center" justifyContent="between">
 						<Text fontWeight={600}>Halo</Text>
 						<Button
@@ -249,7 +337,7 @@ export function HaloPage() {
 							<Close />
 						</Button>
 					</Flex>
-					<Flex column gap={8} style={haloSx.drawerScroll}>
+					<Flex column gap={8} style={styles.drawerScroll}>
 						<Flex column gap={3}>
 							<Text size="xs" color="lowContrast" fontWeight={500}>
 								Extensions
@@ -269,7 +357,7 @@ export function HaloPage() {
 							{Object.keys(documents).map((name) => (
 								<button
 									key={name}
-									className={navItem}
+									{...stylex.props(focusRingStyles.focusVisible, styles.navItem)}
 									onClick={() => {
 										setDocumentName(name)
 										setNavOpen(false)
@@ -293,27 +381,32 @@ export function HaloPage() {
 									<Plus size="xs" />
 								</Button>
 							</Flex>
-							{sessions.map((session) => (
-								<button
-									key={session.id}
-									className={navItem}
-									aria-current={
-										!documentName && activeId === session.id
-											? "page"
-											: undefined
-									}
-									onClick={() => {
-										setActiveId(session.id)
-										setDocumentName(null)
-										clearDraft()
-										setFiles([])
-										setNavOpen(false)
-									}}
-								>
-									<span style={{ flex: 1 }}>{session.title}</span>
-									{activeId === session.id && <Check size="xs" />}
-								</button>
-							))}
+							{sessions.map((session) => {
+								const isCurrent = !documentName && activeId === session.id
+								return (
+									<button
+										key={session.id}
+										{...stylex.props(
+											focusRingStyles.focusVisible,
+											styles.navItem,
+											isCurrent && styles.navItemCurrent,
+										)}
+										aria-current={isCurrent ? "page" : undefined}
+										onClick={() => {
+											setActiveId(session.id)
+											setDocumentName(null)
+											clearDraft()
+											setFiles([])
+											setNavOpen(false)
+										}}
+									>
+										<span {...stylex.props(styles.navItemTitle)}>
+											{session.title}
+										</span>
+										{activeId === session.id && <Check size="xs" />}
+									</button>
+								)
+							})}
 						</Flex>
 					</Flex>
 					<Flex column gap={2}>
@@ -328,7 +421,7 @@ export function HaloPage() {
 			</Drawer>
 
 			{documentName ? (
-				<div className={column} style={{ overflowY: "auto", paddingBlock: 24 }}>
+				<div {...stylex.props(styles.column, styles.documentColumn)}>
 					<MarkdownEditor
 						key={documentName}
 						initialContent={documents[documentName]}
@@ -342,21 +435,17 @@ export function HaloPage() {
 						ref={feed}
 						role="log"
 						aria-label="Conversation"
-						className={column}
-						style={{
-							flex: 1,
-							minHeight: 0,
-							overflowY: "auto",
-							paddingBlock: 24,
-						}}
+						{...stylex.props(styles.column, styles.feedColumn)}
 					>
 						<Flex column gap={12}>
 							{active.messages.map((message, index) => (
 								<div
 									key={index}
-									className={message.role === "user" ? bubble : undefined}
+									{...(message.role === "user"
+										? stylex.props(styles.bubble)
+										: undefined)}
 								>
-									<Text size="md" style={haloSx.messageText}>
+									<Text size="md" style={styles.messageText}>
 										{message.text}
 									</Text>
 									{message.files?.map((name, i) => (
@@ -365,7 +454,7 @@ export function HaloPage() {
 											<Text
 												size="xs"
 												color="lowContrast"
-												style={haloSx.anywhere}
+												style={styles.anywhere}
 											>
 												{name}
 											</Text>
@@ -375,19 +464,12 @@ export function HaloPage() {
 							))}
 						</Flex>
 					</div>
-					<div
-						className={column}
-						style={{
-							paddingTop: 8,
-							paddingBottom: "max(16px, env(safe-area-inset-bottom))",
-							flexShrink: 0,
-						}}
-					>
-						<div className={composer}>
+					<div {...stylex.props(styles.column, styles.composerColumn)}>
+						<div {...stylex.props(elevationStyles.subtle, styles.composer)}>
 							{files.map((name, index) => (
 								<Flex key={index} row gap={2} alignItems="center">
 									<FileText size="xs" />
-									<Text size="xs" style={haloSx.fileLabel}>
+									<Text size="xs" style={styles.fileLabel}>
 										{name}
 									</Text>
 									<Button
@@ -403,9 +485,7 @@ export function HaloPage() {
 									</Button>
 								</Flex>
 							))}
-							<div
-								style={{ maxHeight: "25dvh", overflowY: "auto", minHeight: 52 }}
-							>
+							<div {...stylex.props(styles.composerScroll)}>
 								<MarkdownEditor
 									ref={composerRef}
 									initialContent={draft}
@@ -445,13 +525,13 @@ export function HaloPage() {
 									aria-label="Send message"
 									isDisabled={!draft.trim() && !files.length}
 									onPress={send}
-									style={haloSx.sendButton}
+									style={styles.sendButton}
 								>
 									<ArrowUp />
 								</Button>
 							</Flex>
 						</div>
-						<Text size="2xs" color="lowContrast" style={haloSx.disclaimer}>
+						<Text size="2xs" color="lowContrast" style={styles.disclaimer}>
 							Local prototype · Messages aren’t sent to a server
 						</Text>
 					</div>
@@ -460,59 +540,3 @@ export function HaloPage() {
 		</main>
 	)
 }
-
-const shellStyle = style({
-	display: "flex",
-	flexDirection: "column",
-	height: "100dvh",
-	background: backgroundColor.app,
-	overflow: "hidden",
-})
-const headerStyle = style({
-	display: "flex",
-	alignItems: "center",
-	gap: spacing.value(2),
-	padding: "max(4px, env(safe-area-inset-top)) 8px 4px",
-	background: backgroundColor.element,
-	borderBottom: `1px solid ${borderColor.outline}`,
-	flexShrink: 0,
-})
-const columnStyle = style({
-	width: "100%",
-	maxWidth: "72ch",
-	marginInline: "auto",
-	paddingInline: 16,
-})
-const bubbleStyle = style({
-	alignSelf: "flex-end",
-	maxWidth: "85%",
-	padding: spacing.value(4),
-	background: colors.gray[3],
-	borderRadius: 12,
-})
-const composerStyle = style(shadow.subtle, {
-	background: backgroundColor.element,
-	borderRadius: 16,
-	padding: "12px 16px",
-})
-const navItemStyle = style(focusRing(), {
-	display: "flex",
-	alignItems: "center",
-	gap: spacing.value(3),
-	minHeight: 44,
-	width: "100%",
-	padding: "8px",
-	border: "none",
-	borderRadius: 4,
-	color: colors.gray[12],
-	background: "transparent",
-	textAlign: "left",
-	overflowWrap: "anywhere",
-	"&:hover": {
-		background: backgroundColor.elementHover,
-	},
-	"&[aria-current='page']": {
-		background: backgroundColor.elementHover,
-		color: colors.accent[11],
-	},
-})

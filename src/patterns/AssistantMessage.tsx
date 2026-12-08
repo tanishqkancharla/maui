@@ -1,19 +1,18 @@
+/// <reference path="../css-modules.d.ts" />
+import "./assistant-message.css"
+import "../styles/prose.css"
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { Markdown, type AnimateOptions } from "@pierre/words/react"
 import { createHighlightsPlugin } from "@pierre/words/highlights"
 import type { Theme as HighlightsTheme } from "@pierre/highlights"
-import "@pierre/words/styles.css"
-import { style, useStyles } from "purse-styles"
 import { CodeBlock } from "../components/CodeBlock"
-import { proseContainerStyle } from "../tokens/sizing"
-import { backgroundColor } from "../tokens/background"
-import { borderColor } from "../tokens/borders"
-import { colors } from "../tokens/colors"
-import { motionDuration } from "../tokens/motion"
-import { proseHtml, proseStreamingMarkers, type ProseSize } from "../tokens/prose"
-import { shadowVars } from "../tokens/shadow"
-import { monoFontStyle } from "../tokens/text"
+import { motionDuration } from "../styles/motion"
+import type { ProseSize } from "../styles/typographyScale"
+import { layout } from "../tokens/tokens.stylex"
+import { cls } from "../utils/cls"
 import { mauiSyntaxColors } from "../utils/mauiShikiTheme"
 import { preloadCodeHighlighter } from "../utils/shiki"
 
@@ -28,7 +27,7 @@ export type AssistantMessageProps = {
 	/** Complete unfinished inline markdown syntax while streaming. */
 	parseIncompleteMarkdown?: boolean
 	size?: ProseSize
-	className?: string
+	style?: StyleXStyles
 }
 
 function createMauiHighlightsTheme(mode: "dark" | "light"): HighlightsTheme {
@@ -139,6 +138,13 @@ type CodeBlockSlot = {
 	gen: number
 }
 
+const styles = stylex.create({
+	root: {
+		maxWidth: layout.proseMaxWidth,
+		minWidth: 0,
+	},
+})
+
 /**
  * Streaming-friendly assistant message. Renders markdown with `@pierre/words`,
  * Maui prose type styles (same reading scale as `Prose`), and Maui `CodeBlock`
@@ -151,14 +157,8 @@ export function AssistantMessage({
 	caret,
 	parseIncompleteMarkdown = true,
 	size = "md",
-	className,
+	style,
 }: AssistantMessageProps) {
-	const rootClassName = useStyles(assistantMessageClass)
-	const wordsClassName = useStyles(
-		proseHtml(size),
-		wordsRootClass,
-		isAnimating ? proseStreamingMarkers : undefined,
-	)
 	const wrapRef = useRef<HTMLDivElement | null>(null)
 	const genRef = useRef(0)
 	const [codeSlots, setCodeSlots] = useState<CodeBlockSlot[]>([])
@@ -199,12 +199,17 @@ export function AssistantMessage({
 	return (
 		<div
 			ref={wrapRef}
-			className={joinClassNames(rootClassName, className)}
+			data-prose-size={size}
+			{...stylex.props(styles.root, style)}
 			aria-live={isAnimating ? "polite" : undefined}
 			aria-busy={isAnimating || undefined}
 		>
 			<Markdown
-				className={wordsClassName}
+				className={cls(
+					"maui-prose-html",
+					"maui-words-prose",
+					isAnimating && "maui-prose-streaming",
+				)}
 				mode="streaming"
 				isAnimating={isAnimating}
 				animated={animated}
@@ -259,92 +264,4 @@ export function AssistantMessageDemo() {
 const defaultWordsAnimate: AnimateOptions = {
 	animation: "fadeIn",
 	duration: motionDuration.fast,
-}
-
-const assistantMessageClass = style(proseContainerStyle, {
-	minWidth: 0,
-})
-
-// Reset `@pierre/words/styles.css` layout/typography defaults so Maui `proseHtml`
-// and `CodeBlock` stay the single source of truth.
-const wordsRootClass = style({
-	display: "flex",
-	flexDirection: "column",
-	whiteSpace: "normal",
-	"& > :empty": {
-		display: "none",
-	},
-	"& [data-markdown='p'], & [data-markdown='ul'], & [data-markdown='ol'], & [data-markdown='blockquote'], & [data-markdown='table'], & [data-markdown='h1'], & [data-markdown='h2'], & [data-markdown='h3'], & [data-markdown='h4'], & [data-markdown='h5'], & [data-markdown='h6']":
-		{
-			marginBlock: 0,
-		},
-	"& [data-markdown='ul'], & [data-markdown='ol']": {
-		listStyle: "none",
-	},
-	"& [data-markdown='li'] > :is(ul, ol, p)": {
-		marginBlock: 0,
-	},
-	"& [data-markdown='blockquote']": {
-		borderLeft: `2px solid ${colors.accent[10]}`,
-		paddingLeft: "12px",
-		opacity: 1,
-	},
-	"& [data-markdown='table']": {
-		display: "table",
-		fontSize: "inherit",
-	},
-	"& [data-markdown='th'], & [data-markdown='td']": {
-		borderTop: "none",
-		borderLeft: "none",
-		borderRight: "none",
-		borderBottom: `1px solid ${borderColor.border}`,
-		padding: "6px 9px",
-	},
-	"& tr:last-child [data-markdown='td']": {
-		borderBottom: "none",
-	},
-	"& :not(pre) > [data-markdown='code']": {
-		background: colors.gray[3],
-		padding: "0.1em 0.35em",
-		borderRadius: "4px",
-		whiteSpace: "nowrap",
-	},
-	// Open streaming code fences mirror Maui's `CodeBlock` shell before handoff.
-	"& [data-markdown='code-header']": {
-		display: "none",
-	},
-	"& [data-markdown='code-block']": {
-		...monoFontStyle,
-		fontSize: "12px",
-		fontWeight: 400,
-		boxShadow: shadowVars.subtle,
-		border: "none",
-		borderRadius: "6px",
-		backgroundColor: backgroundColor.app,
-		color: colors.gray[12],
-		lineHeight: 1.6,
-		marginBlock: 0,
-		overflowX: "auto",
-		padding: "12px",
-	},
-	"& [data-markdown='code-block'] pre": {
-		display: "block",
-		padding: 0,
-		margin: 0,
-		font: "inherit",
-		lineHeight: "inherit",
-		maxHeight: "none",
-		overflow: "visible",
-	},
-	"& [data-markdown='code-block'] pre code": {
-		whiteSpace: "pre",
-	},
-	"& [data-maui-code-slot]": {
-		margin: 0,
-		minWidth: 0,
-	},
-})
-
-function joinClassNames(...classNames: Array<string | undefined>) {
-	return classNames.filter(Boolean).join(" ")
 }

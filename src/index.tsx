@@ -1,13 +1,11 @@
+import * as stylex from "@stylexjs/stylex"
 import { StrictMode, lazy, Suspense } from "react"
 import ReactDOM from "react-dom/client"
-import { style, useStyles } from "purse-styles"
+import { useRoute } from "wouter"
 import { MauiProvider } from "./MauiProvider"
 import { Maui } from "./pages/Maui"
 import { HaloPage } from "./pages/GalleryDeferredPages"
-import { useRoute } from "wouter"
-import { background } from "./tokens/background"
-import { colors } from "./tokens/colors"
-import { galleryCompactMedia } from "./pages/galleryCompact"
+import { colors } from "./tokens/tokens.stylex"
 
 const AgentationDev = import.meta.env.DEV
 	? lazy(() =>
@@ -29,26 +27,33 @@ Object.defineProperty(Array.prototype, "first", {
 	},
 })
 
-const appStyles = style(background.app, {
-	width: "100vw",
-	height: "100vh",
-	padding: "32px",
-	margin: "0 auto",
-	maxWidth: "1280px",
-	color: colors.gray[12],
-	overflow: "hidden",
-	[`@media ${galleryCompactMedia}`]: {
-		padding: "12px",
+const COMPACT = "@media (max-width: 768px)"
+
+const styles = stylex.create({
+	app: {
+		backgroundColor: colors.bgApp,
+		width: "100vw",
+		height: "100vh",
+		paddingTop: { default: 32, [COMPACT]: 12 },
+		paddingRight: { default: 32, [COMPACT]: 12 },
+		paddingBottom: { default: 32, [COMPACT]: 12 },
+		paddingLeft: { default: 32, [COMPACT]: 12 },
+		marginTop: 0,
+		marginRight: "auto",
+		marginBottom: 0,
+		marginLeft: "auto",
+		maxWidth: 1280,
+		color: colors.gray12,
+		overflow: "hidden",
 	},
 })
 
 function AppContent() {
-	const className = useStyles(appStyles)
 	const [isHalo] = useRoute("/halo")
 	if (isHalo) return <HaloPage />
 
 	return (
-		<main className={className}>
+		<main {...stylex.props(styles.app)}>
 			<Maui />
 		</main>
 	)

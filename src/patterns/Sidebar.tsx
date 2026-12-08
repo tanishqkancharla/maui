@@ -1,26 +1,152 @@
+import * as stylex from "@stylexjs/stylex"
+import type { StyleXStyles } from "@stylexjs/stylex"
 import type React from "react"
 import { useId } from "react"
-import { style, useStyles } from "purse-styles"
 import type { IconProps } from "../components/Icons"
-import { navigationItem } from "../components/navigationItem"
-import { background } from "../tokens/background"
-import { colors } from "../tokens/colors"
-import { focusRing } from "../tokens/focusRing"
-import { flex } from "../tokens/layout"
-import { radius } from "../tokens/radius"
-import { shadow } from "../tokens/shadow"
-import { spacing } from "../tokens/spacing"
-import { text } from "../tokens/text"
+import { drawerDialogMarker } from "../components/markers.stylex"
+import { navigationItemStyles } from "../components/navigationItem"
+import { focusRingStyles } from "../styles/presets"
+import {
+	colors,
+	fonts,
+	fontSize,
+	lineHeight,
+	radius,
+	shadows,
+	space,
+} from "../tokens/tokens.stylex"
 
 type IconComponent = React.ComponentType<IconProps>
 
-type SidebarProps = React.ComponentPropsWithoutRef<"nav">
+type SidebarProps = Omit<
+	React.ComponentPropsWithoutRef<"nav">,
+	"className" | "style"
+> & {
+	style?: StyleXStyles
+}
 
-export function Sidebar({ className, children, ...props }: SidebarProps) {
-	const sidebarClassName = useStyles(sidebarClass)
+const styles = stylex.create({
+	sidebar: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s8,
+		borderRadius: {
+			default: radius.lg,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: 0,
+		},
+		paddingTop: space.s2,
+		paddingRight: space.s2,
+		paddingBottom: space.s2,
+		paddingLeft: space.s2,
+		backgroundColor: {
+			default: colors.bgElement,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "transparent",
+		},
+		width: {
+			default: 240,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "100%",
+		},
+		minWidth: {
+			default: 240,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: 0,
+		},
+		height: {
+			default: null,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "auto",
+		},
+		minHeight: {
+			default: null,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "100%",
+		},
+		overflow: {
+			default: null,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "visible",
+		},
+		boxShadow: {
+			default: shadows.subtle,
+			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "none",
+		},
+	},
+	section: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s2,
+	},
+	sectionLabel: {
+		fontFamily: fonts.sans,
+		fontSize: fontSize.xs,
+		lineHeight: lineHeight.xs,
+		fontWeight: 500,
+		color: colors.textLowContrast,
+		paddingInlineStart: `calc(${space.s4} + 16px + ${space.s3})`,
+		paddingInlineEnd: space.s4,
+	},
+	sectionList: {
+		display: "flex",
+		flexDirection: "column",
+		listStyleType: "none",
+		marginTop: 0,
+		marginRight: 0,
+		marginBottom: 0,
+		marginLeft: 0,
+		paddingTop: 0,
+		paddingRight: 0,
+		paddingBottom: 0,
+		paddingLeft: 0,
+		gap: 1,
+	},
+	item: {
+		display: "grid",
+		gridTemplateColumns: "16px minmax(0, 1fr) auto",
+		alignItems: "center",
+		columnGap: space.s3,
+		minWidth: 0,
+		borderWidth: 0,
+		width: "100%",
+		height: "auto",
+		textDecoration: "none",
+		textAlign: "left",
+		backgroundColor: {
+			default: "transparent",
+			":hover": colors.bgElementHover,
+		},
+		color: colors.gray12,
+	},
+	itemActive: {
+		color: colors.accent11,
+		fontWeight: 500,
+		backgroundColor: {
+			default: "transparent",
+			":hover": colors.bgElementHover,
+		},
+	},
+	iconWrap: {
+		display: "grid",
+		placeItems: "center",
+		flexShrink: 0,
+		color: colors.gray11,
+		width: 16,
+		height: 16,
+	},
+	iconWrapActive: {
+		color: colors.accent9,
+	},
+	itemLabel: {
+		fontSize: 13,
+		lineHeight: "20px",
+		minWidth: 0,
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
+	},
+	trailing: {
+		flexShrink: 0,
+	},
+})
 
+export function Sidebar({ style, children, ...props }: SidebarProps) {
 	return (
-		<nav {...props} className={joinClassNames(sidebarClassName, className)}>
+		<nav {...props} {...stylex.props(styles.sidebar, style)}>
 			{children}
 		</nav>
 	)
@@ -29,21 +155,18 @@ export function Sidebar({ className, children, ...props }: SidebarProps) {
 type SidebarSectionProps = {
 	label: string
 	children: React.ReactNode
-	className?: string
+	style?: StyleXStyles
 }
 
 export function SidebarSection(props: SidebarSectionProps) {
 	const labelId = useId()
-	const sectionClassName = useStyles(sectionClass)
-	const labelClassName = useStyles(sectionLabelClass)
-	const listClassName = useStyles(sectionListClass)
 
 	return (
-		<section className={joinClassNames(sectionClassName, props.className)}>
-			<div id={labelId} className={labelClassName}>
+		<section {...stylex.props(styles.section, props.style)}>
+			<div id={labelId} {...stylex.props(styles.sectionLabel)}>
 				{props.label}
 			</div>
-			<ul className={listClassName} aria-labelledby={labelId}>
+			<ul {...stylex.props(styles.sectionList)} aria-labelledby={labelId}>
 				{props.children}
 			</ul>
 		</section>
@@ -52,128 +175,47 @@ export function SidebarSection(props: SidebarSectionProps) {
 
 type SidebarItemProps = Omit<
 	React.ComponentPropsWithoutRef<"button">,
-	"children" | "type"
+	"children" | "type" | "className" | "style"
 > & {
 	active?: boolean
 	children: React.ReactNode
 	icon?: IconComponent
 	trailing?: React.ReactNode
+	style?: StyleXStyles
 }
 
 export function SidebarItem({
 	active,
 	children,
-	className,
+	style,
 	icon: Icon,
 	trailing,
 	...props
 }: SidebarItemProps) {
-	const itemClassName = useStyles(itemClass)
-	const iconWrapClassName = useStyles(
-		iconWrapClass,
-		...(active ? [iconWrapActiveClass] : []),
-	)
-	const labelClassName = useStyles(itemLabelClass)
-	const trailingClassName = useStyles(trailingClass)
-
 	return (
 		<li>
 			<button
 				{...props}
 				type="button"
 				aria-current={active ? "page" : undefined}
-				className={joinClassNames(itemClassName, className)}
+				{...stylex.props(
+					navigationItemStyles.item,
+					focusRingStyles.focusVisible,
+					styles.item,
+					active && styles.itemActive,
+					style,
+				)}
 			>
-				<span className={iconWrapClassName}>
+				<span
+					{...stylex.props(styles.iconWrap, active && styles.iconWrapActive)}
+				>
 					{Icon ? <Icon size="sm" /> : null}
 				</span>
-				<span className={labelClassName}>{children}</span>
+				<span {...stylex.props(styles.itemLabel)}>{children}</span>
 				{trailing ? (
-					<span className={trailingClassName}>{trailing}</span>
+					<span {...stylex.props(styles.trailing)}>{trailing}</span>
 				) : null}
 			</button>
 		</li>
 	)
-}
-
-const iconColumn = "16px"
-const iconToText = spacing.value(3)
-
-const sidebarClass = style(
-	flex({ direction: "column", gap: 8 }),
-	radius.lg,
-	spacing.padding({ all: 2 }),
-	background.element,
-	{
-		width: "240px",
-		minWidth: "240px",
-	},
-	shadow.subtle,
-)
-
-const sectionClass = style(flex({ direction: "column", gap: 2 }))
-
-const sectionLabelClass = style(
-	text({ size: "xs", fontWeight: 500, color: "lowContrast" }),
-	{
-		paddingInlineStart: `calc(${spacing.value(4)} + ${iconColumn} + ${iconToText})`,
-		paddingInlineEnd: spacing.value(4),
-	},
-)
-
-const sectionListClass = style(flex({ direction: "column" }), {
-	listStyleType: "none",
-	margin: 0,
-	padding: 0,
-	gap: "1px",
-})
-
-const itemClass = style(navigationItem, focusRing("&:focus-visible"), {
-	display: "grid",
-	gridTemplateColumns: `${iconColumn} minmax(0, 1fr) auto`,
-	alignItems: "center",
-	columnGap: iconToText,
-	minWidth: 0,
-	border: 0,
-	width: "100%",
-	height: "auto",
-	textDecoration: "none",
-	textAlign: "left",
-	backgroundColor: "transparent",
-	color: colors.gray[12],
-	"&[aria-current='page']": {
-		color: colors.accent[11],
-		fontWeight: 500,
-		backgroundColor: "transparent",
-	},
-})
-
-const iconWrapClass = style({
-	display: "grid",
-	placeItems: "center",
-	flexShrink: 0,
-	color: colors.gray[11],
-	width: iconColumn,
-	height: iconColumn,
-})
-
-const iconWrapActiveClass = style({
-	color: colors.accent[9],
-})
-
-const itemLabelClass = style({
-	fontSize: "13px",
-	lineHeight: "20px",
-	minWidth: 0,
-	overflow: "hidden",
-	textOverflow: "ellipsis",
-	whiteSpace: "nowrap",
-})
-
-const trailingClass = style({
-	flexShrink: 0,
-})
-
-function joinClassNames(...classNames: Array<string | undefined>) {
-	return classNames.filter(Boolean).join(" ")
 }

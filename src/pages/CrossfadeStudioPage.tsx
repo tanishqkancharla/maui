@@ -1,19 +1,13 @@
+import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
-import { style, useStyles } from "purse-styles"
 import { Button } from "../components/Button"
 import { Crossfade } from "../components/Crossfade"
-import { Panel } from "./Panel"
-import * as stylex from "@stylexjs/stylex"
 import { Prose } from "../components/Prose"
-
-const crossfadeStudioStyles = stylex.create({
-	card: { minHeight: 108 },
-	progressLabel: { minHeight: 40, textAlign: "center", maxWidth: "36ch" },
-})
 import { Text } from "../components/Text"
 import { H2, H3, Link, P } from "../components/Typography"
 import { Flex } from "../components/Utils"
-import { spacing } from "../tokens/spacing"
+import { space } from "../tokens/tokens.stylex"
+import { Panel } from "./Panel"
 
 /*
   Dialkit studio (dormant). Uncomment the imports and CrossfadeStudioDials,
@@ -32,7 +26,7 @@ import { spacing } from "../tokens/spacing"
   import "dialkit/styles.css"
   import type { Transition } from "motion/react"
   import { useTheme } from "../theme/ThemeContext"
-  import { motionTransition } from "../tokens/motion"
+  import { motionTransition } from "../styles/motion"
   import { type CrossfadeDirection } from "../components/Crossfade"
 
   Motion is internal to Crossfade now:
@@ -70,11 +64,35 @@ const progressLabels = [
 	"Indexing",
 ] as const
 
-export function CrossfadeStudioPage() {
-	const pageClassName = useStyles(pageClass)
+const styles = stylex.create({
+	page: {
+		paddingBottom: space.s16,
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s8,
+		width: "100%",
+		maxWidth: "100%",
+		minWidth: 0,
+	},
+	previewColumn: {
+		display: "flex",
+		flexDirection: "column",
+		gap: space.s8,
+		minWidth: 0,
+	},
+	card: {
+		minHeight: 108,
+	},
+	progressLabel: {
+		minHeight: 40,
+		textAlign: "center",
+		maxWidth: "36ch",
+	},
+})
 
+export function CrossfadeStudioPage() {
 	return (
-		<div className={pageClassName}>
+		<div {...stylex.props(styles.page)}>
 			<Prose>
 				<H2>Crossfade studio</H2>
 				<P>
@@ -89,14 +107,13 @@ export function CrossfadeStudioPage() {
 }
 
 function CrossfadeStudioPreview() {
-	const previewColumnClassName = useStyles(previewColumnClass)
 	const [index, setIndex] = useState(0)
 	const [labelIndex, setLabelIndex] = useState(0)
 	const slide = slides[index] ?? slides[0]
 	const progressLabel = progressLabels[labelIndex] ?? progressLabels[0]
 
 	return (
-		<div className={previewColumnClassName}>
+		<div {...stylex.props(styles.previewColumn)}>
 			<H3>Preview</H3>
 			<Panel>
 				<Flex column gap={6}>
@@ -117,7 +134,7 @@ function CrossfadeStudioPreview() {
 						p={6}
 						shadow="subtle"
 						radius="sm"
-						style={crossfadeStudioStyles.card}
+						style={styles.card}
 					>
 						<Crossfade contentKey={slide.id}>
 							<Flex column gap={3}>
@@ -148,7 +165,7 @@ function CrossfadeStudioPreview() {
 					>
 						Next label
 					</Button>
-					<Flex column style={crossfadeStudioStyles.progressLabel}>
+					<Flex column style={styles.progressLabel}>
 						<Crossfade direction="up" contentKey={progressLabel}>
 							<Text size="sm" color="lowContrast">
 								{progressLabel}...
@@ -160,19 +177,3 @@ function CrossfadeStudioPreview() {
 		</div>
 	)
 }
-
-const pageClass = style(spacing.padding({ bottom: 16 }), {
-	display: "flex",
-	flexDirection: "column",
-	gap: spacing.value(8),
-	width: "100%",
-	maxWidth: "100%",
-	minWidth: 0,
-})
-
-const previewColumnClass = style({
-	display: "flex",
-	flexDirection: "column",
-	gap: spacing.value(8),
-	minWidth: 0,
-})

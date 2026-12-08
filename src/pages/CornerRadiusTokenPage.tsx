@@ -1,8 +1,7 @@
+import * as stylex from "@stylexjs/stylex"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
 import {
 	Table,
 	TableBody,
@@ -12,29 +11,57 @@ import {
 	TableRow,
 } from "../components/Table"
 import { H2, H3, P } from "../components/Typography"
+import {
+	colors,
+	radius,
+	radiusStatic,
+	space,
+} from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+import { Panel } from "./Panel"
 
-import { colors } from "../tokens/colors"
-import { borderColor } from "../tokens/borders"
-import { radius } from "../tokens/radius"
-import { useStyles } from "purse-styles"
+const styles = stylex.create({
+	panel: {
+		marginTop: space.s8,
+		display: "flex",
+		alignItems: "center",
+		gap: space.s6,
+		flexWrap: "wrap",
+	},
+	swatch: {
+		width: 72,
+		height: 40,
+		backgroundColor: colors.gray3,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+	},
+})
+
+const swatchRadiusStyles = stylex.create({
+	"2xs": { borderRadius: radius["2xs"] },
+	sm: { borderRadius: radius.sm },
+	md: { borderRadius: radius.md },
+	lg: { borderRadius: radius.lg },
+	xl: { borderRadius: radius.xl },
+	pill: { borderRadius: radiusStatic.pill },
+})
+
 export function CornerRadiusTokenPage() {
-	const tiny = useStyles(radius["2xs"])
-	const small = useStyles(radius.sm)
-	const medium = useStyles(radius.md)
-	const large = useStyles(radius.lg)
-	const extraLarge = useStyles(radius.xl)
-	const pill = useStyles(radius.pill)
 	return (
 		<Prose style={pageStyles.prose}>
 			<H2>Corner radius</H2>
 			<P>
 				Radius tokens capture component shape. The goal is to avoid scattered
-				literal radii while keeping names tied to real UI roles.
+				literal radii while keeping names tied to real UI roles. Import{" "}
+				<Code>radius</Code> and <Code>radiusStatic</Code> from{" "}
+				<Code>@tanishqkancharla/maui/tokens.stylex</Code>.
 			</P>
 			<P>
-				Rounded corners increase with the Large platform scale, selected
-				automatically for coarse pointers in System mode. Square, pill, and
-				circular shapes stay unchanged. Examples follow the selected scale.
+				Rounded corners on <Code>radius</Code> increase with the Large platform
+				scale, selected automatically for coarse pointers in System mode.
+				Square, pill, and circular shapes live on <Code>radiusStatic</Code> and
+				stay unchanged. Examples follow the selected scale.
 			</P>
 
 			<H3>Values</H3>
@@ -47,10 +74,10 @@ export function CornerRadiusTokenPage() {
 				<TableBody>
 					<TableRow>
 						<TableCell>
-							<Code>radius.none</Code>
+							<Code>radiusStatic.none</Code>
 						</TableCell>
 						<TableCell>
-							<Code>0</Code>
+							<Code>0px</Code>
 						</TableCell>
 						<TableCell>Joined controls and edge-to-edge elements.</TableCell>
 					</TableRow>
@@ -110,7 +137,7 @@ export function CornerRadiusTokenPage() {
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>radius.pill</Code>
+							<Code>radiusStatic.pill</Code>
 						</TableCell>
 						<TableCell>
 							<Code>999px</Code>
@@ -119,7 +146,7 @@ export function CornerRadiusTokenPage() {
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>radius.circle</Code>
+							<Code>radiusStatic.circle</Code>
 						</TableCell>
 						<TableCell>
 							<Code>100%</Code>
@@ -130,73 +157,39 @@ export function CornerRadiusTokenPage() {
 			</Table>
 
 			<H3>Example</H3>
-			<CodeBlock lang="typescript">{`const input = style(radius.sm)
-const dialog = style(radius.md, spacing.padding({ all: 12 }))
-const shell = style(radius.xl)`}</CodeBlock>
+			<CodeBlock lang="typescript">{`import * as stylex from "@stylexjs/stylex"
+import {
+	radius,
+	radiusStatic,
+	space,
+} from "@tanishqkancharla/maui/tokens.stylex"
 
-			<Panel
-				style={{
-					marginTop: "16px",
-					display: "flex",
-					alignItems: "center",
-					gap: "12px",
-					flexWrap: "wrap",
-				}}
-			>
-				<div
-					className={tiny}
-					style={{
-						width: "72px",
-						height: "40px",
-						background: colors.gray[3],
-						border: `1px solid ${borderColor.outline}`,
-					}}
-				/>
-				<div
-					className={small}
-					style={{
-						width: "72px",
-						height: "40px",
-						background: colors.gray[3],
-						border: `1px solid ${borderColor.outline}`,
-					}}
-				/>
-				<div
-					className={medium}
-					style={{
-						width: "72px",
-						height: "40px",
-						background: colors.gray[3],
-						border: `1px solid ${borderColor.outline}`,
-					}}
-				/>
-				<div
-					className={large}
-					style={{
-						width: "72px",
-						height: "40px",
-						background: colors.gray[3],
-						border: `1px solid ${borderColor.outline}`,
-					}}
-				/>
-				<div
-					className={extraLarge}
-					style={{
-						width: "72px",
-						height: "40px",
-						background: colors.gray[3],
-						border: `1px solid ${borderColor.outline}`,
-					}}
-				/>
-				<div
-					className={pill}
-					style={{
-						width: "72px",
-						height: "40px",
-						background: colors.gray[3],
-						border: `1px solid ${borderColor.outline}`,
-					}}
-				/>
+const styles = stylex.create({
+	input: {
+		borderRadius: radius.sm,
+	},
+	dialog: {
+		borderRadius: radius.md,
+		paddingTop: space.s12,
+		paddingRight: space.s12,
+		paddingBottom: space.s12,
+		paddingLeft: space.s12,
+	},
+	shell: {
+		borderRadius: radius.xl,
+	},
+	badge: {
+		borderRadius: radiusStatic.pill,
+	},
+})`}</CodeBlock>
+
+			<Panel style={styles.panel}>
+				<div {...stylex.props(styles.swatch, swatchRadiusStyles["2xs"])} />
+				<div {...stylex.props(styles.swatch, swatchRadiusStyles.sm)} />
+				<div {...stylex.props(styles.swatch, swatchRadiusStyles.md)} />
+				<div {...stylex.props(styles.swatch, swatchRadiusStyles.lg)} />
+				<div {...stylex.props(styles.swatch, swatchRadiusStyles.xl)} />
+				<div {...stylex.props(styles.swatch, swatchRadiusStyles.pill)} />
 			</Panel>
 		</Prose>
 	)

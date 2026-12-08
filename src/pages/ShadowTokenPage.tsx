@@ -1,9 +1,7 @@
-import { style, useStyles } from "purse-styles"
+import * as stylex from "@stylexjs/stylex"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
 import {
 	Table,
 	TableBody,
@@ -13,15 +11,32 @@ import {
 	TableRow,
 } from "../components/Table"
 import { H2, H3, P } from "../components/Typography"
-import { colors } from "../tokens/colors"
-import { shadow } from "../tokens/shadow"
+import { elevationStyles } from "../styles/presets"
+import { colors, radius, space } from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+import { Panel } from "./Panel"
 
-const shadowExamples = [
-	{ name: "control", token: shadow.control },
-	{ name: "subtle", token: shadow.subtle },
-	{ name: "medium", token: shadow.medium },
-	{ name: "strong", token: shadow.strong },
-] as const
+const shadowExamples = ["control", "subtle", "medium", "strong"] as const
+
+const styles = stylex.create({
+	panel: {
+		marginTop: space.s8,
+	},
+	grid: {
+		display: "grid",
+		gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+		gap: space.s8,
+	},
+	card: {
+		backgroundColor: colors.gray2,
+		borderRadius: radius.lg,
+		paddingTop: space.s8,
+		paddingRight: space.s8,
+		paddingBottom: space.s8,
+		paddingLeft: space.s8,
+		minHeight: 72,
+	},
+})
 
 export function ShadowTokenPage() {
 	return (
@@ -29,53 +44,67 @@ export function ShadowTokenPage() {
 			<H2>Shadows</H2>
 			<P>
 				Controls use a small drop over a 0.5px edge: gray A6 in light mode,
-				near-black in dark mode, plus a top highlight in dark mode. Other surfaces
-				use Craft&apos;s three-level elevation stack: a
+				near-black in dark mode, plus a top highlight in dark mode. Other
+				surfaces use Craft&apos;s three-level elevation stack: a
 				foreground-colored 1px ring plus progressively deeper black blur layers.
-				Blur opacity is 0.06 in light mode and 0.12 in dark mode.
+				Blur opacity is 0.06 in light mode and 0.12 in dark mode. Reference{" "}
+				<Code>shadows.*</Code> from{" "}
+				<Code>@tanishqkancharla/maui/tokens.stylex</Code> inside{" "}
+				<Code>stylex.create</Code>, compose <Code>elevationStyles.*</Code> from{" "}
+				<Code>@tanishqkancharla/maui</Code>, or pass <Code>shadow</Code> on{" "}
+				<Code>Flex</Code>.
 			</P>
 
 			<H3>Values</H3>
 			<Table aria-label="Shadow tokens">
 				<TableHeader>
-					<TableHead isRowHeader>Name</TableHead>
-					<TableHead>Value</TableHead>
+					<TableHead isRowHeader>Preset</TableHead>
+					<TableHead>Token</TableHead>
 					<TableHead>Use</TableHead>
 				</TableHeader>
 				<TableBody>
 					<TableRow>
 						<TableCell>
-							<Code>shadow.control</Code>
+							<Code>elevationStyles.control</Code>
 						</TableCell>
 						<TableCell>
-							<Code>shadowVars.control</Code>
+							<Code>shadows.control</Code>
 						</TableCell>
 						<TableCell>Buttons and form-control surfaces.</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>shadow.subtle</Code>
+							<Code>elevationStyles.selectedControl</Code>
 						</TableCell>
 						<TableCell>
-							<Code>shadowVars.subtle</Code>
+							<Code>shadows.selectedControl</Code>
+						</TableCell>
+						<TableCell>Accent-filled and selected controls.</TableCell>
+					</TableRow>
+					<TableRow>
+						<TableCell>
+							<Code>elevationStyles.subtle</Code>
+						</TableCell>
+						<TableCell>
+							<Code>shadows.subtle</Code>
 						</TableCell>
 						<TableCell>Cards and ordinary low-elevation surfaces.</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>shadow.medium</Code>
+							<Code>elevationStyles.medium</Code>
 						</TableCell>
 						<TableCell>
-							<Code>shadowVars.medium</Code>
+							<Code>shadows.medium</Code>
 						</TableCell>
 						<TableCell>Tooltips and larger floating panels.</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>shadow.strong</Code>
+							<Code>elevationStyles.strong</Code>
 						</TableCell>
 						<TableCell>
-							<Code>shadowVars.strong</Code>
+							<Code>shadows.strong</Code>
 						</TableCell>
 						<TableCell>Dropdowns, popovers, and dominant overlays.</TableCell>
 					</TableRow>
@@ -83,56 +112,35 @@ export function ShadowTokenPage() {
 			</Table>
 
 			<H3>Example</H3>
-			<CodeBlock lang="typescript">{`const control = style(
-	background.element,
-	radius.sm,
-	shadow.control,
-)
+			<CodeBlock lang="tsx">{`import * as stylex from "@stylexjs/stylex"
+import { elevationStyles } from "@tanishqkancharla/maui"
+import { colors, radius, shadows } from "@tanishqkancharla/maui/tokens.stylex"
 
-const popover = style(
-	background.element,
-	radius.md,
-	shadow.strong,
-)`}</CodeBlock>
+const styles = stylex.create({
+	control: {
+		backgroundColor: colors.bgElement,
+		borderRadius: radius.sm,
+		boxShadow: shadows.control,
+	},
+	popover: {
+		backgroundColor: colors.bgElement,
+		borderRadius: radius.md,
+	},
+})
 
-			<Panel style={{ marginTop: "16px" }}>
-				<div
-					style={{
-						display: "grid",
-						gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
-						gap: "16px",
-					}}
-				>
-					{shadowExamples.map((example) => (
-						<ShadowExample
-							key={example.name}
-							name={example.name}
-							token={example.token}
-						/>
+function PopoverSurface() {
+	return <div {...stylex.props(styles.popover, elevationStyles.strong)} />
+}`}</CodeBlock>
+
+			<Panel style={styles.panel}>
+				<div {...stylex.props(styles.grid)}>
+					{shadowExamples.map((name) => (
+						<div key={name} {...stylex.props(styles.card, elevationStyles[name])}>
+							<Code>{name}</Code>
+						</div>
 					))}
 				</div>
 			</Panel>
 		</Prose>
-	)
-}
-
-function ShadowExample(props: {
-	name: string
-	token: (typeof shadowExamples)[number]["token"]
-}) {
-	const className = useStyles(
-		props.token,
-		style({
-			background: colors.gray[2],
-			borderRadius: "8px",
-			padding: "16px",
-			minHeight: "72px",
-		}),
-	)
-
-	return (
-		<div className={className}>
-			<Code>{props.name}</Code>
-		</div>
 	)
 }

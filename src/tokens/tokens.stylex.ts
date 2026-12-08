@@ -238,6 +238,7 @@ export const cssThemeVars = stylex.defineVars({
 	"--maui-bg-element": { default: "#ffffff", [DARK]: "#222222" },
 	"--maui-gray12": { default: "#202020", [DARK]: "#eeeeee" },
 	"--maui-gray11": { default: "#646464", [DARK]: "#b4b4b4" },
+	"--maui-gray9": { default: "#8d8d8d", [DARK]: "#6e6e6e" },
 	"--maui-gray8": { default: "#bbbbbb", [DARK]: "#606060" },
 	"--maui-gray7": { default: "#cecece", [DARK]: "#484848" },
 	"--maui-gray6": { default: "#d9d9d9", [DARK]: "#3a3a3a" },
@@ -248,6 +249,10 @@ export const cssThemeVars = stylex.defineVars({
 	"--maui-accent9": { default: "#12a594", [DARK]: "#6e56cf" },
 	"--maui-border": { default: "oklch(from #202020 l c h / 0.05)", [DARK]: "oklch(from #eeeeee l c h / 0.05)" },
 	"--maui-outline": { default: "oklch(from #202020 l c h / 0.1)", [DARK]: "oklch(from #eeeeee l c h / 0.1)" },
+	"--maui-shadow-subtle": {
+		default: "rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.06) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.06) 0px 3px 3px -1.5px",
+		[DARK]: "rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.12) 0px 3px 3px -1.5px",
+	},
 })
 
 export const space = stylex.defineVars({
@@ -320,6 +325,16 @@ export const iconSize = stylex.defineVars({
 })
 
 export const cssScaleVars = stylex.defineVars({
+	"--maui-font-size-sm": { default: "13px", [COARSE]: "16px" },
+	"--maui-line-height-sm": { default: "20px", [COARSE]: "24px" },
 	"--maui-font-size-md": { default: "14px", [COARSE]: "17px" },
 	"--maui-line-height-md": { default: "22px", [COARSE]: "26px" },
+	"--maui-font-size-lg": { default: "16px", [COARSE]: "20px" },
+	"--maui-line-height-lg": { default: "26px", [COARSE]: "32px" },
+	"--maui-font-size-xl": { default: "22px", [COARSE]: "28px" },
+	"--maui-line-height-xl": { default: "30px", [COARSE]: "36px" },
+	"--maui-font-size-2xl": { default: "30px", [COARSE]: "36px" },
+	"--maui-line-height-2xl": { default: "36px", [COARSE]: "43px" },
+	"--maui-font-size-3xl": { default: "48px", [COARSE]: "58px" },
+	"--maui-line-height-3xl": { default: "48px", [COARSE]: "58px" },
 })

@@ -1,9 +1,10 @@
+import type { StyleXStyles } from "@stylexjs/stylex"
 import { useEffect, useImperativeHandle, type Ref } from "react"
 import { Markdown } from "@tiptap/markdown"
 import Placeholder from "@tiptap/extension-placeholder"
 import { useEditor, type Editor as TiptapEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
-import { type ProseSize } from "../tokens/prose"
+import type { ProseSize } from "../styles/typographyScale"
 import { Editor } from "./Editor"
 
 export type MarkdownEditorProps = {
@@ -16,7 +17,7 @@ export type MarkdownEditorProps = {
 	placeholder?: string
 	size?: ProseSize
 	editable?: boolean
-	className?: string
+	style?: StyleXStyles
 	"aria-label"?: string
 	onSubmit?: () => void
 }
@@ -33,7 +34,7 @@ export function MarkdownEditor({
 	placeholder = "Write…",
 	size = "md",
 	editable = true,
-	className,
+	style,
 	"aria-label": ariaLabel = "Editor",
 	onSubmit,
 }: MarkdownEditorProps) {
@@ -84,5 +85,5 @@ export function MarkdownEditor({
 		editor.setEditable(editable, false)
 	}, [editor, editable])
 
-	return <Editor editor={editor} size={size} className={className} />
+	return <Editor editor={editor} size={size} style={style} />
 }

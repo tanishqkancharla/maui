@@ -1,102 +1,189 @@
-import { style, useStyles } from "purse-styles"
-import { Table, TableBody, TableCell, TableHead,
-	TableHeader, TableRow } from "../components/Table"
+import * as stylex from "@stylexjs/stylex"
 import { Code } from "../components/Code"
 import { CodeBlock } from "../components/CodeBlock"
-import { Panel } from "./Panel"
 import { Prose } from "../components/Prose"
-import { pageStyles } from "./pageStyles"
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "../components/Table"
 import { H2, H3, P } from "../components/Typography"
-import { border, type BorderColor, type BorderSide } from "../tokens/borders"
-import { radius } from "../tokens/radius"
+import {
+	colors,
+	fontSize,
+	lineHeight,
+	radius,
+	space,
+} from "../tokens/tokens.stylex"
+import { pageStyles } from "./pageStyles"
+import { Panel } from "./Panel"
 
-import { colors } from "../tokens/colors"
-const borderExamples = [
+type BorderExampleVariant =
+	| "border"
+	| "outline"
+	| "accent"
+	| "bottom"
+	| "leftAccent"
+
+const borderExamples: ReadonlyArray<{
+	label: string
+	variant: BorderExampleVariant
+	use: string
+}> = [
 	{
-		label: 'border([], "border")',
-		sides: [] as BorderSide[],
-		color: "border" as const,
+		label: "colors.border",
+		variant: "border",
 		use: "Section breaks, table rows, and pane dividers.",
 	},
 	{
-		label: 'border([], "outline")',
-		sides: [] as BorderSide[],
-		color: "outline" as const,
+		label: "colors.outline",
+		variant: "outline",
 		use: "Panels, inputs, cards, and example surfaces.",
 	},
 	{
-		label: 'border([], "accent")',
-		sides: [] as BorderSide[],
-		color: "accent" as const,
+		label: "colors.accent8",
+		variant: "accent",
 		use: "Active or focused control outlines.",
 	},
 	{
-		label: 'border(["bottom"], "border")',
-		sides: ["bottom"] as BorderSide[],
-		color: "border" as const,
+		label: "borderBottom (colors.border)",
+		variant: "bottom",
 		use: "Pane headers and horizontal section breaks.",
 	},
 	{
 		label: "Clipped left accent",
-		sides: ["left"] as BorderSide[],
-		color: "accent" as const,
-		edgeWidth: "2px",
+		variant: "leftAccent",
 		use: "Decorative emphasis on rounded surfaces.",
 	},
-] as const
+]
+
+const styles = stylex.create({
+	panel: {
+		marginTop: space.s8,
+	},
+	grid: {
+		display: "grid",
+		gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
+		gap: space.s8,
+	},
+	exampleCard: {
+		position: "relative",
+		overflow: "hidden",
+		borderRadius: radius.md,
+		backgroundColor: colors.gray2,
+		paddingTop: space.s8,
+		paddingRight: space.s8,
+		paddingBottom: space.s8,
+		paddingLeft: space.s8,
+		textAlign: "center",
+		fontSize: fontSize.xs,
+		lineHeight: lineHeight.xs,
+		color: colors.gray11,
+	},
+	leftAccentStrip: {
+		position: "absolute",
+		top: 0,
+		bottom: 0,
+		left: 0,
+		width: 2,
+		backgroundColor: colors.accent8,
+		pointerEvents: "none",
+	},
+	singleEdge: {
+		borderBottomWidth: 1,
+		borderBottomStyle: "solid",
+		borderBottomColor: colors.border,
+		backgroundColor: colors.gray2,
+		color: colors.gray12,
+		paddingTop: space.s8,
+		paddingRight: space.s8,
+		paddingBottom: space.s8,
+		paddingLeft: space.s8,
+	},
+})
+
+const borderVariantStyles = stylex.create({
+	border: {
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.border,
+	},
+	outline: {
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+	},
+	accent: {
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.accent8,
+	},
+	bottom: {
+		borderBottomWidth: 1,
+		borderBottomStyle: "solid",
+		borderBottomColor: colors.border,
+	},
+	leftAccent: {},
+})
 
 export function BordersTokenPage() {
 	return (
 		<Prose style={pageStyles.prose}>
 			<H2>Borders</H2>
 			<P>
-				The <Code>border</Code> token takes sides and a semantic color. Pass an
-				empty sides array for a full border. Border colors are derived from{" "}
-				<Code>--foreground</Code> at fixed opacities, matching the Craft Agents
-				approach.
+				Border colors live on <Code>colors</Code> from{" "}
+				<Code>@tanishqkancharla/maui/tokens.stylex</Code> and are composed in{" "}
+				<Code>stylex.create</Code> with explicit longhand{" "}
+				<Code>borderWidth</Code>, <Code>borderStyle</Code>, and{" "}
+				<Code>borderColor</Code> properties (or per-side longhands like{" "}
+				<Code>borderBottomWidth</Code>). Neutral border tokens are derived from
+				the foreground color at fixed opacities, matching the Craft Agents
+				approach. For common flexbox surfaces, <Code>Flex</Code> also accepts{" "}
+				<Code>border</Code>.
 			</P>
 
 			<H3>Values</H3>
 			<Table aria-label="Border token values">
 				<TableHeader>
-					<TableHead isRowHeader>Input</TableHead>
-					<TableHead>Values</TableHead>
+					<TableHead isRowHeader>Token</TableHead>
+					<TableHead>Value</TableHead>
 					<TableHead>Use</TableHead>
 				</TableHeader>
 				<TableBody>
 					<TableRow>
 						<TableCell>
-							<Code>sides</Code>
+							<Code>colors.border</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={pageStyles.unionCode}>
-								{`[]
-| ("top"
-  | "right"
-  | "bottom"
-  | "left")[]`}
-							</Code>
+							<Code>foreground at 5% opacity</Code>
 						</TableCell>
 						<TableCell>
-							Empty applies to all sides. Otherwise only the listed edges.
+							Subtle hairline dividers, table rows, and pane headers.
 						</TableCell>
 					</TableRow>
 					<TableRow>
 						<TableCell>
-							<Code>color</Code>
+							<Code>colors.outline</Code>
 						</TableCell>
 						<TableCell>
-							<Code style={pageStyles.unionCode}>
-								{`"border"
-| "outline"
-| "accent"`}
-							</Code>
+							<Code>foreground at 10% opacity</Code>
 						</TableCell>
 						<TableCell>
-							<Code>border</Code> is <Code>borderColor.border</Code>{" "}
-							(foreground at 5%), <Code>outline</Code> is{" "}
-							<Code>borderColor.outline</Code> (foreground at 10%),{" "}
-							<Code>accent</Code> is <Code>colors.accent[8]</Code>.
+							Panels, inputs, cards, and example surfaces.
+						</TableCell>
+					</TableRow>
+					<TableRow>
+						<TableCell>
+							<Code>colors.accent8</Code>
+						</TableCell>
+						<TableCell>
+							<Code>#53b9ab</Code> / <Code>#6958ad</Code>
+						</TableCell>
+						<TableCell>
+							Active or focused control outlines and decorative accent edges.
 						</TableCell>
 					</TableRow>
 				</TableBody>
@@ -105,7 +192,7 @@ export function BordersTokenPage() {
 			<H3>Examples</H3>
 			<Table aria-label="Border token examples">
 				<TableHeader>
-					<TableHead isRowHeader>Call</TableHead>
+					<TableHead isRowHeader>Treatment</TableHead>
 					<TableHead>Use</TableHead>
 				</TableHeader>
 				<TableBody>
@@ -120,71 +207,79 @@ export function BordersTokenPage() {
 				</TableBody>
 			</Table>
 
-			<CodeBlock lang="tsx">{`const panel = style(
-	background.element,
-	border([], "outline"),
-	radius.md,
-)
+			<CodeBlock lang="tsx">{`import * as stylex from "@stylexjs/stylex"
+import { Text } from "@tanishqkancharla/maui"
+import { colors, radius, space } from "@tanishqkancharla/maui/tokens.stylex"
 
-const accentedSurface = style(
-	radius.md,
-	{
+const styles = stylex.create({
+	panel: {
+		backgroundColor: colors.bgElement,
+		borderWidth: 1,
+		borderStyle: "solid",
+		borderColor: colors.outline,
+		borderRadius: radius.md,
+	},
+	accentedSurface: {
 		position: "relative",
 		overflow: "hidden",
-		padding: "16px",
-		backgroundColor: colors.gray[2],
+		borderRadius: radius.md,
+		paddingTop: space.s8,
+		paddingRight: space.s8,
+		paddingBottom: space.s8,
+		paddingLeft: space.s8,
+		backgroundColor: colors.gray2,
 	},
-)
-const strip = style({
-	position: "absolute",
-	insetBlock: 0,
-	left: 0,
-	width: "2px",
-	backgroundColor: colors.accent[8],
-	pointerEvents: "none",
+	strip: {
+		position: "absolute",
+		top: 0,
+		bottom: 0,
+		left: 0,
+		width: 2,
+		backgroundColor: colors.accent8,
+		pointerEvents: "none",
+	},
 })
 
 function DecoratedSurface() {
-	const surfaceClass = useStyles(accentedSurface)
-	const stripClass = useStyles(strip)
 	return (
-		<div className={surfaceClass}>
-			<div aria-hidden="true" className={stripClass} />
+		<div {...stylex.props(styles.accentedSurface)}>
+			<div aria-hidden="true" {...stylex.props(styles.strip)} />
 			<Text>Surface content</Text>
 		</div>
 	)
 }`}</CodeBlock>
 			<P>
-				For left-edge emphasis, clip a full-height rectangular accent inside
-				the rounded container instead of using a left border. The container
-				keeps its rounding without curling the accent inward. This is a
-				composition recipe, not a change to existing component borders.
+				For left-edge emphasis, clip a full-height rectangular accent inside the
+				rounded container instead of using a left border. The container keeps
+				its rounding without curling the accent inward. This is a composition
+				recipe, not a change to existing component borders.
 			</P>
 
-			<Panel style={{ marginTop: "16px" }}>
-				<div
-					style={{
-						display: "grid",
-						gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
-						gap: "16px",
-					}}
-				>
+			<Panel style={styles.panel}>
+				<div {...stylex.props(styles.grid)}>
 					{borderExamples.map((example) => (
 						<BorderExample
 							key={example.label}
 							label={example.label}
-							sides={example.sides}
-							color={example.color}
-							edgeWidth={"edgeWidth" in example ? example.edgeWidth : undefined}
+							variant={example.variant}
 						/>
 					))}
 				</div>
 			</Panel>
 
 			<H3>Single edge</H3>
-			<CodeBlock lang="typescript">{`const header = style(border(["bottom"], "border"))`}</CodeBlock>
-			<Panel style={{ marginTop: "16px" }}>
-				<SingleEdgeExample />
+			<CodeBlock lang="typescript">{`import * as stylex from "@stylexjs/stylex"
+import { colors } from "@tanishqkancharla/maui/tokens.stylex"
+
+const styles = stylex.create({
+	header: {
+		borderBottomWidth: 1,
+		borderBottomStyle: "solid",
+		borderBottomColor: colors.border,
+	},
+})`}</CodeBlock>
+			<Panel style={styles.panel}>
+				<div {...stylex.props(styles.singleEdge)}>Section header</div>
 			</Panel>
 		</Prose>
 	)
@@ -192,56 +287,21 @@ function DecoratedSurface() {
 
 function BorderExample(props: {
 	label: string
-	sides: BorderSide[]
-	color: BorderColor
-	edgeWidth?: string
+	variant: BorderExampleVariant
 }) {
-	const leftAccent = props.sides.length === 1 && props.sides[0] === "left"
-	const className = useStyles(
-		!leftAccent && border(props.sides, props.color),
-		radius.md,
-		style({
-			position: "relative",
-			overflow: "hidden",
-			background: colors.gray[2],
-			padding: "16px",
-			textAlign: "center",
-			fontSize: "12px",
-			color: colors.gray[11],
-		}),
-	)
-
 	return (
 		<div>
-			<div className={className}>
-				{leftAccent && (
-					<div
-						aria-hidden="true"
-						style={{
-							position: "absolute",
-							insetBlock: 0,
-							left: 0,
-							width: props.edgeWidth ?? "1px",
-							backgroundColor: colors.accent[8],
-							pointerEvents: "none",
-						}}
-					/>
+			<div
+				{...stylex.props(
+					styles.exampleCard,
+					borderVariantStyles[props.variant],
+				)}
+			>
+				{props.variant === "leftAccent" && (
+					<div aria-hidden="true" {...stylex.props(styles.leftAccentStrip)} />
 				)}
 				{props.label}
 			</div>
 		</div>
 	)
-}
-
-function SingleEdgeExample() {
-	const className = useStyles(
-		border(["bottom"], "border"),
-		style({
-			background: colors.gray[2],
-			color: colors.gray[12],
-			padding: "16px",
-		}),
-	)
-
-	return <div className={className}>Section header</div>
 }

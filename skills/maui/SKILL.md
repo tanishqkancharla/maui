@@ -1,6 +1,6 @@
 ---
 name: maui
-description: Conventions for installing, updating, and consuming the Maui design system. Use when changing the Maui package or building UI with Maui tokens, components, patterns, or purse-styles.
+description: Conventions for installing, updating, and consuming the Maui design system. Use when changing the Maui package or building UI with Maui tokens, components, patterns, or StyleX.
 ---
 
 # Maui
@@ -8,11 +8,11 @@ description: Conventions for installing, updating, and consuming the Maui design
 - When installing or updating the Maui package, read [installing_maui.md](references/installing_maui.md).
 - For Maui UI work, read [design_conventions.md](references/design_conventions.md) and all matching references below.
 
-Use Maui components. When one can't do what you need, build from the matching `react-aria-components` element with that component's exported styles (`buttonStyles`, `listBoxStyles`, …).
+Use Maui components and pass custom StyleX overrides through their unified `style` prop. When a component can't do what you need, compose its exported StyleX styles (`buttonStyles`, `listBoxStyles`, …) with `stylex.props(...)`.
 
 ## Foundation
 
-- [Tokens](references/tokens.md) — `purse-styles`, motion, layout, theme.
+- [Tokens](references/tokens.md) — StyleX `tokens.stylex`, static presets, motion, layout, theme.
 
 ## Interactions
 

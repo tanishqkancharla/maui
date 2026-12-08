@@ -1,20 +1,13 @@
-import { PurseProvider } from "purse-styles"
 import { useMemo, type ReactNode } from "react"
 import { Button } from "../../components/Button"
 import { Kbd } from "../../components/Code"
 import { Text } from "../../components/Text"
-import { Icons } from "../../components/Icons"
 import {
 	ThemeContext,
 	useTheme,
 	type ThemeContextValue,
 } from "../../theme/ThemeContext"
-import { backgroundColor } from "../../tokens/background"
-import { borderColor } from "../../tokens/borders"
-import { colors } from "../../tokens/colors"
-import { shadowVars } from "../../tokens/shadow"
-import { spacing } from "../../tokens/spacing"
-import { fontFamily, monoFontFamily, monoFontStyle } from "../../tokens/text"
+import { colors, fonts, shadows, space } from "../../tokens/tokens.stylex"
 import { UIDatabaseProvider } from "../../UIDatabase/UIDatabase"
 import { mauiSyntaxColors } from "../../utils/mauiShikiTheme"
 import type { DesignSystemApi } from "./DesignSystemApi"
@@ -26,9 +19,7 @@ function IsolatedPreviewProviders(props: {
 }) {
 	return (
 		<ThemeContext.Provider value={props.theme}>
-			<PurseProvider>
-				<UIDatabaseProvider>{props.children}</UIDatabaseProvider>
-			</PurseProvider>
+			<UIDatabaseProvider>{props.children}</UIDatabaseProvider>
 		</ThemeContext.Provider>
 	)
 }
@@ -51,31 +42,31 @@ export function useMauiDesignSystem(): DesignSystemApi {
 			resolvedTheme: theme.resolvedTheme,
 			syntax: dark ? mauiSyntaxColors.dark : mauiSyntaxColors.light,
 			chrome: {
-				appBackground: backgroundColor.app,
-				elementBackground: backgroundColor.element,
-				outline: borderColor.outline,
-				gray4: colors.gray[4],
-				gray9: colors.gray[9],
-				gray11: colors.gray[11],
-				gray12: colors.gray[12],
-				red3: colors.red[3],
-				red6: colors.red[6],
-				red9: colors.red[9],
-				red11: colors.red[11],
-				accent4: colors.accent[4],
-				accentAlpha3: colors.accentAlpha[3],
-				accentAlpha4: colors.accentAlpha[4],
-				accentAlpha5: colors.accentAlpha[5],
-				accent11: colors.accent[11],
+				appBackground: colors.bgApp,
+				elementBackground: colors.bgElement,
+				outline: colors.outline,
+				gray4: colors.gray4,
+				gray9: colors.gray9,
+				gray11: colors.gray11,
+				gray12: colors.gray12,
+				red3: colors.red3,
+				red6: colors.red6,
+				red9: colors.red9,
+				red11: colors.red11,
+				accent4: colors.accent4,
+				accentAlpha3: colors.accentA3,
+				accentAlpha4: colors.accentA4,
+				accentAlpha5: colors.accentA5,
+				accent11: colors.accent11,
 				radiusLg: "8px",
-				shadowMedium: shadowVars.medium,
-				monoFontFamily,
-				monoFontFeatureSettings: monoFontStyle.fontFeatureSettings,
-				uiFontFamily: fontFamily,
-				space2: spacing.value(2),
-				space3: spacing.value(3),
-				space4: spacing.value(4),
-				space8: spacing.value(8),
+				shadowMedium: shadows.medium,
+				monoFontFamily: fonts.mono,
+				monoFontFeatureSettings: '"ss05" 1',
+				uiFontFamily: fonts.sans,
+				space2: space.s2,
+				space3: space.s3,
+				space4: space.s4,
+				space8: space.s8,
 			},
 			Chrome: {
 				HeaderLabel: ({ children }) => (

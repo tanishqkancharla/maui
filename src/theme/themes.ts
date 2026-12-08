@@ -431,6 +431,7 @@ export const lightCssTheme = stylex.createTheme(cssThemeVars, {
 	"--maui-bg-element": "#ffffff",
 	"--maui-gray12": "#202020",
 	"--maui-gray11": "#646464",
+	"--maui-gray9": "#8d8d8d",
 	"--maui-gray8": "#bbbbbb",
 	"--maui-gray7": "#cecece",
 	"--maui-gray6": "#d9d9d9",
@@ -441,6 +442,8 @@ export const lightCssTheme = stylex.createTheme(cssThemeVars, {
 	"--maui-accent9": "#12a594",
 	"--maui-border": "oklch(from #202020 l c h / 0.05)",
 	"--maui-outline": "oklch(from #202020 l c h / 0.1)",
+	"--maui-shadow-subtle":
+		"rgba(0, 0, 0, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.06) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.06) 0px 3px 3px -1.5px",
 })
 
 export const darkCssTheme = stylex.createTheme(cssThemeVars, {
@@ -448,6 +451,7 @@ export const darkCssTheme = stylex.createTheme(cssThemeVars, {
 	"--maui-bg-element": "#222222",
 	"--maui-gray12": "#eeeeee",
 	"--maui-gray11": "#b4b4b4",
+	"--maui-gray9": "#6e6e6e",
 	"--maui-gray8": "#606060",
 	"--maui-gray7": "#484848",
 	"--maui-gray6": "#3a3a3a",
@@ -458,6 +462,8 @@ export const darkCssTheme = stylex.createTheme(cssThemeVars, {
 	"--maui-accent9": "#6e56cf",
 	"--maui-border": "oklch(from #eeeeee l c h / 0.05)",
 	"--maui-outline": "oklch(from #eeeeee l c h / 0.1)",
+	"--maui-shadow-subtle":
+		"rgba(255, 255, 255, 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.12) 0px 1px 1px -0.5px, rgba(0, 0, 0, 0.12) 0px 3px 3px -1.5px",
 })
 
 export const mediumSpaceTheme = stylex.createTheme(space, {
@@ -599,13 +605,33 @@ export const largeIconSizeTheme = stylex.createTheme(iconSize, {
 })
 
 export const mediumCssScaleTheme = stylex.createTheme(cssScaleVars, {
+	"--maui-font-size-sm": "13px",
+	"--maui-line-height-sm": "20px",
 	"--maui-font-size-md": "14px",
 	"--maui-line-height-md": "22px",
+	"--maui-font-size-lg": "16px",
+	"--maui-line-height-lg": "26px",
+	"--maui-font-size-xl": "22px",
+	"--maui-line-height-xl": "30px",
+	"--maui-font-size-2xl": "30px",
+	"--maui-line-height-2xl": "36px",
+	"--maui-font-size-3xl": "48px",
+	"--maui-line-height-3xl": "48px",
 })
 
 export const largeCssScaleTheme = stylex.createTheme(cssScaleVars, {
+	"--maui-font-size-sm": "16px",
+	"--maui-line-height-sm": "24px",
 	"--maui-font-size-md": "17px",
 	"--maui-line-height-md": "26px",
+	"--maui-font-size-lg": "20px",
+	"--maui-line-height-lg": "32px",
+	"--maui-font-size-xl": "28px",
+	"--maui-line-height-xl": "36px",
+	"--maui-font-size-2xl": "36px",
+	"--maui-line-height-2xl": "43px",
+	"--maui-font-size-3xl": "58px",
+	"--maui-line-height-3xl": "58px",
 })
 
 export const lightTheme = [

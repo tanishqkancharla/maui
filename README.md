@@ -1,6 +1,6 @@
 # Maui
 
-TypeScript-first design system styled with [`purse-styles`](https://www.npmjs.com/package/purse-styles). This repo is the design-system source and a gallery of tokens, components, patterns, and demo apps.
+TypeScript-first design system styled with [StyleX](https://stylexjs.com/). This repo is the design-system source and a gallery of tokens, components, patterns, and demo apps.
 
 **Gallery:** [maui.tanishqkancharla.dev](https://maui.tanishqkancharla.dev)
 
@@ -8,40 +8,70 @@ Maui is open source under the MIT License and published on npm as `@tanishqkanch
 
 ## Install
 
-Halo keeps the short `maui` import alias:
+Install Maui alongside its required peers (`@stylexjs/stylex` and `motion`) and the StyleX Vite plugin:
 
 ```sh
-pnpm add maui@npm:@tanishqkancharla/maui@0.0.9 motion@^13.2.0
+npm install @tanishqkancharla/maui @stylexjs/stylex motion@^13.2.0
+npm install -D @stylexjs/unplugin unplugin @stylexjs/eslint-plugin
 ```
 
-```json
-{
-	"dependencies": {
-		"maui": "npm:@tanishqkancharla/maui@0.0.9",
-		"motion": "^13.2.0"
-	}
-}
+(Halo keeps the short `maui` import alias: `pnpm add maui@npm:@tanishqkancharla/maui @stylexjs/stylex motion@^13.2.0`, using `"maui"` in `externalPackages` below.)
+
+Configure Vite 8 so `@stylexjs/unplugin` compiles Maui's StyleX styles and orders StyleX atomic layers after Maui's static reset and prose layers:
+
+```ts
+// vite.config.ts
+import react from "@vitejs/plugin-react"
+import stylex from "@stylexjs/unplugin"
+import { defineConfig } from "vite"
+
+export default defineConfig({
+	plugins: [
+		stylex.vite({
+			devMode: "css-only",
+			devPersistToDisk: true,
+			useCSSLayers: { before: ["maui.reset", "maui.prose"], prefix: "stylex" },
+			externalPackages: ["@tanishqkancharla/maui"],
+		}),
+		react(),
+	],
+	experimental: { bundledDev: true },
+	optimizeDeps: { include: ["react-aria-components", "motion/react"] },
+})
 ```
 
-Motion is a required peer dependency used by Maui components with animated presence and transitions. The published tarball contains compiled `dist/` JavaScript and declarations. Installs do not run a Maui build.
-
-Wrap the app in `MauiProvider`, then import tokens and components:
+Import `@tanishqkancharla/maui/theme.css`, wrap your app in `MauiProvider`, and style custom UI with `@tanishqkancharla/maui/tokens.stylex` and open `style` props:
 
 ```tsx
-import { MauiProvider, Button } from "maui"
+import "@tanishqkancharla/maui/theme.css"
+import * as stylex from "@stylexjs/stylex"
+import { MauiProvider, Button } from "@tanishqkancharla/maui"
+import { space } from "@tanishqkancharla/maui/tokens.stylex"
+
+const styles = stylex.create({
+	cta: { marginTop: space.s4 },
+})
 
 function App() {
 	return (
 		<MauiProvider>
-			<Button>Hello</Button>
+			<Button style={styles.cta}>Hello</Button>
 		</MauiProvider>
 	)
 }
 ```
 
-Put the exported `themeFoucScript` in a classic inline `<script>` in `<head>` so `data-theme` is correct on first paint.
+Light/dark colors and desktop/touch scale follow `prefers-color-scheme` and `pointer: coarse` automatically in CSS. Put the exported `themeFoucScript` in a classic inline `<script>` in `<head>` only if your app offers manual `localStorage`-persisted theme or scale overrides.
 
 `CodeBlock` uses Shiki's JavaScript regex engine with Maui themes and lazy-loaded languages. No highlighting configuration is required.
+
+## Upgrading from `purse-styles`
+
+1. Remove `purse-styles` and install `@stylexjs/stylex` + `@stylexjs/unplugin` (+ `unplugin` if using `legacy-peer-deps`), adding the Vite config above and `@import "@tanishqkancharla/maui/theme.css"`.
+2. Replace `style(...)` + `useStyles(...)` with colocated `stylex.create({ ... })` + `stylex.props(...)`.
+3. Import design tokens from `@tanishqkancharla/maui/tokens.stylex` using flat keys (`colors.accent[9]` → `colors.accent9`, `colors.grayAlpha[4]` → `colors.grayA4`, `spacing.value(4)` → `space.s4`, `backgroundColor.element` → `colors.bgElement`, `borderColor.outline` → `colors.outline`, `shadowVars.subtle` → `shadows.subtle`).
+4. Replace retired Purse JS helpers (`flex(...)`, `text(...)`, `spacing.padding(...)`, `background.*`, `border(...)`, `shadow.*`, `focusRing(...)`) with `tokens.stylex`, static presets (`focusRingStyles`, `elevationStyles`, `textStyles`, `visuallyHiddenStyles`, `layoutStyles`), or `<Flex>` / `<Text>`.
+5. Pass StyleX style objects through the unified `style?: StyleXStyles` prop on Maui components (replacing `className` and inline `React.CSSProperties`). Reserve StyleX dynamic style functions for continuous runtime values.
 
 ## Develop
 
@@ -57,6 +87,7 @@ Vite serves the gallery at [http://localhost:5173/](http://localhost:5173/).
 | `npm run dev` | Gallery dev server |
 | `npm run build` | Static gallery → `website/` |
 | `npm run build:lib` | Compile package ESM + types → `dist/` (generated, not committed) |
+| `npm run lint:stylex` | Lint StyleX rules across `src/` |
 | `npm run typecheck` | One-shot TypeScript check |
 | `npm run semvariant:check` | Validate guidance, generated indexes, and semvariant tooling |
 | `npm run check` | Semvariant check, repository typecheck, and one-shot tests |

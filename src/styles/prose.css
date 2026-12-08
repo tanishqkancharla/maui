@@ -114,4 +114,424 @@
 		max-width: 100%;
 		min-width: 720px;
 	}
+
+	/* Raw HTML prose surfaces (TipTap ProseMirror and @pierre/words markdown) */
+	.maui-prose-html {
+		--_block-gap: 10px;
+		--_list-padding: 22px;
+		--_list-item-gap: 6px;
+		--_h1-mt: 40px;
+		--_h2-mt: 32px;
+		--_h3-mt: 24px;
+		--_h4-mt: 18px;
+		--_body-fs: var(--maui-font-size-md);
+		--_body-lh: var(--maui-line-height-md);
+		--_h4-fs: var(--maui-font-size-md);
+		--_h4-lh: var(--maui-line-height-md);
+		--_h3-fs: var(--maui-font-size-lg);
+		--_h3-lh: var(--maui-line-height-lg);
+		--_h2-fs: var(--maui-font-size-xl);
+		--_h2-lh: var(--maui-line-height-xl);
+		--_h1-fs: var(--maui-font-size-2xl);
+		--_h1-lh: var(--maui-line-height-2xl);
+		display: flex;
+		flex-direction: column;
+		gap: var(--_block-gap);
+	}
+
+	.maui-prose-html[data-prose-size="sm"],
+	[data-prose-size="sm"] > .maui-prose-html {
+		--_block-gap: 8px;
+		--_list-padding: 20px;
+		--_list-item-gap: 4px;
+		--_h1-mt: 32px;
+		--_h2-mt: 24px;
+		--_h3-mt: 20px;
+		--_h4-mt: 16px;
+		--_body-fs: var(--maui-font-size-sm);
+		--_body-lh: var(--maui-line-height-sm);
+		--_h4-fs: var(--maui-font-size-sm);
+		--_h4-lh: var(--maui-line-height-sm);
+		--_h3-fs: var(--maui-font-size-md);
+		--_h3-lh: var(--maui-line-height-md);
+		--_h2-fs: var(--maui-font-size-lg);
+		--_h2-lh: var(--maui-line-height-lg);
+		--_h1-fs: var(--maui-font-size-xl);
+		--_h1-lh: var(--maui-line-height-xl);
+	}
+
+	.maui-prose-html[data-prose-size="lg"],
+	[data-prose-size="lg"] > .maui-prose-html {
+		--_block-gap: 16px;
+		--_list-padding: 24px;
+		--_list-item-gap: 8px;
+		--_h1-mt: 48px;
+		--_h2-mt: 40px;
+		--_h3-mt: 32px;
+		--_h4-mt: 24px;
+		--_body-fs: var(--maui-font-size-lg);
+		--_body-lh: var(--maui-line-height-lg);
+		--_h4-fs: var(--maui-font-size-lg);
+		--_h4-lh: var(--maui-line-height-lg);
+		--_h3-fs: var(--maui-font-size-xl);
+		--_h3-lh: var(--maui-line-height-xl);
+		--_h2-fs: var(--maui-font-size-2xl);
+		--_h2-lh: var(--maui-line-height-2xl);
+		--_h1-fs: var(--maui-font-size-3xl);
+		--_h1-lh: var(--maui-line-height-3xl);
+	}
+
+	.maui-prose-html p {
+		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+			Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+			"Segoe UI Symbol";
+		font-size: var(--_body-fs);
+		line-height: var(--_body-lh);
+		font-weight: 400;
+		color: var(--maui-gray12);
+		margin: 0;
+		min-width: 0;
+	}
+
+	.maui-prose-html h1 {
+		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+			Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+			"Segoe UI Symbol";
+		font-size: var(--_h1-fs);
+		line-height: var(--_h1-lh);
+		font-weight: 700;
+		color: var(--maui-gray12);
+		margin: 0;
+	}
+
+	.maui-prose-html h2 {
+		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+			Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+			"Segoe UI Symbol";
+		font-size: var(--_h2-fs);
+		line-height: var(--_h2-lh);
+		font-weight: 700;
+		color: var(--maui-gray12);
+		margin: 0;
+	}
+
+	.maui-prose-html h3 {
+		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+			Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+			"Segoe UI Symbol";
+		font-size: var(--_h3-fs);
+		line-height: var(--_h3-lh);
+		font-weight: 600;
+		color: var(--maui-gray12);
+		margin: 0;
+	}
+
+	.maui-prose-html h4 {
+		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+			Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+			"Segoe UI Symbol";
+		font-size: var(--_h4-fs);
+		line-height: var(--_h4-lh);
+		font-weight: 600;
+		color: var(--maui-gray12);
+		margin: 0;
+	}
+
+	.maui-prose-html a {
+		font-weight: 500;
+		color: var(--maui-gray12);
+		text-decoration: underline;
+	}
+
+	.maui-prose-html blockquote {
+		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+			Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+			"Segoe UI Symbol";
+		font-size: var(--_body-fs);
+		line-height: var(--_body-lh);
+		font-weight: 500;
+		font-style: italic;
+		color: var(--maui-gray11);
+		border-left: 2px solid var(--maui-accent10);
+		padding-left: 12px;
+		margin: 0;
+	}
+
+	.maui-prose-html ul,
+	.maui-prose-html ol {
+		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+			Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+			"Segoe UI Symbol";
+		font-size: var(--_body-fs);
+		line-height: var(--_body-lh);
+		font-weight: 400;
+		color: var(--maui-gray12);
+		padding-inline-start: var(--_list-padding);
+		margin: 0;
+		min-width: 0;
+		list-style-type: none;
+	}
+
+	.maui-prose-html ol {
+		counter-reset: maui-ol;
+	}
+
+	.maui-prose-html ul > li,
+	.maui-prose-html ol > li {
+		position: relative;
+	}
+
+	.maui-prose-html ul > li::before {
+		content: "•";
+		position: absolute;
+		left: calc(-1 * var(--_list-padding));
+		width: var(--_list-padding);
+		color: var(--maui-gray11);
+		text-align: center;
+	}
+
+	.maui-prose-html ol > li {
+		counter-increment: maui-ol;
+	}
+
+	.maui-prose-html ol > li::before {
+		content: counter(maui-ol) ".";
+		position: absolute;
+		left: calc(-1 * var(--_list-padding));
+		width: var(--_list-padding);
+		color: var(--maui-gray11);
+		text-align: right;
+		padding-right: 0.4em;
+		box-sizing: border-box;
+	}
+
+	.maui-prose-html li + li,
+	.maui-prose-html li ul,
+	.maui-prose-html li ol {
+		margin-top: var(--_list-item-gap);
+	}
+
+	.maui-prose-html li > p + p {
+		margin-top: var(--_block-gap);
+	}
+
+	.maui-prose-html strong {
+		font-weight: 600;
+	}
+
+	.maui-prose-html em {
+		font-style: italic;
+	}
+
+	.maui-prose-html code {
+		font-family: "Commit Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+			Consolas, "Liberation Mono", monospace;
+		font-variant-numeric: tabular-nums;
+		font-feature-settings: "ss05" 1;
+		tab-size: 2;
+		-moz-tab-size: 2;
+		font-size: 0.875em;
+	}
+
+	.maui-prose-html pre,
+	.maui-prose-html .maui-code-block {
+		margin: 0;
+		overflow-x: auto;
+		min-width: 0;
+	}
+
+	.maui-prose-html hr {
+		border: none;
+		border-top: 1px solid var(--maui-gray6);
+		margin: 0;
+	}
+
+	.maui-prose-html table {
+		margin: 0;
+		width: 100%;
+		border-collapse: collapse;
+		border-spacing: 0;
+	}
+
+	.maui-prose-html th,
+	.maui-prose-html td {
+		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+			Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+			"Segoe UI Symbol";
+		font-size: var(--_body-fs);
+		line-height: var(--_body-lh);
+		padding: 6px 9px;
+		border-bottom: 1px solid var(--maui-border);
+		font-variant-numeric: tabular-nums;
+		text-align: left;
+		vertical-align: middle;
+	}
+
+	.maui-prose-html th {
+		font-weight: 500;
+		color: var(--maui-gray11);
+	}
+
+	.maui-prose-html tr:last-child td {
+		border-bottom: none;
+	}
+
+	.maui-prose-html img {
+		max-width: 100%;
+		height: auto;
+		border-radius: 6px;
+	}
+
+	/* TipTap ProseMirror editor container & vertical rhythm */
+	.maui-editor-prose > .ProseMirror {
+		outline: none;
+		min-height: 2.75em;
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+	}
+
+	.maui-editor-prose > .ProseMirror > * + * {
+		margin-top: var(--_block-gap);
+	}
+
+	.maui-editor-prose > .ProseMirror > h1:first-child,
+	.maui-editor-prose > .ProseMirror > :not(h1):not(h2):not(h3):not(h4) + h1 {
+		margin-top: var(--_h1-mt);
+	}
+
+	.maui-editor-prose > .ProseMirror > h2:first-child,
+	.maui-editor-prose > .ProseMirror > :not(h1):not(h2):not(h3):not(h4) + h2 {
+		margin-top: var(--_h2-mt);
+	}
+
+	.maui-editor-prose > .ProseMirror > h3:first-child,
+	.maui-editor-prose > .ProseMirror > :not(h1):not(h2):not(h3):not(h4) + h3 {
+		margin-top: var(--_h3-mt);
+	}
+
+	.maui-editor-prose > .ProseMirror > h4:first-child,
+	.maui-editor-prose > .ProseMirror > :not(h1):not(h2):not(h3):not(h4) + h4 {
+		margin-top: var(--_h4-mt);
+	}
+
+	.maui-editor-prose .ProseMirror p.is-editor-empty:first-child::before {
+		color: var(--maui-gray9);
+		content: attr(data-placeholder);
+		float: left;
+		height: 0;
+		pointer-events: none;
+	}
+
+	/* @pierre/words markdown overrides */
+	.maui-words-prose {
+		display: flex;
+		flex-direction: column;
+		white-space: normal;
+	}
+
+	.maui-words-prose > :empty {
+		display: none;
+	}
+
+	.maui-words-prose [data-markdown="p"],
+	.maui-words-prose [data-markdown="ul"],
+	.maui-words-prose [data-markdown="ol"],
+	.maui-words-prose [data-markdown="blockquote"],
+	.maui-words-prose [data-markdown="table"],
+	.maui-words-prose [data-markdown="h1"],
+	.maui-words-prose [data-markdown="h2"],
+	.maui-words-prose [data-markdown="h3"],
+	.maui-words-prose [data-markdown="h4"],
+	.maui-words-prose [data-markdown="h5"],
+	.maui-words-prose [data-markdown="h6"] {
+		margin-block: 0;
+	}
+
+	.maui-words-prose [data-markdown="ul"],
+	.maui-words-prose [data-markdown="ol"] {
+		list-style: none;
+	}
+
+	.maui-words-prose [data-markdown="li"] > :is(ul, ol, p) {
+		margin-block: 0;
+	}
+
+	.maui-words-prose [data-markdown="blockquote"] {
+		border-left: 2px solid var(--maui-accent10);
+		padding-left: 12px;
+		opacity: 1;
+	}
+
+	.maui-words-prose [data-markdown="table"] {
+		display: table;
+		font-size: inherit;
+	}
+
+	.maui-words-prose [data-markdown="th"],
+	.maui-words-prose [data-markdown="td"] {
+		border-top: none;
+		border-left: none;
+		border-right: none;
+		border-bottom: 1px solid var(--maui-border);
+		padding: 6px 9px;
+	}
+
+	.maui-words-prose tr:last-child [data-markdown="td"] {
+		border-bottom: none;
+	}
+
+	.maui-words-prose :not(pre) > [data-markdown="code"] {
+		background: var(--maui-gray3);
+		padding: 0.1em 0.35em;
+		border-radius: 4px;
+		white-space: nowrap;
+	}
+
+	.maui-words-prose [data-markdown="code-header"] {
+		display: none;
+	}
+
+	.maui-words-prose [data-markdown="code-block"] {
+		font-family: "Commit Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+			Consolas, "Liberation Mono", monospace;
+		font-variant-numeric: tabular-nums;
+		font-feature-settings: "ss05" 1;
+		tab-size: 2;
+		-moz-tab-size: 2;
+		font-size: 12px;
+		font-weight: 400;
+		box-shadow: var(--maui-shadow-subtle);
+		border: none;
+		border-radius: 6px;
+		background-color: var(--maui-bg-app);
+		color: var(--maui-gray12);
+		line-height: 1.6;
+		margin-block: 0;
+		overflow-x: auto;
+		padding: 12px;
+	}
+
+	.maui-words-prose [data-markdown="code-block"] pre {
+		display: block;
+		padding: 0;
+		margin: 0;
+		font: inherit;
+		line-height: inherit;
+		max-height: none;
+		overflow: visible;
+	}
+
+	.maui-words-prose [data-markdown="code-block"] pre code {
+		white-space: pre;
+	}
+
+	.maui-words-prose [data-maui-code-slot] {
+		margin: 0;
+		min-width: 0;
+	}
+
+	.maui-prose-streaming li::before {
+		animation: markdown-fade-in 160ms cubic-bezier(0.2, 0.8, 0, 1) both;
+	}
 }
