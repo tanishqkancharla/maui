@@ -874,7 +874,16 @@ function ButtonContentLayer({
 	useLayoutEffect(() => {
 		const node = ref.current
 		if (!node || !isPresent) return
-		const measure = () => onResize(node.getBoundingClientRect().width)
+		// The on-screen box includes ancestors' transforms, and ResizeObserver
+		// doesn't fire when they end, so a button measured inside a scaled or
+		// tilted container would keep a width too small for its label. Use the
+		// layout width then; it ignores transforms.
+		const measure = () => {
+			const width = node.getBoundingClientRect().width
+			onResize(
+				Math.abs(width - node.offsetWidth) > 1 ? node.offsetWidth + 1 : width,
+			)
+		}
 		measure()
 		const observer = new ResizeObserver(measure)
 		observer.observe(node)
