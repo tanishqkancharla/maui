@@ -15,7 +15,7 @@ Styled React Aria `Button` (default `type="button"`). Consumes `ButtonContext`, 
 <Button variant="primary" variantColor="#6366f1">Indigo</Button>
 <Button size="sm">Compact</Button>
 <Button isDisabled>Wait</Button>
-<Button isPending={isSaving} pendingLabel="Saving…">Save</Button>
+<Button isPending={isSaving} pendingLabel="Saving">Save</Button>
 <Button aria-label="Search"><Search size="sm" /></Button>
 <Button>
   <Plus size="sm" />
@@ -30,7 +30,7 @@ Styled React Aria `Button` (default `type="button"`). Consumes `ButtonContext`, 
 | `variantColor` | Palette name or opaque `#hex` / `rgb(...)`. Primary defaults to `"accent"`; quiet and text default to gray and tint the label/icon when set |
 | `isDisabled` | React Aria name. Maps to native `disabled`. **No `disabled` React prop** |
 | `isPending` | Shows a current-color indicator beside visible content. Blocks activation and suppresses hover fill while retaining focusability and variant color. Controlled by the caller, not by returned promises |
-| `pendingLabel` | Optional visible string replacing children while pending (e.g. `"Saving…"`). Omit to keep children; provide it to replace an icon with progress text |
+| `pendingLabel` | Optional visible string replacing children while pending (e.g. `"Saving"` — omit trailing `…` since the spinner already shows progress). Omit to keep children; provide it to replace an icon with progress text |
 | `onClick` | Still supported. React Aria also exposes `onPress` |
 | `children` | Text is wrapped for cap-height trim; SVG icons sit beside text. Icon-only needs `aria-label` |
 

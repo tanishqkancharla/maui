@@ -87,6 +87,7 @@ export default defineConfig(({ command, mode }) => {
 			host: "127.0.0.1",
 			port: 5173,
 			strictPort: true,
+			allowedHosts: true,
 			headers: {
 				"Content-Security-Policy": `${previewFrameAncestors} https://www.productdoc.dev https://*.onamp.dev`,
 			},

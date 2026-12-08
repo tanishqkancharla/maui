@@ -107,21 +107,21 @@ export function ButtonsPage() {
 			</P>
 			<Flex row alignItems="center" gap={4} style={pageStyles.wrap}>
 				<Button isPending>Submitting</Button>
-				<Button variant="primary" isPending pendingLabel="Saving…">
+				<Button variant="primary" isPending pendingLabel="Saving">
 					Save
 				</Button>
-				<Button variant="quiet" isPending pendingLabel="Syncing…">
+				<Button variant="quiet" isPending pendingLabel="Syncing">
 					Sync
 				</Button>
 				<Button
 					variant="primary"
 					variantColor="blue"
 					isPending
-					pendingLabel="Uploading…"
+					pendingLabel="Uploading"
 				>
 					Upload
 				</Button>
-				<Button size="sm" isPending pendingLabel="Creating…">
+				<Button size="sm" isPending pendingLabel="Creating">
 					<Plus />
 					Create
 				</Button>
@@ -130,7 +130,7 @@ export function ButtonsPage() {
 				<Button
 					variant="primary"
 					isPending={isSaving}
-					pendingLabel="Saving changes…"
+					pendingLabel="Saving changes"
 					onPress={() => setIsSaving(true)}
 				>
 					Save changes

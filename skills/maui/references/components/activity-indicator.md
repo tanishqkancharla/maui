@@ -11,5 +11,5 @@ Use it for loading: fetching, saving, syncing, and other indeterminate waits. Wh
 ```tsx
 <ActivityIndicator size="xs" aria-label="Syncing" />
 <ActivityIndicator size="37px" />
-<Button variant="primary" isPending pendingLabel="Saving…">Save</Button>
+<Button variant="primary" isPending pendingLabel="Saving">Save</Button>
 ```
