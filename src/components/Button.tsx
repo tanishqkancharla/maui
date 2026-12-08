@@ -18,6 +18,7 @@ import {
 import { ActivityIndicator } from "./ActivityIndicator"
 import { useFocus } from "../hooks/useFocus"
 import { useRefCurrent } from "../hooks/useRefCurrent"
+import { isMauiIcon, type IconProps } from "../icons/createIcon"
 import type { ColorName } from "../styles/colorNames"
 import {
 	colors,
@@ -541,6 +542,15 @@ export const buttonStyles = {
 		] as const
 	},
 	label: styles.label,
+	defaultHover: styles.defaultHover,
+	quietHover: styles.quietHover,
+	primaryDefaultHover: styles.primaryDefaultHover,
+	disabledRaised: styles.disabledRaised,
+	disabledQuiet: styles.disabledQuiet,
+	focusRingDefault: styles.focusRingDefault,
+	focusRingPlain: styles.focusRingPlain,
+	focusRingPrimaryDefault: styles.focusRingPrimaryDefault,
+	focusRingWithShadow: styles.focusRingWithShadow,
 } as const
 
 type NormalizedContent = {
@@ -551,11 +561,24 @@ type NormalizedContent = {
 	iconOnly: boolean
 }
 
+function isIconElement(
+	node: React.ReactNode,
+): node is React.ReactElement<IconProps> {
+	return (
+		React.isValidElement(node) &&
+		(node.type === "svg" || isMauiIcon(node.type))
+	)
+}
+
 function normalizeButtonChildren(
 	children: React.ReactNode,
 	size: ButtonSize,
 ): NormalizedContent {
-	const items: Array<{ kind: "text"; runs: (string | number)[] } | { kind: "element"; node: React.ReactNode }> = []
+	const items: Array<
+		| { kind: "text"; runs: (string | number)[] }
+		| { kind: "icon"; node: React.ReactElement<IconProps> }
+		| { kind: "other"; node: React.ReactNode }
+	> = []
 
 	for (const child of React.Children.toArray(children)) {
 		if (typeof child === "string" || typeof child === "number") {
@@ -567,7 +590,11 @@ function normalizeButtonChildren(
 			}
 			continue
 		}
-		items.push({ kind: "element", node: child })
+		if (isIconElement(child)) {
+			items.push({ kind: "icon", node: child })
+			continue
+		}
+		items.push({ kind: "other", node: child })
 	}
 
 	const labelProps = stylex.props(styles.label)
@@ -586,7 +613,18 @@ function normalizeButtonChildren(
 			)
 		}
 
-		if (React.isValidElement<{ className?: string; style?: React.CSSProperties }>(item.node)) {
+		if (item.kind === "icon") {
+			if (isMauiIcon(item.node.type)) {
+				if (
+					size === "sm" &&
+					item.node.props.size === undefined &&
+					item.node.props.width === undefined &&
+					item.node.props.height === undefined
+				) {
+					return React.cloneElement(item.node, { size: "xs" })
+				}
+				return item.node
+			}
 			const mergedClassName = [item.node.props.className, iconProps.className]
 				.filter(Boolean)
 				.join(" ")
@@ -603,13 +641,12 @@ function normalizeButtonChildren(
 		return item.node
 	})
 
-	const elementCount = items.filter((item) => item.kind === "element").length
-	const hasIcon = elementCount > 0
-	const iconOnly = items.length === 1 && items[0]?.kind === "element"
-	const hasLeadingIcon =
-		items.length > 1 && items[0]?.kind === "element"
+	const iconCount = items.filter((item) => item.kind === "icon").length
+	const hasIcon = iconCount > 0
+	const iconOnly = items.length === 1 && items[0]?.kind === "icon"
+	const hasLeadingIcon = items.length > 1 && items[0]?.kind === "icon"
 	const hasTrailingIcon =
-		items.length > 1 && items[items.length - 1]?.kind === "element"
+		items.length > 1 && items[items.length - 1]?.kind === "icon"
 
 	return {
 		nodes,

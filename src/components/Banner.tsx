@@ -3,6 +3,7 @@ import type { StyleXStyles } from "@stylexjs/stylex"
 import React, { type ComponentPropsWithoutRef, type ReactNode } from "react"
 import { Button } from "./Button"
 import { Text } from "./Text"
+import { isMauiIcon, type IconProps } from "../icons/createIcon"
 import { CheckCircle } from "../icons/CheckCircle"
 import { Close } from "../icons/Close"
 import { CircleX } from "../icons/CircleX"
@@ -209,17 +210,39 @@ export function Banner({
 }: BannerProps) {
 	const Icon = icons[tone]
 	const iconSvgProps = stylex.props(styles.iconSvg)
-	const iconNode =
-		icon !== false && icon !== undefined && React.isValidElement<{ className?: string; style?: React.CSSProperties }>(icon)
-			? React.cloneElement(icon, {
-					className: [icon.props.className, iconSvgProps.className]
-						.filter(Boolean)
-						.join(" ") || undefined,
-					style: icon.props.style
-						? { ...iconSvgProps.style, ...icon.props.style }
-						: iconSvgProps.style,
-				})
-			: icon ?? <Icon width="100%" height="100%" />
+	let iconNode: React.ReactNode
+	if (icon === false) {
+		iconNode = null
+	} else if (icon === undefined) {
+		iconNode = <Icon width="100%" height="100%" />
+	} else if (React.isValidElement<IconProps>(icon) && isMauiIcon(icon.type)) {
+		iconNode = React.cloneElement(icon, {
+			width: icon.props.width ?? "100%",
+			height: icon.props.height ?? "100%",
+		})
+	} else if (
+		React.isValidElement<{
+			className?: string
+			style?: React.CSSProperties
+		}>(icon) &&
+		icon.type === "svg"
+	) {
+		iconNode = React.cloneElement(icon, {
+			className:
+				[icon.props.className, iconSvgProps.className]
+					.filter(Boolean)
+					.join(" ") || undefined,
+			...(iconSvgProps.style
+				? {
+						style: icon.props.style
+							? { ...iconSvgProps.style, ...icon.props.style }
+							: iconSvgProps.style,
+					}
+				: {}),
+		})
+	} else {
+		iconNode = icon
+	}
 
 	return (
 		<div

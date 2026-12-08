@@ -1,15 +1,15 @@
 @layer maui.prose {
-	.maui-aichat-composer .ProseMirror {
+	.maui-aichat-composer .maui-editor-prose > .ProseMirror {
 		min-height: auto;
 		caret-color: var(--maui-accent9);
 	}
 
-	.maui-aichat-composer .tiptap > p {
+	.maui-aichat-composer .maui-editor-prose .tiptap > p {
 		position: relative;
 		text-box: trim-both cap alphabetic;
 	}
 
-	.maui-aichat-composer .tiptap > p.is-editor-empty:first-child::before {
+	.maui-aichat-composer .maui-editor-prose .tiptap > p.is-editor-empty:first-child::before {
 		float: none;
 		position: absolute;
 		top: 0;

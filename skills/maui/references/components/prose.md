@@ -6,7 +6,7 @@ Typography components have **no margin and no max-width**. Spacing belongs to th
 
 ## `Prose`
 
-Long-form column: composes `proseContainerStyle` (`maxWidth: 80ch`) plus size-scaled vertical rhythm (`sm`: 8px, `md`: 10px, `lg`: 16px block and below-heading spacing). `size?: "sm" | "md" | "lg"` (default `md`) is inherited via `useProseSize()` and steps typography along the shared `text` scale (`md` matches standalone typography; `sm` shifts -1 step, `lg` shifts +1 step).
+Long-form column: composes `proseContainerStyles.root` (`maxWidth: 80ch`) plus size-scaled vertical rhythm (`sm`: 8px, `md`: 10px, `lg`: 16px block and below-heading spacing). `size?: "sm" | "md" | "lg"` (default `md`) is inherited via `useProseSize()` and steps typography along the shared `text` scale (`md` matches standalone typography; `sm` shifts -1 step, `lg` shifts +1 step).
 
 ```tsx
 <Prose size="md">

@@ -28,7 +28,6 @@ import { defineConfig } from "vite"
 export default defineConfig({
 	plugins: [
 		stylex.vite({
-			devMode: "css-only",
 			devPersistToDisk: true,
 			useCSSLayers: { before: ["maui.reset", "maui.prose"], prefix: "stylex" },
 			externalPackages: ["@tanishqkancharla/maui"], // or ["maui"] if aliased
@@ -70,6 +69,7 @@ function App() {
 
 - `"@tanishqkancharla/maui"` — compiled barrel (`dist/`) of provider, theme, presets, and components
 - `"@tanishqkancharla/maui/tokens.stylex"` — StyleX `defineVars` / `defineConsts` token definitions (`colors`, `shadows`, `space`, `radius`, `radiusStatic`, `fontSize`, `lineHeight`, `controlSize`, `iconSize`, `fonts`, `motion`, `layout`)
+- `"@tanishqkancharla/maui/themes"` — StyleX `createTheme` overrides (`lightTheme`, `darkTheme`, `mediumScale`, `largeScale`) for explicit theme/scale subtrees
 - `"@tanishqkancharla/maui/theme.css"` — static base reset (`@layer maui.reset`)
 - `"@tanishqkancharla/maui/prose.css"` — unowned HTML prose rhythm (`@layer maui.prose`, auto-imported by `Prose`, `CodeBlock`, `MermaidDiagram`, `Editor`)
 - `"@tanishqkancharla/maui/icons"` — tree-shakeable named icon modules using the same names as `Icons.*`

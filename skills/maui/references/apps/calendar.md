@@ -8,7 +8,7 @@ Gallery: `/apps/calendar`. Not on the `"maui"` barrel. Prefer this layout; rebui
 [ 196px sidebar ] [ flexible week grid ] [ ~200–220px details ]
 ```
 
-Shell: `radius.lg`, `shadow.subtle`, `minHeight` ~640px, `backgroundColor.app`, `overflow: hidden`. Without sidebar: `minmax(0, 1fr) minmax(200px, 220px)`.
+Shell: `radius.lg`, `shadows.subtle`, `minHeight` ~640px, `colors.bgApp`, `overflow: hidden`. Without sidebar: `minmax(0, 1fr) minmax(200px, 220px)`.
 
 This is a **full-bleed schedule**, not a prose column.
 

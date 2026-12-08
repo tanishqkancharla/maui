@@ -102,6 +102,7 @@ const styles = stylex.create({
 		top: 0,
 		bottom: 0,
 		left: 0,
+		outline: "none",
 		pointerEvents: "auto",
 		width: "min(240px, 85vw)",
 		height: "100%",

@@ -207,6 +207,9 @@ const styles = stylex.create({
 		flexDirection: "column",
 		gap: space.s6,
 	},
+	navSelectLabel: {
+		paddingInline: space.s4,
+	},
 	navDivider: {
 		height: 1,
 		marginInline: space.s4,
@@ -578,6 +581,7 @@ function MauiNavigation() {
 			<div {...stylex.props(styles.navControl)}>
 				<Select
 					label="Theme"
+					labelStyle={styles.navSelectLabel}
 					aria-label="Theme"
 					selectedKey={preference}
 					onSelectionChange={(key) => {
@@ -592,6 +596,7 @@ function MauiNavigation() {
 				</Select>
 				<Select
 					label="Scale"
+					labelStyle={styles.navSelectLabel}
 					aria-label="Scale"
 					selectedKey={scale}
 					onSelectionChange={(key) => {

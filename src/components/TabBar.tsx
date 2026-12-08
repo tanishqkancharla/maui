@@ -102,9 +102,15 @@ const styles = stylex.create({
 		backgroundColor: `color-mix(in oklch, ${colors.grayA9} 3.5%, transparent)`,
 	},
 	tabButtonSelectedFocus: {
+		outline: "none",
+		position: "relative",
+		zIndex: 1,
 		boxShadow: shadows.focusRingControl,
 	},
 	tabButtonQuietFocus: {
+		outline: "none",
+		position: "relative",
+		zIndex: 1,
 		boxShadow: shadows.focusRing,
 	},
 	tabLabel: {
@@ -131,7 +137,7 @@ const styles = stylex.create({
 	},
 	closeSelectedHover: {
 		backgroundColor: {
-			default: null,
+			default: "transparent",
 			":hover": colors.bgElementHover,
 		},
 	},

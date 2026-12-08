@@ -46,7 +46,6 @@ import { defineConfig } from "vite"
 export default defineConfig({
 	plugins: [
 		stylex.vite({
-			devMode: "css-only",
 			devPersistToDisk: true,
 			useCSSLayers: { before: ["maui.reset", "maui.prose"], prefix: "stylex" },
 			externalPackages: ["@tanishqkancharla/maui"],

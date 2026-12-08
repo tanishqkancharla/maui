@@ -66,4 +66,8 @@
 	[role="button"] {
 		cursor: default;
 	}
+
+	[role="rowheader"] {
+		font-weight: 500;
+	}
 }

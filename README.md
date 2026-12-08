@@ -28,7 +28,6 @@ import { defineConfig } from "vite"
 export default defineConfig({
 	plugins: [
 		stylex.vite({
-			devMode: "css-only",
 			devPersistToDisk: true,
 			useCSSLayers: { before: ["maui.reset", "maui.prose"], prefix: "stylex" },
 			externalPackages: ["@tanishqkancharla/maui"],
@@ -67,7 +66,7 @@ Light/dark colors and desktop/touch scale follow `prefers-color-scheme` and `poi
 
 ## Upgrading from `purse-styles`
 
-1. Remove `purse-styles` and install `@stylexjs/stylex` + `@stylexjs/unplugin` (+ `unplugin` if using `legacy-peer-deps`), adding the Vite config above and `@import "@tanishqkancharla/maui/theme.css"`.
+1. Remove `purse-styles` and install `@stylexjs/stylex` + `@stylexjs/unplugin` (+ `unplugin` if using `legacy-peer-deps`), adding the Vite config above and `import "@tanishqkancharla/maui/theme.css"`.
 2. Replace `style(...)` + `useStyles(...)` with colocated `stylex.create({ ... })` + `stylex.props(...)`.
 3. Import design tokens from `@tanishqkancharla/maui/tokens.stylex` using flat keys (`colors.accent[9]` → `colors.accent9`, `colors.grayAlpha[4]` → `colors.grayA4`, `spacing.value(4)` → `space.s4`, `backgroundColor.element` → `colors.bgElement`, `borderColor.outline` → `colors.outline`, `shadowVars.subtle` → `shadows.subtle`).
 4. Replace retired Purse JS helpers (`flex(...)`, `text(...)`, `spacing.padding(...)`, `background.*`, `border(...)`, `shadow.*`, `focusRing(...)`) with `tokens.stylex`, static presets (`focusRingStyles`, `elevationStyles`, `textStyles`, `visuallyHiddenStyles`, `layoutStyles`), or `<Flex>` / `<Text>`.

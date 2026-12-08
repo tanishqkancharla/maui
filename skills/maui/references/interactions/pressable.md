@@ -22,4 +22,4 @@ Wrap a custom target in `Pressable` to connect it to React Aria triggers, includ
 
 - The single child must be a semantic interactive element or have an appropriate interactive ARIA role.
 - Custom components must forward their ref and spread props onto that element.
-- Apply your own styling with Maui tokens, including `focusRing()` for visible keyboard focus.
+- Apply your own styling with Maui tokens, including `focusRingStyles.focusVisible` for visible keyboard focus.

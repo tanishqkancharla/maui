@@ -22,13 +22,13 @@ Row **or** column (exactly one of `row` / `column` is required).
 | `gap` | Spacing step |
 | `p` / `padding` | All-side padding step |
 | `px` `py` `pt` `pr` `pb` `pl` | Axis / side padding |
-| `alignItems` | `start` \| `center` \| `end` \| `stretch` \| `baseline` — same tokens as `flex()` |
-| `justifyContent` | `start` \| `center` \| `end` \| `between` \| `around` \| `evenly` — same tokens as `flex()` |
+| `alignItems` | `start` \| `center` \| `end` \| `stretch` \| `baseline` |
+| `justifyContent` | `start` \| `center` \| `end` \| `between` \| `around` \| `evenly` |
 | `background` | `app` \| `element` \| `elementHover` \| `elementActive` \| `accent` \| `accentHover` |
 | `border` | `true` (outline) or `"border" \| "outline" \| "accent"`. **Skipped when `shadow` is set** |
 | `shadow` | `"subtle" \| "medium" \| "strong"` — includes a ring; do not also set `border` |
 | `radius` | Token key (`sm`, `lg`, `pill`, …) |
-| `style` | React style object |
+| `style` | Open StyleX style (`StyleXStyles`) |
 
 Do not wrap children in a `Padding` box — that component does not exist. Use `Flex` padding props.
 
@@ -44,6 +44,6 @@ Fixed spacer: `{ width: Space }` **or** `{ height: Space }`. Does not grow.
 
 Full-width `<hr>` (`gray[5]`, 1.5px). Has vertical margin (~1.5rem). For tight lists, prefer `gap: 1px` between rows instead.
 
-## `navigationItem`
+## `navigationItemStyles`
 
-Style object (not a component) for current-page nav rows: sm text, `radius.sm`, hover `elementHover`, `[aria-current="page"]` accent + weight 500. Used by the [Sidebar](../patterns/sidebar.md) recipe.
+StyleX style preset (`navigationItemStyles.root`) for current-page nav rows: sm text, `radius.sm`, hover `colors.bgElementHover`, `[aria-current="page"]` accent + weight 500. Used by the [Sidebar](../patterns/sidebar.md) recipe.

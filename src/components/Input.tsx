@@ -40,6 +40,14 @@ const styles = stylex.create({
 			default: shadows.control,
 			":focus-visible": shadows.focusRingControl,
 		},
+		position: {
+			default: null,
+			":focus-visible": "relative",
+		},
+		zIndex: {
+			default: null,
+			":focus-visible": 1,
+		},
 		outline: "none",
 		width: "100%",
 		minWidth: 0,
@@ -153,6 +161,8 @@ const styles = stylex.create({
 		boxShadow: shadows.invalidControl,
 	},
 	numberRootFocusVisible: {
+		position: "relative",
+		zIndex: 1,
 		boxShadow: shadows.focusRingControl,
 	},
 	numberInput: {
@@ -231,6 +241,14 @@ const styles = stylex.create({
 		boxShadow: {
 			default: null,
 			":focus-visible": shadows.focusRing,
+		},
+		position: {
+			default: null,
+			":focus-visible": "relative",
+		},
+		zIndex: {
+			default: null,
+			":focus-visible": 1,
 		},
 		"::placeholder": {
 			fontStyle: "italic",
@@ -443,6 +461,9 @@ export function SearchField(props: SearchFieldProps) {
 /** Static StyleX parts for `NumberField`. Pass to `stylex.props(...)`. */
 export const numberFieldStyles = {
 	root: styles.numberRoot,
+	rootDisabled: styles.numberRootDisabled,
+	rootInvalid: styles.numberRootInvalid,
+	rootFocusVisible: styles.numberRootFocusVisible,
 	input: [
 		textSansStyles.root,
 		textSizeStyleMap.sm,
@@ -451,6 +472,8 @@ export const numberFieldStyles = {
 	] as const,
 	stepper: styles.numberStepper,
 	stepButton: styles.numberStepButton,
+	stepButtonFirst: styles.numberStepButtonFirst,
+	stepButtonLast: styles.numberStepButtonLast,
 } as const
 
 export function NumberField({ style, ...props }: NumberFieldProps) {

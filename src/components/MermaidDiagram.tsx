@@ -52,9 +52,11 @@ const styles = stylex.create({
 	container: {
 		position: "relative",
 		maxWidth: "100%",
+		minWidth: 0,
 	},
 	diagram: {
 		maxWidth: "100%",
+		minWidth: 0,
 		overflowX: "auto",
 	},
 	actions: {
@@ -161,7 +163,8 @@ export function MermaidDiagram({
 				) : (
 					<div
 						aria-label={ariaLabel}
-						{...diagramSx}
+						className={cls("maui-mermaid-diagram-svg", diagramSx.className)}
+						style={diagramSx.style}
 						role="img"
 						dangerouslySetInnerHTML={{ __html: result.svg ?? "" }}
 					/>
@@ -205,7 +208,8 @@ export function MermaidDiagram({
 					) : (
 						<div
 							aria-label={`${ariaLabel} fullscreen`}
-							{...diagramSx}
+							className={cls("maui-mermaid-diagram-svg", diagramSx.className)}
+							style={diagramSx.style}
 							role="img"
 							dangerouslySetInnerHTML={{ __html: result.svg ?? "" }}
 						/>

@@ -32,16 +32,15 @@ export const focusRingStyles = stylex.create({
 	/** Native `:focus-visible` ring for plain HTML elements. */
 	focusVisible: {
 		outline: { default: null, ":focus-visible": "none" },
-		position: { default: null, ":focus-visible": "relative" },
-		zIndex: { default: null, ":focus-visible": 1 },
 		boxShadow: { default: null, ":focus-visible": shadows.focusRing },
 	},
 	/** Native `:focus-visible` ring retaining control elevation shadow. */
 	controlFocusVisible: {
 		outline: { default: null, ":focus-visible": "none" },
-		position: { default: null, ":focus-visible": "relative" },
-		zIndex: { default: null, ":focus-visible": 1 },
-		boxShadow: { default: null, ":focus-visible": shadows.focusRingControl },
+		boxShadow: {
+			default: shadows.control,
+			":focus-visible": shadows.focusRingControl,
+		},
 	},
 })
 

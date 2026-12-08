@@ -4,13 +4,13 @@ Gallery: `/apps/email-client`. Not on the `"maui"` barrel. Prefer this layout; r
 
 Patterns: [Inbox](../patterns/inbox.md), [Message list](../patterns/message-list.md).
 
-**Two panes**, full-bleed (not a `proseContainerStyle` column).
+**Two panes**, full-bleed (not a `proseContainerStyles` column).
 
 ```
 [ 240px inbox ] [ flexible reading pane ]
 ```
 
-Shell: `radius.lg`, `shadow.subtle`, `minHeight` ~640px, `overflow: hidden`, `backgroundColor.app`, grid `240px minmax(0, 1fr)`.
+Shell: `radius.lg`, `shadows.subtle`, `minHeight` ~640px, `overflow: hidden`, `colors.bgApp`, grid `240px minmax(0, 1fr)`.
 
 **Inbox pane**
 

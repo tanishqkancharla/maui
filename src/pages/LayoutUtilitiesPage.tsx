@@ -15,10 +15,9 @@ export function LayoutUtilitiesPage() {
 				<Code>1</Code>–<Code>16</Code>), not raw pixels. Put inset on{" "}
 				<Code>Flex</Code> with <Code>padding</Code> / <Code>p</Code>,{" "}
 				<Code>px</Code>, <Code>py</Code>, <Code>pt</Code>, <Code>pr</Code>,{" "}
-				<Code>pb</Code>, <Code>pl</Code>.{" "}
-				<Code>justifyContent</Code> uses the same tokens as <Code>flex()</Code>{" "}
-				(<Code>start</Code>, <Code>center</Code>, <Code>end</Code>,{" "}
-				<Code>between</Code>, <Code>around</Code>, <Code>evenly</Code>).{" "}
+				<Code>pb</Code>, <Code>pl</Code>. <Code>justifyContent</Code> accepts{" "}
+				<Code>start</Code>, <Code>center</Code>, <Code>end</Code>,{" "}
+				<Code>between</Code>, <Code>around</Code>, and <Code>evenly</Code>.{" "}
 				<Code>background</Code> applies a surface token.{" "}
 				<Code>Flex</Code> also accepts <Code>border</Code>, <Code>shadow</Code>,
 				and <Code>radius</Code> when it should read as a surface. Shadows

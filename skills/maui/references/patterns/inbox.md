@@ -25,7 +25,7 @@ type EmailThread = {
 
 Behavior:
 
-- `selectedId` + `onSelectThread(id)`. Selected row uses `backgroundColor.elementActive`. Hover uses `elementHover` (instant).
+- `selectedId` + `onSelectThread(id)`. Selected row uses `colors.bgElementActive`. Hover uses `colors.bgElementHover` (instant).
 - `radius.md`, `userSelect: none`, list `gap: 1px`.
 - Subject: highContrast, ellipsis. Snippet: lowContrast, ellipsis (multi-line clamps to 2).
 - Time sits on the right. **On hover**, time fades out and a quiet icon toolbar (`Star`, `Archive`, `Trash`, `Envelope`, `Clock`) fades in at the right — `shadow.subtle` chip, `Button variant="quiet"` with `aria-label`, `stopPropagation` on click.

@@ -10,6 +10,19 @@ export type IconProps = React.SVGProps<SVGSVGElement> & {
 	size?: IconSize
 }
 
+const MAUI_ICON = Symbol("maui.icon")
+
+type MauiIconComponent = React.ComponentType<IconProps> & {
+	[MAUI_ICON]?: true
+}
+
+export function isMauiIcon(type: unknown): type is MauiIconComponent {
+	return (
+		typeof type === "function" &&
+		(type as MauiIconComponent)[MAUI_ICON] === true
+	)
+}
+
 const styles = stylex.create({
 	base: {
 		flexShrink: 0,
@@ -50,5 +63,6 @@ export function createIcon(
 		)
 	}
 	Icon.displayName = displayName
+	;(Icon as MauiIconComponent)[MAUI_ICON] = true
 	return Icon
 }

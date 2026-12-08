@@ -1,5 +1,4 @@
 /// <reference path="../../css-modules.d.ts" />
-import "./ai-chat.css"
 import * as stylex from "@stylexjs/stylex"
 import type { StyleXStyles } from "@stylexjs/stylex"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
@@ -24,6 +23,7 @@ import {
 } from "../../tokens/tokens.stylex"
 import { cls } from "../../utils/cls"
 import { RocketBlueprint } from "./RocketBlueprint"
+import "./ai-chat.css"
 
 type ChatMessage =
 	| { id: string; role: "user"; content: string }
@@ -547,7 +547,10 @@ export function AiChat() {
 		) {
 			next = true
 		} else if (!multiline) {
-			if (source.scrollHeight > 20) next = true
+			const firstP = source.querySelector("p")
+			const singleLineMax =
+				(firstP ? parseFloat(getComputedStyle(firstP).lineHeight) : 20) || 20
+			if (source.scrollHeight > singleLineMax + 2) next = true
 		} else {
 			const p = source.querySelector("p")
 			if (p) {
@@ -739,7 +742,10 @@ export function AiChat() {
 					<Button
 						ref={sendBtnRef}
 						variant="primary"
-						style={aiChatSx.send}
+						style={[
+							aiChatSx.send,
+							(busy || !draft.trim()) && aiChatSx.sendDisabled,
+						]}
 						aria-label="Send"
 						isDisabled={busy || !draft.trim()}
 						onPressStart={() => armComposer("button")}
@@ -766,10 +772,8 @@ export function AiChat() {
 }
 
 const composerPad = 12
-const composerMinH = 36
-const composerRadius = composerMinH / 2
 const bubblePad = 12
-const bubbleRadius = composerRadius
+const bubbleRadius = 18
 
 const aiChatSx = stylex.create({
 	shell: {
@@ -874,9 +878,9 @@ const aiChatSx = stylex.create({
 		zIndex: 2,
 		display: "flex",
 		alignItems: "center",
-		minHeight: composerMinH,
+		minHeight: `calc(${controlSizeTokens.height} + 8px)`,
 		backgroundColor: colorTokens.bgElement,
-		borderRadius: composerRadius,
+		borderRadius: `calc((${controlSizeTokens.height} + 8px) / 2)`,
 		paddingTop: composerPad,
 		paddingRight: composerPad,
 		paddingBottom: composerPad,
@@ -894,13 +898,13 @@ const aiChatSx = stylex.create({
 		alignItems: "flex-start",
 		paddingTop: composerPad,
 		paddingRight: composerPad,
-		paddingBottom: 44,
+		paddingBottom: `calc(${controlSizeTokens.height} + 16px)`,
 		paddingLeft: composerPad,
 	},
 	editorWrap: {
 		flexGrow: 1,
 		minWidth: 0,
-		paddingRight: 32,
+		paddingRight: `calc(${controlSizeTokens.height} + 4px)`,
 	},
 	editorWrapStacked: {
 		paddingRight: 0,
@@ -913,34 +917,22 @@ const aiChatSx = stylex.create({
 		width: controlSizeTokens.height,
 		height: controlSizeTokens.height,
 		minWidth: controlSizeTokens.height,
-		paddingTop: 0,
-		paddingRight: 0,
-		paddingBottom: 0,
-		paddingLeft: 0,
+		paddingInlineStart: 0,
+		paddingInlineEnd: 0,
+		paddingBlockStart: 0,
+		paddingBlockEnd: 0,
 		boxShadow: {
 			default: "none",
 			":focus-visible": shadows.focusRing,
-			":disabled": "none",
 		},
-		cursor: {
-			default: "pointer",
-			":disabled": "default",
-		},
-		opacity: {
-			default: null,
-			":disabled": 0.8,
-		},
-		color: {
-			default: null,
-			":disabled": "white",
-		},
-		backgroundColor: {
-			default: null,
-			":disabled": colorTokens.accent9,
-		},
-		backgroundImage: {
-			default: null,
-			":disabled": `linear-gradient(to top left, oklch(from ${colorTokens.accent9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8)), ${colorTokens.accent9})`,
-		},
+		cursor: "pointer",
+	},
+	sendDisabled: {
+		boxShadow: "none",
+		cursor: "default",
+		opacity: 0.8,
+		color: "white",
+		backgroundColor: colorTokens.accent9,
+		backgroundImage: `linear-gradient(to top left, oklch(from ${colorTokens.accent9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8)), ${colorTokens.accent9})`,
 	},
 })

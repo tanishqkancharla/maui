@@ -49,6 +49,10 @@ export function MenuTrigger({
 export const menuStyles = {
 	root: [listBoxStyles.root, styles.root] as const,
 	item: listBoxStyles.item,
+	itemInteractive: listBoxStyles.itemInteractive,
+	itemSelected: listBoxStyles.itemSelected,
+	itemSelectedInteractive: listBoxStyles.itemSelectedInteractive,
+	itemDisabled: listBoxStyles.itemDisabled,
 	itemSubmenu: styles.itemSubmenu,
 } as const
 

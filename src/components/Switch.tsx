@@ -48,9 +48,11 @@ const styles = stylex.create({
 		backgroundColor: colors.accentHoverWash,
 	},
 	trackFocusVisible: {
+		zIndex: 1,
 		boxShadow: shadows.focusRingControl,
 	},
 	trackSelectedFocusVisible: {
+		zIndex: 1,
 		boxShadow: shadows.focusRingSelectedControl,
 	},
 	thumb: {

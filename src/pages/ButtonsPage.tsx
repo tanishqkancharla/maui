@@ -306,7 +306,14 @@ export function ButtonsPage() {
 
 			{overlayOpen && (
 				<Overlay onClickOutside={() => setOverlayOpen(false)}>
-					<div {...stylex.props(buttonsPageStyles.overlayBackdrop)}>
+					<div
+						{...stylex.props(buttonsPageStyles.overlayBackdrop)}
+						onMouseDown={(event) => {
+							if (event.target === event.currentTarget) {
+								setOverlayOpen(false)
+							}
+						}}
+					>
 						<div {...stylex.props(buttonsPageStyles.overlayCard)}>
 							<H3>Overlay</H3>
 							<P>Click outside this panel or press the button to dismiss it.</P>

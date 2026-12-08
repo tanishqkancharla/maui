@@ -60,9 +60,11 @@ const styles = stylex.create({
 		backgroundColor: colors.accentHoverWash,
 	},
 	circleFocusVisible: {
+		zIndex: 1,
 		boxShadow: shadows.focusRingControl,
 	},
 	circleSelectedFocusVisible: {
+		zIndex: 1,
 		boxShadow: shadows.focusRingSelectedControl,
 	},
 	dot: {

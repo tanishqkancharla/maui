@@ -49,6 +49,8 @@ const styles = stylex.create({
 		outline: "none",
 	},
 	focusRing: {
+		position: "relative",
+		zIndex: 1,
 		boxShadow: shadows.focusRing,
 	},
 	header: {
@@ -96,6 +98,18 @@ const styles = stylex.create({
 	cell: {
 		paddingInline: space.s4,
 		paddingBlock: space.s3,
+		borderTopWidth: {
+			default: null,
+			[stylex.when.ancestor(":where(*)", tableFooterMarker)]: 1,
+		},
+		borderTopStyle: {
+			default: null,
+			[stylex.when.ancestor(":where(*)", tableFooterMarker)]: "solid",
+		},
+		borderTopColor: {
+			default: null,
+			[stylex.when.ancestor(":where(*)", tableFooterMarker)]: colors.border,
+		},
 		borderBottomWidth: {
 			default: 1,
 			[stylex.when.ancestor(":last-child", tableRowMarker)]: 0,
@@ -103,10 +117,6 @@ const styles = stylex.create({
 		},
 		borderBottomStyle: "solid",
 		borderBottomColor: colors.border,
-		borderTopWidth: {
-			default: 0,
-			[stylex.when.ancestor(":first-child", tableRowMarker)]: null,
-		},
 		verticalAlign: "middle",
 		outline: "none",
 		paddingLeft: {
@@ -118,7 +128,7 @@ const styles = stylex.create({
 			":last-child": 0,
 		},
 		fontWeight: {
-			default: 400,
+			default: null,
 			[stylex.when.ancestor(":where(*)", tableFooterMarker)]: 500,
 		},
 		backgroundColor: {

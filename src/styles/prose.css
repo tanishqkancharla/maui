@@ -108,7 +108,7 @@
 		font-weight: 500 !important;
 	}
 
-	.maui-mermaid-diagram svg {
+	.maui-mermaid-diagram-svg > svg {
 		display: block;
 		height: auto;
 		max-width: 100%;

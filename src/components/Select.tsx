@@ -63,6 +63,8 @@ const styles = stylex.create({
 		boxShadow: shadows.invalidControl,
 	},
 	triggerFocusVisible: {
+		position: "relative",
+		zIndex: 1,
 		boxShadow: shadows.focusRingControl,
 	},
 	value: {
@@ -109,6 +111,7 @@ export interface SelectProps<
 	M extends "single" | "multiple" = "single",
 > extends Omit<AriaSelectProps<T, M>, "children" | "className" | "style"> {
 	label?: string
+	labelStyle?: StyleXStyles
 	description?: string
 	errorMessage?: string | ((validation: ValidationResult) => string)
 	items?: Iterable<T>
@@ -121,6 +124,10 @@ export const selectStyles = {
 	root: styles.root,
 	label: textStyles.label,
 	trigger: [textSansStyles.root, textSizeStyleMap.sm, styles.trigger] as const,
+	triggerActive: styles.triggerActive,
+	triggerDisabled: styles.triggerDisabled,
+	triggerInvalid: styles.triggerInvalid,
+	triggerFocusVisible: styles.triggerFocusVisible,
 	value: styles.value,
 	valuePlaceholder: styles.valuePlaceholder,
 	chevron: styles.chevron,
@@ -136,6 +143,7 @@ export const selectStyles = {
 
 export function Select<T, M extends "single" | "multiple" = "single">({
 	label,
+	labelStyle,
 	description,
 	errorMessage,
 	items,
@@ -144,7 +152,7 @@ export function Select<T, M extends "single" | "multiple" = "single">({
 	...props
 }: SelectProps<T, M>) {
 	const rootSx = stylex.props(styles.root, style)
-	const labelSx = stylex.props(textStyles.label)
+	const labelSx = stylex.props(textStyles.label, labelStyle)
 	const descriptionSx = stylex.props(selectStyles.description)
 	const errorSx = stylex.props(selectStyles.error)
 

@@ -33,7 +33,7 @@ Out of the public API: drag/snap props, cookies, breakpoint hooks, `DrawerTrigge
 
 ## Behavior
 
-- Flush square panel: `background.element`, no radius, outside 1px `borderColor.outline` ring (`box-shadow: 0 0 0 1px`). Nested Sidebar/nav drops its own radius and shadow.
+- Flush square panel: `colors.bgElement`, no radius, outside 1px `colors.outline` ring (`box-shadow: 0 0 0 1px`). Nested Sidebar/nav drops its own radius and shadow.
 - Scrim is black alpha in both themes. Content does not shrink or push. Focus is trapped.
 - Panel opening and closing use the same critically damped spring.
 - Nested vertical scroll wins until horizontal intent is clear.

@@ -249,7 +249,6 @@ export const catalog: CatalogComponent[] = [
 		attributes: [
 			{ name: "source", info: "Required Mermaid diagram source" },
 			{ name: "aria-label", info: "Accessible diagram description" },
-			{ name: "className" },
 		],
 	},
 	{
@@ -278,7 +277,6 @@ export const catalog: CatalogComponent[] = [
 			{ name: "selectedId" },
 			{ name: "aria-label" },
 			{ name: "addLabel" },
-			{ name: "className" },
 		],
 	},
 	{
@@ -350,7 +348,6 @@ export const catalog: CatalogComponent[] = [
 		attributes: [
 			{ name: "name" },
 			{ name: "size", values: compactSizes },
-			{ name: "className" },
 		],
 	},
 	{
@@ -361,7 +358,6 @@ export const catalog: CatalogComponent[] = [
 			{ name: "size", values: compactSizes },
 			{ name: "width" },
 			{ name: "height" },
-			{ name: "className" },
 		],
 	},
 	{
@@ -540,7 +536,6 @@ export const catalog: CatalogComponent[] = [
 			{ name: "size", info: "CSS length, default 1em" },
 			{ name: "variant", values: ["primary", "accent", "muted"] },
 			{ name: "aria-label" },
-			{ name: "className" },
 		],
 	},
 	{
@@ -550,7 +545,6 @@ export const catalog: CatalogComponent[] = [
 			{ name: "size", info: "CSS length, default 1em" },
 			{ name: "variant", values: ["accent", "primary", "muted"] },
 			{ name: "aria-label", info: "Default Loading" },
-			{ name: "className" },
 		],
 	},
 	{
@@ -563,7 +557,6 @@ export const catalog: CatalogComponent[] = [
 				values: ["up", "down", "left", "right"],
 			},
 			{ name: "contentKey", info: "Required identity of the current view" },
-			{ name: "className" },
 		],
 	},
 	{
@@ -574,7 +567,6 @@ export const catalog: CatalogComponent[] = [
 				name: "progressLabel",
 				info: "Optional status under the activity indicator",
 			},
-			{ name: "className" },
 		],
 	},
 ]

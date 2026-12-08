@@ -7,6 +7,13 @@ import { Maui } from "./pages/Maui"
 import { HaloPage } from "./pages/GalleryDeferredPages"
 import { colors } from "./tokens/tokens.stylex"
 
+// Vite 8 bundledDev does not serve unbundled `/@id/virtual:stylex:runtime`
+// script tags injected into index.html; importing it from the entry bundles
+// StyleX's dev CSS updater so lazy-loaded routes and HMR refresh styles live.
+if (import.meta.env.DEV) {
+	void import("virtual:stylex:runtime")
+}
+
 const AgentationDev = import.meta.env.DEV
 	? lazy(() =>
 			import("./dev/AgentationDev").then((module) => ({
