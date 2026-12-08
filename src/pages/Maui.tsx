@@ -27,8 +27,12 @@ import {
 	radiusStatic,
 	space,
 } from "../tokens/tokens.stylex"
-import { type ThemePreference, useTheme } from "../theme/ThemeContext"
-import { isScalePreference, useScale } from "../theme/ScaleContext"
+import {
+	isScalePreference,
+	type ThemePreference,
+	useScale,
+	useTheme,
+} from "../theme/ThemeContext"
 import { fuzzyMatch } from "../utils/fuzzyMatch"
 import { galleryCompactMedia } from "./galleryCompact"
 import { ReadmePage } from "./ReadmePage"

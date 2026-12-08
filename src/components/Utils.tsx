@@ -8,9 +8,16 @@ import {
 	shadows,
 	space,
 } from "../tokens/tokens.stylex"
-import type { BorderColor } from "../tokens/borders"
-import type { AlignItems, JustifyContent } from "../tokens/layout"
-import type { Space } from "../tokens/spacing"
+export type Space = 1 | 2 | 3 | 4 | 6 | 8 | 12 | 16
+export type BorderColor = "border" | "outline" | "accent"
+export type AlignItems = "start" | "center" | "end" | "stretch" | "baseline"
+export type JustifyContent =
+	| "start"
+	| "center"
+	| "end"
+	| "between"
+	| "around"
+	| "evenly"
 
 export type FlexShadow = "control" | "subtle" | "medium" | "strong"
 export type FlexRadius =

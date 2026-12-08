@@ -63,11 +63,8 @@ import {
 	Ul,
 } from "../../components/Typography"
 import { Divider, Flex, Gap, Spacer } from "../../components/Utils"
-import { background, backgroundColor } from "../../tokens/background"
-import { borderColor } from "../../tokens/borders"
-import { colors, colorNames } from "../../tokens/colors"
-import { radius } from "../../tokens/radius"
-import { spacing } from "../../tokens/spacing"
+import { colorNames } from "../../styles/colorNames"
+import { colors, radius, space } from "../../tokens/tokens.stylex"
 
 export type { AttributeCompletion, CatalogComponent }
 
@@ -78,7 +75,14 @@ const textWeights = ["400", "500", "600", "700"]
 const textColors = ["lowContrast", "highContrast", "accent", "onAccent"]
 const alignItems = ["start", "center", "end", "stretch", "baseline"]
 const justifyValues = ["start", "center", "end", "between", "around", "evenly"]
-const backgroundValues = Object.keys(background)
+const backgroundValues = [
+	"app",
+	"element",
+	"elementHover",
+	"elementActive",
+	"accent",
+	"accentHover",
+]
 
 export const iconNames = Object.keys(Icons)
 
@@ -642,10 +646,8 @@ export const previewScope: Record<string, unknown> = {
 	Gap,
 	Spacer,
 	colors,
-	backgroundColor,
-	borderColor,
 	radius,
-	spacing,
+	space,
 }
 
 export const defaultJsx = `<Flex column gap={6}>

@@ -1,4 +1,3 @@
-import { colors } from "../tokens/colors"
 import { createIcon } from "./createIcon"
 
 export const CircleX = createIcon("CircleX", function CircleX(props) {
@@ -13,7 +12,7 @@ export const CircleX = createIcon("CircleX", function CircleX(props) {
 		>
 			<circle cx="12" cy="12" r="9" fill="currentColor" />
 			<path
-				stroke={colors.gray[3]}
+				stroke="var(--maui-gray3)"
 				strokeLinecap="round"
 				strokeLinejoin="round"
 				strokeWidth={2}

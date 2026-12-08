@@ -12,13 +12,21 @@ import { getThemeClassNames } from "./themes"
 export type ThemePreference = "system" | "light" | "dark"
 export type ResolvedTheme = Exclude<ThemePreference, "system">
 
+export type ScalePreference = "system" | "medium" | "large"
+export type ResolvedScale = Exclude<ScalePreference, "system">
+
+export const themeStorageKey = "maui-theme"
+export const scaleStorageKey = "maui-scale"
+export const scaleMediaQuery = "(pointer: coarse)"
+
 export type ThemeContextValue = {
 	preference: ThemePreference
 	resolvedTheme: ResolvedTheme
 	setPreference: (preference: ThemePreference) => void
+	scalePreference: ScalePreference
+	resolvedScale: ResolvedScale
+	setScalePreference: (preference: ScalePreference) => void
 }
-
-export const themeStorageKey = "maui-theme"
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null)
 
@@ -26,7 +34,11 @@ function isThemePreference(value: string | null): value is ThemePreference {
 	return value === "system" || value === "light" || value === "dark"
 }
 
-function getInitialPreference(): ThemePreference {
+export function isScalePreference(value: unknown): value is ScalePreference {
+	return value === "system" || value === "medium" || value === "large"
+}
+
+function getInitialThemePreference(): ThemePreference {
 	try {
 		const storedPreference = window.localStorage.getItem(themeStorageKey)
 		return isThemePreference(storedPreference) ? storedPreference : "system"
@@ -35,26 +47,56 @@ function getInitialPreference(): ThemePreference {
 	}
 }
 
+function getInitialScalePreference(): ScalePreference {
+	try {
+		const stored = window.localStorage.getItem(scaleStorageKey)
+		return isScalePreference(stored) ? stored : "system"
+	} catch {
+		return "system"
+	}
+}
+
 export function ThemeProvider(props: { children: ReactNode }) {
-	const [preference, setPreference] =
-		useState<ThemePreference>(getInitialPreference)
+	const [preference, setPreference] = useState<ThemePreference>(
+		getInitialThemePreference,
+	)
 	const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() =>
 		window.matchMedia("(prefers-color-scheme: dark)").matches
 			? "dark"
 			: "light",
 	)
+	const [scalePreference, setScalePreference] = useState<ScalePreference>(
+		getInitialScalePreference,
+	)
+	const [coarsePointer, setCoarsePointer] = useState(
+		() => window.matchMedia(scaleMediaQuery).matches,
+	)
 
 	useEffect(() => {
-		const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
-		const handleChange = (event: MediaQueryListEvent) => {
+		const themeQuery = window.matchMedia("(prefers-color-scheme: dark)")
+		const handleThemeChange = (event: MediaQueryListEvent) => {
 			setSystemTheme(event.matches ? "dark" : "light")
 		}
+		themeQuery.addEventListener("change", handleThemeChange)
 
-		mediaQuery.addEventListener("change", handleChange)
-		return () => mediaQuery.removeEventListener("change", handleChange)
+		const scaleQuery = window.matchMedia(scaleMediaQuery)
+		const handleScaleChange = () => setCoarsePointer(scaleQuery.matches)
+		scaleQuery.addEventListener("change", handleScaleChange)
+		handleScaleChange()
+
+		return () => {
+			themeQuery.removeEventListener("change", handleThemeChange)
+			scaleQuery.removeEventListener("change", handleScaleChange)
+		}
 	}, [])
 
 	const resolvedTheme = preference === "system" ? systemTheme : preference
+	const resolvedScale: ResolvedScale =
+		scalePreference === "system"
+			? coarsePointer
+				? "large"
+				: "medium"
+			: scalePreference
 
 	useLayoutEffect(() => {
 		const root = document.documentElement
@@ -74,9 +116,33 @@ export function ThemeProvider(props: { children: ReactNode }) {
 		}
 	}, [preference, resolvedTheme])
 
+	useLayoutEffect(() => {
+		const root = document.documentElement
+		const { medium, large } = getThemeClassNames()
+		root.dataset.scale = resolvedScale
+		root.classList.remove(...medium, ...large)
+		if (scalePreference === "medium") {
+			root.classList.add(...medium)
+		} else if (scalePreference === "large") {
+			root.classList.add(...large)
+		}
+		try {
+			window.localStorage.setItem(scaleStorageKey, scalePreference)
+		} catch {
+			// Scale selection still works when storage is unavailable.
+		}
+	}, [scalePreference, resolvedScale])
+
 	const value = useMemo(
-		() => ({ preference, resolvedTheme, setPreference }),
-		[preference, resolvedTheme],
+		() => ({
+			preference,
+			resolvedTheme,
+			setPreference,
+			scalePreference,
+			resolvedScale,
+			setScalePreference,
+		}),
+		[preference, resolvedTheme, scalePreference, resolvedScale],
 	)
 
 	return (
@@ -93,4 +159,24 @@ export function useTheme() {
 	}
 
 	return context
+}
+
+export function useScale() {
+	const context = useContext(ThemeContext)
+	if (!context) {
+		throw new Error("useScale must be used within a MauiProvider")
+	}
+
+	return useMemo(
+		() => ({
+			preference: context.scalePreference,
+			resolvedScale: context.resolvedScale,
+			setPreference: context.setScalePreference,
+		}),
+		[
+			context.scalePreference,
+			context.resolvedScale,
+			context.setScalePreference,
+		],
+	)
 }

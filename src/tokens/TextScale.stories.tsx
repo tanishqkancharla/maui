@@ -1,11 +1,11 @@
 import * as stylex from "@stylexjs/stylex"
 import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
-import { useScale } from "../theme/ScaleContext"
+import { useScale } from "../theme/ThemeContext"
 import { Button } from "../components/Button"
 import { Text } from "../components/Text"
 import { Flex } from "../components/Utils"
-import { textSizes, type TextSize } from "./text"
+import { textSizes, type TextSize } from "../styles/typographyScale"
 
 const meta: Meta = {
 	title: "Typography/Text Scale",

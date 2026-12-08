@@ -7,7 +7,7 @@
  * public API. Do not denylist components or unpublished files here.
  */
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -27,9 +27,6 @@ const requiredTarballPaths = [
 	"package/dist/tokens/tokens.stylex.d.ts",
 	"package/dist/theme/themes.js",
 	"package/dist/theme/themes.d.ts",
-	"package/dist/tokens/colors.js",
-	"package/dist/tokens/colors.d.ts",
-	"package/dist/tokens/borders.js",
 	"package/dist/components/Avatar.js",
 	"package/dist/components/Button.js",
 	"package/dist/icons/index.js",
@@ -291,6 +288,86 @@ function consumeTarball(tarballPath) {
 			bundleEntry(target.import, `entry-${name.replace(/\W/g, "_")}`)
 		}
 		console.log("All compiled entry points bundled with optional peers installed.")
+
+		// Verify a real Vite 8 + @stylexjs/unplugin consumer build compiles Maui's
+		// StyleX tokens, themes, and components into layered CSS.
+		writeFileSync(
+			join(consumerRoot, "index.html"),
+			`<!doctype html><html><body><div id="root"></div><script type="module" src="/main.tsx"></script></body></html>`,
+		)
+		writeFileSync(
+			join(consumerRoot, "main.tsx"),
+			`import "@tanishqkancharla/maui/theme.css"
+import * as stylex from "@stylexjs/stylex"
+import { createRoot } from "react-dom/client"
+import { Button, Flex, MauiProvider, Text } from "@tanishqkancharla/maui"
+import { colors, space } from "@tanishqkancharla/maui/tokens.stylex"
+
+const styles = stylex.create({
+	shell: {
+		paddingInline: space.s8,
+		backgroundColor: colors.bgApp,
+	},
+	cta: {
+		marginTop: space.s4,
+	},
+})
+
+createRoot(document.getElementById("root")!).render(
+	<MauiProvider>
+		<div {...stylex.props(styles.shell)}>
+			<Flex column gap={4}>
+				<Text>StyleX consumer smoke check</Text>
+				<Button variant="primary" style={styles.cta}>Save</Button>
+			</Flex>
+		</div>
+	</MauiProvider>,
+)
+`,
+		)
+		const viteConfig = `import { createRequire } from "node:module"
+const req = createRequire(${JSON.stringify(join(repoRoot, "package.json"))})
+const { defineConfig } = await import(${JSON.stringify(join(repoRoot, "node_modules", "vite", "dist", "node", "index.js"))})
+const { default: react } = await import(${JSON.stringify(join(repoRoot, "node_modules", "@vitejs", "plugin-react", "dist", "index.js"))})
+const stylexMod = req("@stylexjs/unplugin")
+const stylex = stylexMod.default ?? stylexMod
+
+export default defineConfig({
+	root: ${JSON.stringify(consumerRoot)},
+	plugins: [
+		stylex.vite({
+			useCSSLayers: { before: ["maui.reset", "maui.prose"], prefix: "stylex" },
+			externalPackages: ["@tanishqkancharla/maui"],
+		}),
+		react(),
+	],
+	build: { outDir: "dist-vite", emptyOutDir: true },
+})
+`
+		writeFileSync(join(consumerRoot, "vite.config.mjs"), viteConfig)
+		run(
+			join(repoRoot, "node_modules", ".bin", "vite"),
+			["build", "--config", join(consumerRoot, "vite.config.mjs")],
+			consumerRoot,
+		)
+		const assetsDir = join(consumerRoot, "dist-vite", "assets")
+		const cssFiles = readdirSync(assetsDir).filter((f) => f.endsWith(".css"))
+		if (cssFiles.length === 0) {
+			throw new Error("StyleX consumer Vite build emitted no CSS asset")
+		}
+		const emittedCss = cssFiles
+			.map((f) => readFileSync(join(assetsDir, f), "utf8"))
+			.join("\n")
+		if (!emittedCss.includes("@layer maui.reset")) {
+			throw new Error("Consumer CSS is missing @layer maui.reset from theme.css")
+		}
+		if (!emittedCss.includes("@layer stylex")) {
+			throw new Error("Consumer CSS is missing @layer stylex compiled rules")
+		}
+		if (!emittedCss.includes("--maui-bg-app")) {
+			throw new Error("Consumer CSS is missing --maui-bg-app token variable")
+		}
+		console.log(`StyleX consumer Vite build emitted ${cssFiles.length} CSS asset(s) with layered StyleX rules.`)
 	} finally {
 		rmSync(consumerRoot, { recursive: true, force: true })
 	}

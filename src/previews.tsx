@@ -1,11 +1,22 @@
 /// <reference types="vite/client" />
+import * as stylex from "@stylexjs/stylex"
 import { setProjectAnnotations } from "@storybook/react"
 import { PreviewRoute } from "product-doc/preview"
 import { useEffect } from "react"
 import { createRoot } from "react-dom/client"
 import { MauiProvider } from "./MauiProvider"
 import { useTheme } from "./theme/ThemeContext"
-import { backgroundColor } from "./tokens/background"
+import { colors } from "./tokens/tokens.stylex"
+
+const styles = stylex.create({
+	shell: {
+		paddingTop: 20,
+		paddingRight: 20,
+		paddingBottom: 20,
+		paddingLeft: 20,
+		backgroundColor: colors.bgApp,
+	},
+})
 
 function StoryShell({
 	theme,
@@ -19,11 +30,7 @@ function StoryShell({
 		setPreference(theme)
 	}, [setPreference, theme])
 
-	return (
-		<div style={{ padding: "20px", backgroundColor: backgroundColor.app }}>
-			{children}
-		</div>
-	)
+	return <div {...stylex.props(styles.shell)}>{children}</div>
 }
 
 setProjectAnnotations([

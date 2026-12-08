@@ -6,7 +6,7 @@ import { Prose } from "./Prose"
 import { Text } from "./Text"
 import { Blockquote, H1, H2, H3, Li, Link, Ol, P, Ul } from "./Typography"
 import { Flex } from "./Utils"
-import { proseSpacing, type ProseSize } from "../tokens/prose"
+import { proseSpacing, type ProseSize } from "../styles/typographyScale"
 
 const meta: Meta<typeof Prose> = {
 	title: "Typography/Prose",

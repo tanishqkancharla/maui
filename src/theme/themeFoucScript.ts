@@ -1,5 +1,4 @@
-import { themeStorageKey } from "./ThemeContext"
-import { scaleStorageKey } from "./ScaleContext"
+import { scaleStorageKey, themeStorageKey } from "./ThemeContext"
 import { getThemeClassNames } from "./themes"
 
 /**

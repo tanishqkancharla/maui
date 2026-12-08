@@ -1,17 +1,23 @@
-// Provider + theme
+// Provider + theme & scale
 export { MauiProvider } from "./MauiProvider"
 export {
 	useTheme,
+	useScale,
 	themeStorageKey,
+	scaleStorageKey,
+	scaleMediaQuery,
+	isScalePreference,
 	type ThemePreference,
 	type ResolvedTheme,
+	type ScalePreference,
+	type ResolvedScale,
+	type ThemeContextValue,
 } from "./theme/ThemeContext"
-export { themeFoucScript } from "./theme/themeFoucScript"
+export { themeFoucScript, getThemeFoucScript } from "./theme/themeFoucScript"
 export { DARK_THEME } from "./theme/dataTheme"
-export { useScale, scaleStorageKey, type ScalePreference, type ResolvedScale } from "./theme/ScaleContext"
 export { LARGE_SCALE } from "./theme/dataScale"
 
-// StyleX static presets
+// StyleX static presets & non-StyleX metadata helpers
 export {
 	focusRingStyles,
 	visuallyHiddenStyles,
@@ -19,52 +25,32 @@ export {
 	elevationStyles,
 	layoutStyles,
 } from "./styles/presets"
-
-// Tokens (legacy Purse helpers remain during migration until Phase 6)
-export { colors, type ColorName, type ColorScale, colorNames, paletteNames } from "./tokens/colors"
-export { background, backgroundColor } from "./tokens/background"
-export { border, borderColor, type BorderSide, type BorderColor } from "./tokens/borders"
-export { radius } from "./tokens/radius"
-export { shadow, shadowVars, tintedSubtle } from "./tokens/shadow"
-export { focusRing } from "./tokens/focusRing"
-export { spacing, type Space } from "./tokens/spacing"
-export { flex, flexItem, grid, gridItem, type AlignItems, type JustifyContent } from "./tokens/layout"
 export {
-	text,
-	monospace,
-	baseTextStyle,
-	fontFamily,
-	monoFontFamily,
-	monoFontStyle,
-	type TextSize,
-	type TextWeight,
-	type TextColor,
-	type TextOptions,
-} from "./tokens/text"
-export { avatar } from "./tokens/avatar"
+	colorNames,
+	paletteNames,
+	scaleSteps,
+	type ColorName,
+	type PaletteName,
+	type ColorScaleStep,
+} from "./styles/colorNames"
 export {
 	dragSpring,
-	motion,
 	motionDuration,
 	motionEasing,
 	motionTransition,
 	type MotionEase,
 	type MotionSpeed,
-} from "./tokens/motion"
+} from "./styles/motion"
 export {
-	controlSize,
-	iconSizeValues,
-	sizingTokens as sizing,
-	type IconSize,
-} from "./tokens/sizing"
-export {
-	prose,
-	proseRhythm,
-	proseHtml,
-	proseStreamingMarkers,
+	textSizes,
+	proseSpacing,
+	proseStep,
+	type TextSize,
+	type TextWeight,
+	type TextColor,
 	type ProseSize,
-} from "./tokens/prose"
-export { visuallyHidden } from "./tokens/visuallyHidden"
+	type ProseSpacing,
+} from "./styles/typographyScale"
 
 // Components
 export { Avatar, avatarStyles, type AvatarSize } from "./components/Avatar"
@@ -163,7 +149,6 @@ export {
 	proseMaxWidth,
 	type ProseProps,
 } from "./components/Prose"
-export { proseContainerStyle } from "./tokens/sizing"
 export {
 	ActivityIndicator,
 	type ActivityIndicatorProps,
@@ -183,7 +168,7 @@ export {
 	LoadingScreen,
 	type LoadingScreenProps,
 } from "./components/LoadingScreen"
-export { Icons, type IconProps } from "./components/Icons"
+export { Icons, type IconProps, type IconSize } from "./components/Icons"
 export * from "./icons/root"
 export {
 	ListBox,
@@ -208,6 +193,10 @@ export {
 	Gap,
 	Spacer,
 	Divider,
+	type Space,
+	type BorderColor,
+	type AlignItems,
+	type JustifyContent,
 	type FlexShadow,
 	type FlexRadius,
 	type FlexBorder,
@@ -249,4 +238,4 @@ export {
 	collectionPopoverStyles,
 	type CollectionPopoverProps,
 } from "./components/CollectionPopover"
-export { navigationItem } from "./components/navigationItem"
+export { navigationItem, navigationItemStyles } from "./components/navigationItem"
