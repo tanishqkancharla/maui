@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo } from "react"
+import { useIsSSR } from "react-aria"
 import ReactDOM from "react-dom"
 
 export function Overlay(props: {
@@ -7,9 +8,14 @@ export function Overlay(props: {
 }) {
 	const { onClickOutside } = props
 
-	const overlayContainer = useMemo(() => document.createElement("div"), [])
+	const isSSR = useIsSSR()
+	const overlayContainer = useMemo(
+		() => (isSSR ? null : document.createElement("div")),
+		[isSSR],
+	)
 
 	useEffect(() => {
+		if (!overlayContainer) return
 		// Use append here so nested overlays show up in the right order
 		document.body.appendChild(overlayContainer)
 		return () => {
@@ -17,6 +23,7 @@ export function Overlay(props: {
 		}
 	}, [overlayContainer])
 
+	if (!overlayContainer) return null
 	return ReactDOM.createPortal(
 		<div
 			style={{
@@ -40,6 +47,6 @@ export function Overlay(props: {
 			{props.children}
 		</div>,
 
-		overlayContainer
+		overlayContainer,
 	)
 }

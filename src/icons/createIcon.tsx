@@ -10,7 +10,8 @@ export type IconProps = React.SVGProps<SVGSVGElement> & {
 	size?: IconSize
 }
 
-const MAUI_ICON = Symbol("maui.icon")
+// Icons and controls can come from separately compiled package entries.
+const MAUI_ICON = Symbol.for("@tanishqkancharla/maui.icon")
 
 type MauiIconComponent = React.ComponentType<IconProps> & {
 	[MAUI_ICON]?: true

@@ -1,13 +1,9 @@
 import * as stylex from "@stylexjs/stylex"
 import { renderToStaticMarkup } from "react-dom/server"
 import { ButtonContext } from "react-aria-components"
-import { expect, it, vi } from "vitest"
+import { expect, it } from "vitest"
+import { MauiProvider } from "../MauiProvider"
 import { Button } from "./Button"
-
-// Maui's client-only focus store has no server snapshot.
-vi.mock("../hooks/useFocus", () => ({
-	useFocus: () => [false, {}],
-}))
 
 const testStyles = stylex.create({
 	spaced: { marginTop: 12 },
@@ -16,9 +12,11 @@ const testStyles = stylex.create({
 it("shows progress beside a visible label only while pending, including from context", () => {
 	const render = (isPending: boolean, pendingLabel?: string) =>
 		renderToStaticMarkup(
-			<ButtonContext.Provider value={{ isPending }}>
-				<Button pendingLabel={pendingLabel}>Save changes</Button>
-			</ButtonContext.Provider>,
+			<MauiProvider>
+				<ButtonContext.Provider value={{ isPending }}>
+					<Button pendingLabel={pendingLabel}>Save changes</Button>
+				</ButtonContext.Provider>
+			</MauiProvider>,
 		)
 
 	const pending = render(true, "Saving changes")
@@ -41,9 +39,15 @@ it("shows progress beside a visible label only while pending, including from con
 
 it("preserves compiled StyleX dynamic color variables when composed with consumer style", () => {
 	const html = renderToStaticMarkup(
-		<Button variant="primary" variantColor="#6366f1" style={testStyles.spaced}>
-			Indigo
-		</Button>,
+		<MauiProvider>
+			<Button
+				variant="primary"
+				variantColor="#6366f1"
+				style={testStyles.spaced}
+			>
+				Indigo
+			</Button>
+		</MauiProvider>,
 	)
 	expect(html).toContain("#6366f1")
 })

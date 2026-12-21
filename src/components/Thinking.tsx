@@ -107,8 +107,8 @@ const variantStyles = stylex.create({
 })
 
 /**
- * A 3x3 dot grid, text-sized, that simulates Conway's Game of Life starting
- * from a random orientation. A small grid dies out or freezes quickly, so
+ * A 3x3 dot grid, text-sized, that simulates Conway's Game of Life.
+ * A small grid dies out or freezes quickly, so
  * whenever the simulation goes extinct or repeats a recent state, it reseeds
  * with a fresh random pattern to keep animating.
  */
@@ -118,7 +118,18 @@ export function Thinking({
 	style,
 	"aria-label": ariaLabel = "Thinking",
 }: ThinkingProps) {
-	const [cells, setCells] = useState<Cells>(() => randomCells())
+	// A stable opening frame keeps the server and hydration markup identical.
+	const [cells, setCells] = useState<Cells>([
+		false,
+		true,
+		false,
+		true,
+		true,
+		true,
+		false,
+		true,
+		false,
+	])
 	const historyRef = useRef<string[]>([cellsKey(cells)])
 
 	useEffect(() => {

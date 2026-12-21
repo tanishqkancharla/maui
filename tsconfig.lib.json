@@ -10,6 +10,7 @@
 	},
 	"include": [
 		"src/maui.ts",
+		"src/one.native.tsx",
 		"src/tokens/tokens.stylex.ts",
 		"src/theme/themes.ts",
 		"src/components/Editor.tsx",

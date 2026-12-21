@@ -17,6 +17,10 @@ const requiredTarballPaths = [
 	"package/package.json",
 	"package/dist/maui.js",
 	"package/dist/maui.d.ts",
+	"package/dist/one.js",
+	"package/dist/one.native.js",
+	"package/dist/one.native.d.ts",
+	"package/dist/one.css",
 	"package/dist/MauiProvider.js",
 	"package/dist/MauiProvider.d.ts",
 	"package/dist/styles/theme.css",
@@ -221,6 +225,19 @@ function consumeTarball(tarballPath) {
 			consumerRoot,
 		)
 		process.stdout.write(importLog)
+		// Neither One runtime runs the StyleX compiler. Importing the packed
+		// module directly catches uncompiled styles and browser-only setup.
+		for (const condition of ["default", "one-native"]) {
+			run("node", [
+				`--conditions=${condition}`, "--input-type=module", "-e",
+				`
+				const entry = "@tanishqkancharla/maui/one"
+				if (!import.meta.resolve(entry).endsWith("/dist/${condition === "one-native" ? "one.native" : "one"}.js")) throw new Error("Wrong One entry")
+				if (!import.meta.resolve(entry + ".css").endsWith("/dist/one.css")) throw new Error("Wrong One stylesheet")
+				await import(entry)
+				`,
+			], consumerRoot)
+		}
 		// Halo/Vite resolve extensionless dist imports. Bundle the installed files the same way.
 		const bundleOut = join(consumerRoot, "bundle.mjs")
 		run(

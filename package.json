@@ -9,6 +9,7 @@
 	"files": [
 		"dist",
 		"src",
+		"!src/one.native.tsx",
 		"!src/**/AGENTS.md",
 		"skills",
 		"LICENSE",
@@ -26,6 +27,12 @@
 			"import": "./dist/maui.js",
 			"default": "./dist/maui.js"
 		},
+		"./one": {
+			"one-native": "./dist/one.native.js",
+			"types": "./dist/maui.d.ts",
+			"default": "./dist/one.js"
+		},
+		"./one.css": "./dist/one.css",
 		"./icons": {
 			"source": "./src/icons/index.ts",
 			"types": "./dist/icons/index.d.ts",
@@ -82,7 +89,7 @@
 		"dev": "vite",
 		"build": "npm run og && vite build",
 		"build:review": "vite build --mode review --outDir ../website-review",
-		"build:lib": "tsc -p tsconfig.lib.json && mkdir -p dist/styles && cp src/styles/theme.css src/styles/prose.css dist/styles/",
+		"build:lib": "tsc -p tsconfig.lib.json && mkdir -p dist/styles && cp src/styles/theme.css src/styles/prose.css dist/styles/ && vite build --mode one",
 		"lint:stylex": "eslint src",
 		"prepack": "npm run build:lib",
 		"verify-package": "node scripts/verify-package.mjs",

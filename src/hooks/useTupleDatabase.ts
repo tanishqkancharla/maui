@@ -18,5 +18,5 @@ export function useTupleDatabase<
 		return db.get(key)
 	}, [db, ...key])
 
-	return useSyncExternalStore(subscribe, getSnapshot)
+	return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 }

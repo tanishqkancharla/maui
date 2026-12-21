@@ -122,10 +122,7 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		gap: space.s8,
-		paddingTop: 4,
-		paddingRight: 4,
-		paddingBottom: 4,
-		paddingLeft: 4,
+		padding: { default: 4, "@media (pointer: coarse)": 12 },
 		height: {
 			default: "100%",
 			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "auto",
@@ -147,12 +144,8 @@ const styles = stylex.create({
 			[stylex.when.ancestor(":where(*)", drawerDialogMarker)]: "visible",
 		},
 	},
-	navLarge: {
-		paddingTop: 12,
-		paddingRight: 12,
-		paddingBottom: 12,
-		paddingLeft: 12,
-	},
+	navMedium: { padding: 4 },
+	navLarge: { padding: 12 },
 	navBrand: {
 		display: "flex",
 		flexDirection: "column",
@@ -518,11 +511,7 @@ function isThemePreference(value: unknown): value is ThemePreference {
 function MauiNavigation() {
 	const [query, setQuery] = useState("")
 	const { preference, setPreference } = useTheme()
-	const {
-		preference: scale,
-		resolvedScale,
-		setPreference: setScale,
-	} = useScale()
+	const { preference: scale, setPreference: setScale } = useScale()
 	const normalizedQuery = query.trim()
 	const matches = (label: string) =>
 		fuzzyMatch(normalizedQuery, label) !== undefined
@@ -572,7 +561,11 @@ function MauiNavigation() {
 
 	return (
 		<nav
-			{...stylex.props(styles.nav, resolvedScale === "large" && styles.navLarge)}
+			{...stylex.props(
+				styles.nav,
+				scale === "medium" && styles.navMedium,
+				scale === "large" && styles.navLarge,
+			)}
 			aria-label="Maui sections"
 		>
 			<div {...stylex.props(styles.navBrand)}>

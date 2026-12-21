@@ -6,7 +6,35 @@ TypeScript-first design system styled with [StyleX](https://stylexjs.com/). This
 
 Maui is open source under the MIT License and published on npm as `@tanishqkancharla/maui`.
 
-## Install
+## Install in One 3
+
+[One 3](https://onestack.dev/docs/upgrade) uses Bun. Install `@tanishqkancharla/maui`, `@stylexjs/stylex` and `motion` as below, but skip the Vite plugin. Import the precompiled stylesheet once in the root layout so it loads with the server HTML. It includes the reset, prose styles, fonts and StyleX rules.
+
+```tsx
+// routes/_layout.tsx
+import { Slot } from "one"
+import "@tanishqkancharla/maui/one.css"
+import { MauiProvider } from "@tanishqkancharla/maui/one"
+
+export default function Layout() {
+	return <MauiProvider><Slot /></MauiProvider>
+}
+```
+
+```tsx
+// routes/index+ssr.tsx
+import { Button } from "@tanishqkancharla/maui/one"
+
+export default function Home() {
+	return <Button variant="primary">Save changes</Button>
+}
+```
+
+Use `/one` consistently for controls, icons and the provider. On web it exports the standard Maui barrel. For saved web preferences, put `themeFoucScript` from `/one` in the head of `_layout.web.tsx` as an inline script. System theme and scale work without the script. The precompiled CSS covers Maui, not new `stylex.create()` calls in your app.
+
+One selects the `one-native` condition on device. The native entry supports Button, Avatar, Badge, Text, Thinking, Code, Kbd, prose, typography, layout utilities and icons. It uses One's semantic button with `onClick` or a parameterless `onPress`. React Aria widgets, browser portals and Motion transitions are web-only. Keep them in `.web.tsx` files. To type-check the native subset, add `"customConditions": ["one-native"]` to `compilerOptions` in your native TypeScript config. Use `one test --platform ios` for native tests; the default headless runner selects the browser entry without providing a full DOM.
+
+## Install in Vite
 
 Install Maui alongside its required peers (`@stylexjs/stylex` and `motion`) and the StyleX Vite plugin:
 

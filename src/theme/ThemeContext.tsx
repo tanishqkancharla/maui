@@ -7,6 +7,7 @@ import {
 	useState,
 	type ReactNode,
 } from "react"
+import { useIsSSR } from "react-aria"
 import { getThemeClassNames } from "./themes"
 
 export type ThemePreference = "system" | "light" | "dark"
@@ -61,6 +62,7 @@ export function ThemeProvider(props: { children: ReactNode }) {
 		getInitialThemePreference,
 	)
 	const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() =>
+		typeof window !== "undefined" &&
 		window.matchMedia("(prefers-color-scheme: dark)").matches
 			? "dark"
 			: "light",
@@ -69,7 +71,9 @@ export function ThemeProvider(props: { children: ReactNode }) {
 		getInitialScalePreference,
 	)
 	const [coarsePointer, setCoarsePointer] = useState(
-		() => window.matchMedia(scaleMediaQuery).matches,
+		() =>
+			typeof window !== "undefined" &&
+			window.matchMedia(scaleMediaQuery).matches,
 	)
 
 	useEffect(() => {
@@ -133,16 +137,19 @@ export function ThemeProvider(props: { children: ReactNode }) {
 		}
 	}, [scalePreference, resolvedScale])
 
-	const value = useMemo(
+	// Keep hook consumers on the server snapshot through hydration. The head
+	// script and layout effects still apply the browser preferences before paint.
+	const isSSR = useIsSSR()
+	const value = useMemo<ThemeContextValue>(
 		() => ({
-			preference,
-			resolvedTheme,
+			preference: isSSR ? "system" : preference,
+			resolvedTheme: isSSR ? "light" : resolvedTheme,
 			setPreference,
-			scalePreference,
-			resolvedScale,
+			scalePreference: isSSR ? "system" : scalePreference,
+			resolvedScale: isSSR ? "medium" : resolvedScale,
 			setScalePreference,
 		}),
-		[preference, resolvedTheme, scalePreference, resolvedScale],
+		[isSSR, preference, resolvedTheme, scalePreference, resolvedScale],
 	)
 
 	return (

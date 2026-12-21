@@ -41,16 +41,39 @@ export default defineConfig(({ command, mode }) => {
 	)
 	const deferHeavyPages = command === "serve" || mode === "review"
 	const includePreviews = process.env.VERCEL_ENV !== "production"
+	const stylexPlugin = stylex.vite({
+		useCSSLayers: {
+			before: ["maui.reset", "maui.prose"],
+			prefix: "stylex",
+		},
+	})
+
+	if (mode === "one") {
+		return {
+			root: "src",
+			plugins: [stylexPlugin, react()],
+			build: {
+				outDir: "../dist",
+				emptyOutDir: false,
+				copyPublicDir: false,
+				lib: {
+					entry: { one: "maui.ts", "one.native": "one.native.tsx" },
+					formats: ["es"],
+					cssFileName: "one",
+				},
+				rolldownOptions: {
+					// Resolve React Aria's RSC client-only marker here. One otherwise
+					// rejects it even in a conventional React DOM SSR build.
+					external: /^(react|react-dom|react-aria|react-stately|motion|@stylexjs\/stylex|shiki|beautiful-mermaid|tuple-database)(\/|$)/,
+				},
+			},
+		}
+	}
 
 	return {
 		root: "src",
 		plugins: [
-			stylex.vite({
-				useCSSLayers: {
-					before: ["maui.reset", "maui.prose"],
-					prefix: "stylex",
-				},
-			}),
+			stylexPlugin,
 			react({}),
 			productDocPortalOriginPlugin(),
 		],
