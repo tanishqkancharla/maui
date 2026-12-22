@@ -108,6 +108,12 @@ export const styles = stylex.create({
 	primaryDefaultHover: {
 		backgroundImage: `${primaryHoverSheen}, linear-gradient(to top left, oklch(from ${colors.accent9} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8)), ${colors.accent9})`,
 	},
+	// One resolves relative OKLCH in a background color but drops it inside
+	// a gradient. Paint the shaded stop underneath and fade in the solid fill.
+	nativePrimary: (fill: string) => ({
+		backgroundColor: `oklch(from ${fill} calc(l - 0.027) calc(c * 1.05) calc(h - 6.8))`,
+		backgroundImage: `linear-gradient(to top left, transparent, ${fill})`,
+	}),
 	primaryCustom: (
 		fill: string,
 		textColor: string,
@@ -623,6 +629,7 @@ export function buttonPresentation({
 			: readyContent
 
 	const compileForState = (state: {
+		native?: boolean
 		isHovered: boolean
 		isDisabled: boolean
 		isPending: boolean
@@ -648,6 +655,13 @@ export function buttonPresentation({
 					primaryCustom.shadow,
 				),
 			quietCustom && styles.quietCustom(quietCustom.color),
+			state.native &&
+				variant === "primary" &&
+				styles.nativePrimary(
+					variantColor && isCssColor(variantColor)
+						? variantColor
+						: (primaryCustom?.fill ?? colors.accent9),
+				),
 			// Size
 			isSmall && styles.sm,
 			// Icon-aware padding (replaced :has(> svg) selectors)

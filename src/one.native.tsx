@@ -76,6 +76,7 @@ export function Button({
 		<button
 			{...props}
 			{...compileForState({
+				native: true,
 				isDisabled,
 				isPending,
 				isHovered: false,
